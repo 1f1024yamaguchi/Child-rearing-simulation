@@ -23,6 +23,8 @@ public class SupportScheme : ScriptableObject
     public EffectTiming effectTiming = EffectTiming.OnApply;   // 申請したとき1回／受給中は毎月
     [Tooltip("OnApply：申請したとき1回。Monthly：申請したとき1回だけ起きること（手間のストレスなど。空でよい）")]
     public List<Effect> effects = new List<Effect>();
+    [Tooltip("申請時の給付を貸付として記録し、受験合格後に返済免除する")]
+    public bool forgivableLoanOnExamPass;
 
     [Header("申請条件")]
     [Tooltip("全部満たしたら申請できる（空＝条件なし）")]

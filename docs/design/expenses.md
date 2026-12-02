@@ -1,6 +1,6 @@
 ---
 title: 支出の仕組み（家計簿）
-updated: 2026-11-25
+updated: 2026-12-02
 status: 設計中（たたき台）・担当：山口
 related: [docs/design/support-apply.md, docs/design/food-system.md, docs/design/events.md, docs/design/effects.md, docs/code/architecture.md, docs/decisions/0015-real-money-and-expenses.md, docs/decisions/0040-monthly-budget-living-expenses.md, docs/decisions/0041-ledger-flat-expenses-and-event-only-other.md, docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md, docs/decisions/0043-monthly-living-expense-random-variance.md]
 ---
@@ -134,7 +134,7 @@ public class ExpenseCover
 - 肩代わりが効くのは、制度が Active かつ**申請した月の翌月から**。支給停止中は効かない。窓口は `SupportManager.CoveringSchemes()`。
 - 肩代わり額：Full＝全額／Rate＝額×割合／UpTo＝○円まで。複数の制度は合計し、支出の額を上限にする。
 - 家計簿：支払った額は `EffectApplier` が amount として、肩代わり額は `ExpenseManager` が `Ledger.I.Record(source, 0, covered)` で**同じ行**に covered として足す。全額肩代わりでも行は残る（amount 0・covered ○○）。
-- 今入っている制度：`preschool_free`（保育料を 3歳1月1日〜5歳12月31日 全額）、`hs_tuition_support`（高校授業料を 15歳4月〜18歳3月 月9,900円まで）。
+- 今入っている制度：`preschool_free`（保育料を 3歳1月1日〜5歳12月31日 全額）、`hs_tuition_support`（私立ベースの高校授業料 月38,100円を15歳4月〜18歳3月に肩代わり）。高校授業料の費目・肩代わり上限は [school-ownership.md](school-ownership.md) 1章の設計に合わせる。
 
 ---
 

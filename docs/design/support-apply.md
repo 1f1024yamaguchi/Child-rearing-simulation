@@ -1,6 +1,6 @@
 ---
 title: 支援制度の申請と効果の反映
-updated: 2026-10-30
+updated: 2026-12-02
 status: 確定（他メンバーの合意待ちの項目は docs/team/agreements-needed.md）
 related: [docs/design/expenses.md, docs/design/support-systems.md, docs/design/calendar-system.md, docs/design/effects.md, docs/code/architecture.md, docs/decisions/0014-support-state-in-manager.md]
 ---
@@ -471,11 +471,9 @@ public class SupportSchemeRuntime   // そのまま SaveData に入れられる�
 | id | 名前 | 肩代わりする支出（expenses.md） | 期間 | 条件 | 現実との対応 |
 |---|---|---|---|---|---|
 | `preschool_free` | 幼児教育・保育の無償化 | `nursery_fee`（保育料）を全額。**給食費（`nursery_meal`）は対象外** | 3歳〜5歳 | 子どもが3〜5歳 | 給食費・延長保育は自己負担のまま、を体験させる |
-| `hs_tuition_support` | 高等学校等就学支援金 | `hs_tuition`（高校授業料）を、公立は月9,900まで（年118,800）／**私立は月38,100まで（年457,200）** | 15歳4月〜18歳3月 | 子どもが15歳4月以降 | 2026年度から所得制限なし（私立の上限も所得に関係なく年457,200）。**入学金・制服代などは対象外**。申請した月から（さかのぼらない） |
+| `hs_tuition_support` | 高等学校等就学支援金 | `hs_tuition`（高校授業料・私立ベース月38,100円）を月38,100円まで肩代わり | 15歳4月〜18歳3月 | なし | 2026年度のゲームモデル。高校は私立ベースのため月額上限まで全額肩代わりする。**入学金・制服代などは対象外**。申請した月から（さかのぼらない） |
 
-> **2026-10-19 追記**：高校受験で公立に落ちると私立に進む（[ending.md](ending.md) 2.5章）ので、上限を公立／私立の2段にした。
-> ただし今の `hs_tuition`（[expenses.md](expenses.md)）は公立の授業料（月9,900）しかない。
-> 私立高校の授業料・入学金の段を expenses.md に足し、上限を公立／私立で切り替えるのは、高校受験を作るときにまとめて行う。
+> **2026-12-02 更新**：[school-ownership.md](school-ownership.md) の方針に合わせ、高校授業料は私立ベースの月38,100円に統一した。就学支援金はこの金額まで支出を肩代わりし、入学金・制服代などは別費目とする。
 
 ### 9.3 所得条件を試す制度（1つだけ）
 
@@ -484,6 +482,21 @@ public class SupportSchemeRuntime   // そのまま SaveData に入れられる�
 | `school_aid` | 就学援助（自治体） | `school_meal`（給食費）と `school_supplies`（学用品）を全額肩代わり | 子どもが6〜14歳／**年収 400万円以下**（自治体で差がある目安）。毎年4月30日までに申請し直し（Yearly） |
 
 → 基本給の夫婦（年収 約480万）がライフ寄りにすると年収が下がり、条件に入る。
+
+### 9.4 中学・高校期の家計・学習支援（ゲーム用たたき台）
+
+以下は中学・高校期の追加候補を、既存の `SupportManager` で扱うための仮モデル。金額・年収条件・効果量は制度の現行法令や自治体ごとの差をそのまま再現した確定値ではなく、ゲームバランス調整用のたたき台。
+
+| id | 制度 | 申請期間 | 効果・条件 |
+|---|---|---|---|
+| `high_school_grant` | 高校生等奨学給付金 | 15歳4月1日から18歳3月31日まで | 年収400万円以下。月10,000円を積み立て、ゲーム内8月にまとめて支給 |
+| `exam_challenge_middle` | 高校受験チャレンジ支援貸付（中学生年代） | 14歳4月1日〜15歳1月31日 | 年収400万円以下。申請時に300,000円を貸付として給付し、合格通知を受けた受験で合格したときに未免除残高を免除 |
+| `exam_challenge_high` | 大学等受験チャレンジ支援貸付（高校生年代） | 16歳4月1日〜17歳1月31日 | 年収400万円以下。申請時に300,000円を貸付として給付し、合格通知を受けた受験で合格したときに未免除残高を免除 |
+| `monthly_study_support` | 放課後学習支援 | 12歳4月1日〜18歳3月31日 | 年収400万円以下。利用中は月3,000円を支出し、成績 +2/月 |
+
+- 合格による貸付免除は `PathSystem.OnExamResult` を購読し、合格時に貸付残高を0円にする。残高・免除状態は `SupportSchemeRuntime` に保存する。残高は制度カードにも表示する。
+- 合格しなかった場合の返済計画・利息・巣立ち時の債務処理は未実装。現段階では残高表示のみであり、返済を自動で所持金から引かない。
+- 学習支援の成績上昇はゲーム内 `Grades` 効果であり、現実の成績への効果を示すものではない。ストレス軽減効果はこの段階では付けない。
 
 ### 9.3.1 追加候補のゲーム内方針（2026-10-30）
 
@@ -515,7 +528,7 @@ public class SupportSchemeRuntime   // そのまま SaveData に入れられる�
 | ボーナス | **入れない**。お金が増える仕組みは、イベントや頑張り（ワークライフバランス・昇進）を優先して作る |
 | ゲーム用の期限の長さ（妊婦の支援給付 0歳3月31日 など） | **様子見**。動かしてから調整する |
 | 申請条件とイベントの発生条件 | **別々のまま**（`RequirementSO` と丸山さんの `EventConditionSO` はまとめない） |
-| 金額 | 現実の2026年度の値（9章） |
+| 金額 | 9章の制度モデルとゲーム用たたき台 |
 | 毎年の手続きの1回目の期限 | 案C（2.3）。2026-10-08 |
 | タブの「申請できる」数（政府（3）） | **残す**（2026-10-08）。今のプログラムのまま |
 | 会社の制度（育休・時短） | 段階的に作る → [company-support.md](company-support.md) |
@@ -532,7 +545,8 @@ public class SupportSchemeRuntime   // そのまま SaveData に入れられる�
 
 | 必要な仕組み | 関連する制度候補 | 設計・コードの状況 |
 |---|---|---|
-| 私立高校の授業料と支援額の分岐 | 高等学校等就学支援金 | 肩代わり機能と公立高校分は実装済み。現行の `hs_tuition` は公立高校の月額9,900円のみで、私立高校の授業料・上限額との切り替えは未実装。高校受験で公立／私立を決める機能と合わせて実装する。 |
+| 私立高校の授業料と支援額の分岐 | 高等学校等就学支援金 | [school-ownership.md](school-ownership.md) の私立ベースモデルに合わせ、月額38,100円の授業料・支援を実装済み。 |
+| 中学・高校期の家計・学習支援 | 高校生等奨学給付金、受験生チャレンジ支援、放課後学習支援 | ゲーム用たたき台としてアセットを追加。貸付残高の記録・合格時免除は実装済み。返済・利息・巣立ち時の債務処理は未実装。金額と対象条件は引き続き調整対象。 |
 | 給与に連動する給付・働き方の変更 | 出産手当金、育児休業給付金、出生後休業支援給付金、育児時短就業給付金 | 給付率・対象親・働き方の変更は [company-support.md](company-support.md) に段階的な案がある。一方、現行の `SupportScheme` / `SupportManager` に `WorkMode` や `WageLinkedTier` はなく、その設計の実装も確認できない。会社制度の各段階に従って実装する。 |
 | 子どもの人数・ひとり親などの条件 | 児童手当の第3子以降加算、児童扶養手当、ひとり親家庭医療費助成 | `RequirementSO` は拡張できるが、現在の実装は子どもの年齢と世帯年収の条件のみ。`GameContext` に子どもの人数・ひとり親か等はなく、[concept.md](concept.md) 6章では家族構成も未決定。家族モデルと対象条件を決めるまでは、これらの条件を必要とする制度を再現しない。 |
 | 決まった月にまとめて支給 | 018サポートなど | `SupportScheme.payoutMonths` で固定のゲーム内暦月にまとめて支給できる。支給月が可変の制度や、制度固有の支給日までは表現しない。 |
@@ -543,7 +557,7 @@ public class SupportSchemeRuntime   // そのまま SaveData に入れられる�
 
 現行シーンに登録済みの児童手当、出産育児一時金、妊婦のための支援給付、幼児教育・保育の無償化、就学援助、国の高校授業料支援、東京都018サポートは、同じ制度のアセットを重ねて作らない。ただし、既存アセットの値が現実制度を完全に再現しているとは限らない。
 
-現在の対象制度は、[Support_PreschoolFree.asset](../../Assets/Yamaguchi/Data/Supports/Support_PreschoolFree.asset) が保育料を全額肩代わり、[Support_SchoolAid.asset](../../Assets/Yamaguchi/Data/Supports/Support_SchoolAid.asset) が条件付きで給食費・学用品費を肩代わり、[Support_HSTuitionSupport.asset](../../Assets/Yamaguchi/Data/Supports/Support_HSTuitionSupport.asset) が公立高校授業料を月9,900円まで肩代わりする。いずれも `Main_test2` の `SupportManager` に登録済み。就学援助の旧「月額8,000円を世帯へ支給」という記述は現行仕様ではない。
+現在の対象制度は、[Support_PreschoolFree.asset](../../Assets/Yamaguchi/Data/Supports/Support_PreschoolFree.asset) が保育料を全額肩代わり、[Support_SchoolAid.asset](../../Assets/Yamaguchi/Data/Supports/Support_SchoolAid.asset) が条件付きで給食費・学用品費を肩代わり、[Support_HSTuitionSupport.asset](../../Assets/Yamaguchi/Data/Supports/Support_HSTuitionSupport.asset) が高校授業料を月38,100円まで肩代わりする。また、中学・高校期向けに [Support_HighSchoolGrant.asset](../../Assets/Yamaguchi/Data/Supports/Support_HighSchoolGrant.asset)、受験チャレンジ支援貸付2件、[Support_StudySupport.asset](../../Assets/Yamaguchi/Data/Supports/Support_StudySupport.asset) を追加し、いずれも `Main_test2` の `SupportManager` に登録した。就学援助の旧「月額8,000円を世帯へ支給」という記述は現行仕様ではない。
 
 月額給付は申請の翌月分からとする。月次支出の肩代わりも原則は翌月分からだが、高等学校等就学支援金だけは申請月から適用する。この例外を [expenses.md](expenses.md) 4章と [決定 0021](../decisions/0021-hs-tuition-cover-start-month.md) に記録した。子ども医療費助成は月次支出ではなくイベント発生時に適用し、申請日以降に発生した対象費用を助成する（[決定 0027](../decisions/0027-postnatal-care-and-child-medical-aid.md)）。決まった月にまとめて払う制度は、申請翌月から月ごとの対象額を積み立て、指定月に支給する。
 

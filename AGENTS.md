@@ -146,6 +146,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0051-semi-annual-bonus-system.md](docs/decisions/0051-semi-annual-bonus-system.md) — 6月・12月の賞与（ボーナス）支給と源泉徴収税額算出モデル
 - [0052-spotlight-interactive-system-tutorial.md](docs/decisions/0052-spotlight-interactive-system-tutorial.md) — スポットライト型システムチュートリアル（暗幕くり抜きとプレイヤー操作誘導）の導入理由
 - [0053-month-end-settlement-for-ledger.md](docs/decisions/0053-month-end-settlement-for-ledger.md) — 家計簿の収支・支出を月末締めで当月に記録する設計への変更
+- [0054-school-age-supports-and-forgivable-loans.md](docs/decisions/0054-school-age-supports-and-forgivable-loans.md) — 中学・高校期の家計・学習支援と、受験合格時の貸付免除
 
 ---
 

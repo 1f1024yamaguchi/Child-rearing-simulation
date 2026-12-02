@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExpenseItem
   id: hs_tuition
   title: "\u9AD8\u6821\u6388\u696D\u6599"
-  description: "\u9AD8\u6821\u306E\u6388\u696D\u6599\uFF08\u516C\u7ACB\u76EE\u5B89\uFF09"
+  description: "\u79C1\u7ACB\u9AD8\u6821\u306E\u6388\u696D\u6599\uFF08\u5E73\u5747\uFF09"
   category: 5
   mode: 0
   tiers:
@@ -27,6 +27,6 @@ MonoBehaviour:
       year: 18
       month: 3
       day: 31
-    monthlyCost: 9900
+    monthlyCost: 38100
     requirements: []
     monthlyEffects: []
