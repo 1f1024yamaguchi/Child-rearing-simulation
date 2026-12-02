@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// 画面は end シーンに仮組みしてある ResultCanvas を名前で探してつなぐ（作り直さない。座標が消えるため）。
 ///
 /// - ResultCarrier に結果があれば、それで中身を書き換える。無ければ（end シーンを単独で再生したとき）仮組みの見本のまま。
-/// - 振り返り（グラフ・家計の時期ごと・親の20年・できごと）と家庭の一文は、月の記録（LifeRecorder）がまだ無いので隠す。
+/// - 家族のこと（家計の一文・子育ての一文）と親の最終状態の表を表示する。振り返り（グラフ・家計の時期ごと・親の20年・できごと）は振り返り画面（L4）ができるまで隠す。
 /// - 「将来の夢」「なった職業」を並べて出す。叶った／叶わなかったとは書かない（ending.md 5.3）。
 /// - 上から順に出す。画面を押すと全部すぐ出す。
 /// </summary>
@@ -27,11 +27,11 @@ public class ResultScreenUI : MonoBehaviour
 
     private const string ContentPath = "result_scroll/Viewport/Content";
 
-    /// <summary>LifeRecorder ができるまで隠すもの（Content からの名前）。</summary>
+    /// <summary>振り返り画面（L4）ができるまで隠すもの（Content からの名前）。</summary>
     private static readonly string[] NotYet =
     {
         "review_divider", "sec_graph_child", "sec_graph_money", "sec_ledger", "sec_mother", "sec_father", "sec_lifelog",
-        "sec_family/familyLine", "sec_family/parentingLine", "sec_money/row_deficit",
+        "sec_money/row_deficit",
         "sec_money/btn_open_ledger_row", "sec_ledger/btn_open_ledger_2_row",
     };
 
@@ -95,7 +95,13 @@ public class ResultScreenUI : MonoBehaviour
         var corner = transform.Find("corner_top_right/text");
         if (corner != null) SetTMP(corner, r.reason == GameEndReason.GoalReached ? "巣立ちの日" : "終わった日");
 
-        // 親の表
+        // 家族のこと（家計の一文・子育ての一文・親の最終状態の表）
+        SetActive("sec_family", true);
+        SetActive("sec_family/familyLine", !string.IsNullOrEmpty(r.familyLine));
+        SetText("sec_family/familyLine", r.familyLine);
+        SetActive("sec_family/parentingLine", !string.IsNullOrEmpty(r.parentingLine));
+        SetText("sec_family/parentingLine", r.parentingLine);
+        SetActive("sec_family/parent_table", true);
         SetParentRow("sec_family/parent_table/row_1", "母", r.mother);
         SetParentRow("sec_family/parent_table/row_2", "父", r.father);
 

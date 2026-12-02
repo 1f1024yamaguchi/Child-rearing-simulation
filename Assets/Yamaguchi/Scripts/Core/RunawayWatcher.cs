@@ -126,7 +126,6 @@ public class RunawayWatcher : MonoBehaviour, ISaveParticipant
                 gameClock?.SetRunning(false);
                 GameState.I?.EndGame(GameEndReason.Runaway);
                 OnRunaway?.Invoke();
-                // エンディング画面やゲームオーバー演出は未実装のため、ここでは止めるだけ
             }
         }
         else

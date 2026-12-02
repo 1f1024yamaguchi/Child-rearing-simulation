@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94f3a81e7b2c4d0985c1e02f36d47a1b, type: 3}
+  m_Name: FamilyEndingTable
+  m_EditorClassIdentifier: Assembly-CSharp::FamilyEndingTable
+  familyRows:
+  - condition: 0
+    threshold: 0
+    text: 家計が立ち行かなくなってしまいました
+  - condition: 1
+    threshold: 0
+    text: 借金を抱えたまま、この日を迎えました
+  - condition: 2
+    threshold: 3
+    text: 毎月がぎりぎりの家計でした
+  - condition: 2
+    threshold: 1
+    text: 赤字の月もありましたが、なんとか乗り切りました
+  - condition: 3
+    threshold: 0.25
+    text: 支援制度をうまく使って、家計を支えました
+  - condition: 4
+    threshold: 0.5
+    text: ゆとりのある家計で、子どもを育てあげました
+  - condition: 5
+    threshold: 0
+    text: 堅実にやりくりして、この日を迎えました
+  parentingRows:
+  - condition: 0
+    threshold: 0
+    text: 子どもの気持ちに、気づいてあげられませんでした
+  - condition: 1
+    threshold: 0
+    text: 進む道は、親が決めました
+  - condition: 2
+    threshold: 60
+    text: 子どもに無理をさせてしまうこともありました
+  - condition: 3
+    threshold: 0.65
+    text: 好きなことを、のびのびやらせてあげた親でした
+  - condition: 4
+    threshold: 0.35
+    text: 勉強に力を入れて、しっかり支えた親でした
+  - condition: 5
+    threshold: 0.35
+    text: 子どもとの時間を、たくさん作った親でした
+  - condition: 6
+    threshold: 0.65
+    text: 仕事をがんばって、家計を支えた親でした
+  - condition: 7
+    threshold: 0
+    text: 勉強も遊びも、バランスよく見守った親でした

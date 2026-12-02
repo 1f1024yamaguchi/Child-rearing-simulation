@@ -1,7 +1,7 @@
 ---
 title: タイトル画面（続きから／最初から／育成記録）
-updated: 2026-10-14
-status: 確定（育成記録の画面は本編後）
+updated: 2026-11-25
+status: 確定（育成記録は antigravity-life-recorder.md の依頼L5 で作る）
 related: [docs/design/save-system.md, docs/team/antigravity-title-screen.md, docs/decisions/0019-two-save-slots.md, docs/design/rules-and-stats.md, docs/design/child-status.md]
 ---
 
@@ -9,7 +9,7 @@ related: [docs/design/save-system.md, docs/team/antigravity-title-screen.md, doc
 
 > ゲーム起動時の画面。セーブがあれば **続きから** を既定で選んだ状態にし、**最初から** は確認を挟む。
 > セーブは **オートセーブ** と **手動セーブ** の2枠（[ADR 0019](../decisions/0019-two-save-slots.md)）。続きからを押すと、どちらから再開するか選ぶパネルを出す（3章）。
-> ゲームが終わったときの記録（就いた職業・稼いだお金・家出したか）を見る **育成記録** は、本編ができてから作る（6章は今は設計だけ）。
+> ゲームが終わったときの記録（就いた職業・稼いだお金・家出したか）を見る **育成記録** は、本編（巣立ちまで）ができたので作る。記録が1件以上あるときだけボタンを押せるようにする（[../team/antigravity-life-recorder.md](../team/antigravity-life-recorder.md) 依頼L5）。
 > 参考：ゲーム発展国++ のタイトル（最初から／ゲームロード／ハイスコア）とセーブ選択（AUTO枠＋手動枠）。
 
 ---

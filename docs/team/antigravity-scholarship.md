@@ -1,0 +1,165 @@
+---
+title: Antigravity 用プロンプト（奨学金：大学の学費／予約採用のイベント／入学後の判定／返済のリザルト）
+updated: 2026-11-25
+status: 依頼前
+related: [docs/design/scholarship.md, docs/design/ending.md, docs/design/expenses.md, docs/team/antigravity-ending.md, docs/team/antigravity-life-recorder.md, docs/decisions/0046-scholarship-by-event-with-interest.md]
+---
+
+# Antigravity 用プロンプト（奨学金）
+
+> 仕様は [../design/scholarship.md](../design/scholarship.md)。**antigravity-ending.md の依頼7（サポート画面のカードで申請する案）は使わない**（決定 0046 で置き換え）。
+> 5段階に分けて渡す。毎回「共通の前文」を付ける。1段階ごとに Unity で確認してから次へ。
+> 依頼S5 の「できごとの記録」は LifeRecorder（[antigravity-life-recorder.md](antigravity-life-recorder.md) の依頼L1）ができてから。それ以外は LifeRecorder を待たずに進められる。
+
+## 1. 部品と役割
+
+| 名前 | 種類 | 置き場所 | 役割 |
+|---|---|---|---|
+| `ScholarshipKind` | enum | Core/Scholarship | 給付型／第一種／第二種／入学時特別増額 |
+| `ScholarshipConfig` | ScriptableObject | Core/Scholarship（アセットは Resources） | 金額・年収の境目・評定の線・利率・返還年数算出表・判定の成績の線。**数値はここだけ** |
+| `ScholarshipState` | データ | Core/Scholarship | 申し込み・採用・月額・区分・警告の回数・借りた合計・もらった合計（セーブに入る） |
+| `ScholarshipRules` | 純粋なクラス | Core/Scholarship | 採用の判定・区分・併給調整・適格認定・返済の計算。**画面もセーブも触らない**（Inspector の右クリックで確かめやすくするため） |
+| `ScholarshipManager` | MonoBehaviour・ISaveParticipant | Core/Scholarship | 日付を見て画面を出す・振り込む・判定を呼ぶ。SaveKey `"scholarship"`・RestoreOrder 45 |
+| `ScholarshipDialogs` | static | Core/Scholarship | PathPanelUI に出す画面を組み立てる（`PathDialogs` と同じ形） |
+| `RepaymentPlan` | データ | Core/Scholarship | リザルト用：借りた合計・年数・毎月・返す合計・利息 |
+
+## 2. 共通の前文
+
+```
+あなたは Unity 製の子育てシミュレーションゲームの開発を手伝います。
+作業の前に、リポジトリ直下の AGENTS.md、.agents/rules/、docs/design/scholarship.md を読んでください。
+- 置き場所は Assets/Yamaguchi/ の中だけ。他のメンバーのフォルダは変更しない。
+- お金は支援制度の入金と同じく、Money の Effect を作って EffectApplier.Apply(effects, new LedgerSource(名前, 費目)) で動かす（SupportManager.cs の入金の書き方に合わせる。家計簿にも自動で残る）。GameState.AddMoney を直接呼ばない。
+- 数値は ScholarshipConfig にだけ置く（コードに直接書かない）。数値はすべてたたき台。
+- 判断画面は PathPanelUI を使う（PathDialogs と同じ形）。文と画像は PathScreens と同じく EventData の id から取り、無いときはコードの既定の文を出す。
+- 機能ごとにクラス・ファイルを分ける。コメントは日本語。セーブに入れる型は JsonUtility で保存できる形にする。
+- ExpenseCategory は値がセーブに残るので、足すときは必ず末尾に足す（順番を変えない）。
+- Unity の MCP ツール（unityMCP）は使わないでください。アセットの作成やシーンの配置が必要なときは、人間が手で行う手順を報告に書いてください。
+- 終わったら、変えたファイルと何をしたか1行ずつ、コンパイルが通ったか、人間が Unity で確認する手順を報告してください。
+```
+
+## 3. 依頼文
+
+### 依頼S1：大学の学費を家計簿に入れる
+
+> 大学の国公立／私立の依頼 P1（[antigravity-school-ownership.md](antigravity-school-ownership.md)）のあとに渡す。専門学校の学費は分野ごと（`SenmonField`）なので、依頼P4 で作る。S2 には P3 を足して渡す。
+
+```
+docs/design/scholarship.md の 7章、docs/design/school-ownership.md の 2.2、docs/design/expenses.md を読んでから作業してください。
+専門学校の学費はここでは作らない（依頼P4 で作る）。
+
+1. 既存の ExpenseItem / CostTier / RequirementSO を読み、次が表せるか確かめる：
+   - 進路が大学（推薦を含む）に「入学が決まった／在学中」のときだけかかり、国公立と私立で金額が違う
+   - 1回だけ（入学金）と、年2回（前期・後期）
+   表せない部分があれば、既存の高校の学費（Expense_HSTuition）の動きを変えずに足す。
+   進路の条件は P1 で作った EnrolledPathRequirementSO を使う（入学が決まった進路の種類・ownership・在学何年目か）。
+2. アセットを作る手順を報告に書く（費目は 学校。数値はたたき台で、アセットで変えられること）：
+   - 私立大学：入学金 240,365円／授業料 年 968,069円（前期・後期に半分ずつ）／施設設備費 年 172,550円（同じ）
+   - 国公立大学：入学料 282,000円／授業料 年 535,800円（前期・後期に半分ずつ）／施設設備費なし
+3. 1年目の入学金・前期の授業料・前期の施設設備費は「合格した高3の3月1日」に、2年目以降の前期は4月1日、後期は10月1日にかかること。
+4. 留年した年もかかること（在学年数が延びる）。
+5. 入学金・初年度が払えなくても進路は選べる（入学の条件にしない）。払った結果お金が足りなければ赤字になる。
+```
+
+**確認（S1）**：デバッグツールで高3にして私立大学に合格させる → 3月に家計簿の「学校」に入学金と前期分が出る → 4年間、4月・10月に半分ずつ → 巣立ち後はかからない。国公立大学なら金額が国公立の値で、施設設備費が出ない。お金が足りなくても入学でき、赤字になる。高校の学費は今までどおり。
+
+### 依頼S2：データ・設定・判定のルール（画面なし）
+
+```
+docs/design/scholarship.md の 1・4・5・6章を読んでから作業してください。置き場所は Assets/Yamaguchi/Scripts/Core/Scholarship/。
+
+1. ScholarshipKind（enum：Kyufu, Daiisshu, Dainishu, NyugakuZogaku）。
+2. ScholarshipConfig（ScriptableObject）：scholarship.md の表の値を全部持つ。
+   - 給付型：区分ごとの月額（第Ⅰ〜Ⅲ）、区分の年収の境目、授業料等減免の割合（1, 2/3, 1/3）と上限（私立大学・専門）
+   - 第一種：選べる月額の一覧、最高月額、最高月額が選べる年収、年収の境目、評定の線 3.5、併給調整後の月額（区分ごと）
+   - 第二種：画面に出す月額の一覧、年収の境目、評定の線 3.0、利率（年 0.030）、入学時特別増額の上乗せ（0.001）
+   - 併用貸与（第一種＋第二種）の年収の境目
+   - 入学時特別増額：選べる額
+   - 返還年数算出表（借りた合計の上限と割賦金の基礎額の行。340万円超は「合計の1/20」）
+   - 給付型の判定：警告の成績の線 40、廃止（返還あり）の線 20
+   - 予約の案内（5月1日）・選考（9月1日）・区分の見直し（10月1日）・成績の判定（3月）の月と日
+   アセットを Assets/Yamaguchi/Resources/ScholarshipConfig.asset に作る手順を報告に書く。
+3. AcademicRecord に HyoteiAverage（float。高校の平均点/20 + 1、1.0〜5.0）を足す。既存の Hyotei は変えない。
+4. ScholarshipState（[Serializable]）：制度ごとに 申し込んだか／申し込んだ月額／採用候補か／不採用の理由／採用中か／今の月額／区分（給付型）／
+   警告の回数・停止中か・廃止か／借りた合計／もらった合計／入学時特別増額の額。予約の年（何年度の入学向けか）。
+5. ScholarshipRules（static）：
+   - Screen(kind, annualIncome, hyoteiAverage, config) → 採用か・区分・理由の文
+   - AdjustDaiisshu(kyufuTier, wantedMonthly, config) → 併給調整後の月額
+   - YearEndReview(grade, state, config) → 継続／警告／停止／廃止（返還あり・なし）
+   - TierByIncome(annualIncome, config) → 区分（または対象外）
+   - Plan(kind, totalBorrowed, config) → RepaymentPlan（年数は返還年数算出表、第一種は均等、第二種は元利均等）
+   - Preview(kind, monthly, months, config) → 「借りる合計・返す合計」の目安（画面の note 用）
+6. ScholarshipManager に右クリックメニュー「Debug/返済の計算を試す」：240万円の第二種で
+   「15年・毎月 約16,574円・返す合計 約2,983,000円」、192万円の第一種で「13年・毎月 12,308円」がログに出ること（scholarship.md 6章の例）。
+```
+
+### 依頼S3：予約採用のイベントと選考（高3）
+
+```
+docs/design/scholarship.md の 2〜4章を読んでから作業してください。
+
+1. ScholarshipManager（MonoBehaviour・ISaveParticipant。SaveKey "scholarship"、RestoreOrder 45）：
+   - 置き方は SchoolBootstrap と同じく自動で作る（シーンに置かなくてよい）。
+   - MonthTicker.OnMonthChanged で日付を見る：
+     ・高3（または高校卒業後2年以内の浪人中）の5月1日 → ScholarshipDialogs.ShowReservation()
+     ・同じ年の9月1日 → 申し込んだ制度ごとに選考（ScholarshipRules.Screen）→ お知らせ（採用候補／不採用と理由）
+     ・3月の終わりに、入学が決まっていなければ予約を「使わなかった」にしてお知らせ
+2. ScholarshipDialogs：scholarship.md 3章の画面0〜4 を順に出す（PathPanelUI.ShowNotice / Show。前の onSelect の中で次を出す）。
+   - 組み合わせは 3.1 のとおり自由に選べる。画面3・4の note に、それまでの選択を合わせた「毎月入る合計」「卒業までに借りる合計」を出す。
+   - 最後に確認の画面（［申し込む］［最初から選び直す］）。選び直すと画面1からやり直し、それまでの選択は捨てる。
+   - 1つだけ申し込む・どれも申し込まない、も選べること（全部「申し込まない」なら確認の画面で「奨学金を使わない」と出す）。
+   - 9月の選考で第一種＋第二種の併用は併用の年収の境目も見る（4章）。超えていて、それぞれ単独なら通るときは、第一種／第二種のどちらか1つを選ぶ画面を出す（決めなかったら第一種）。
+   - 各選択肢の note に、年収・評定から見た「通らないかも」の理由、第二種は額ごとの返す合計の目安（ScholarshipRules.Preview）を出す。
+   - 条件を満たしていなくても申し込める。押せなくするのは「第一種の最高月額で年収が条件より高いとき」だけ（理由を note に）。
+   - 文と画像の EventData の id：scholar_intro / scholar_kyufu / scholar_daiisshu / scholar_dainishu / scholar_zogaku /
+     scholar_result_pass / scholar_result_fail / scholar_unused（無いときはコードの既定の文）。
+3. デバッグ：右クリック「Debug/今すぐ予約の案内」「Debug/今すぐ選考」。
+4. セーブ・ロードで、申し込み内容・選考結果が残ること。
+```
+
+**確認（S3）**：高3の5月にパネルが順に出る → 年収が高いと給付型の note に「通らない可能性が高い」→ 9月に結果が出る（評定が低いと第一種が不採用・理由つき）→ 就職を選ぶと3月に「使わなかった」。
+
+### 依頼S4：入学後（振り込み・併給調整・減免・在学採用・判定）
+
+```
+docs/design/scholarship.md の 5章を読んでから作業してください。
+
+1. ExpenseCategory の末尾に 奨学金 を足す（家計簿の表示名も足す）。家計簿の画面で「借りたお金」と分かる表示にする。
+2. 入学した4月1日から毎月1日：採用された制度の月額を入れる。給付型は 支援制度、第一種・第二種・入学時特別増額は 奨学金。
+   入学時特別増額は最初の月に1回。借りた合計・もらった合計を ScholarshipState に足す。
+3. 給付型と第一種がどちらも採用なら、第一種を AdjustDaiisshu の額にし、0円ならお知らせ。
+4. 授業料等減免：給付型の区分に応じて、S1 の授業料・入学金・施設設備費を covers で肩代わりする（既存の支援制度の covers と同じ仕組み）。
+   1年目に3月で払った入学金と前期分は、5月1日に区分の割合で戻す（家計簿は 支援制度「授業料等減免（還付）」）。
+5. 在学採用：1年生の4月1日に、予約していない・不採用だった制度があれば、3章と同じ画面をもう一度出す（その年の9月に選考せず、すぐ判定して翌月から）。
+6. 毎年10月1日：給付型の区分を年収で見直し、変わったらお知らせ。対象外になったら止める。
+7. 毎年3月の終わり：給付型の判定（YearEndReview）。警告・停止・廃止のお知らせ。廃止（返還あり）はその年度にもらった給付型を引く（家計簿は 奨学金「給付型の返還」）。
+   PathSystem.OnRepeatYear で給付型を廃止。
+8. 巣立ち・家出・家計破綻で止める（それ以降は振り込まない）。
+```
+
+**確認（S4）**：入学 → 毎月の入金が家計簿の「奨学金」「支援制度」に分かれて出る。給付型の第Ⅰ区分にする（デバッグで年収を下げる）と第一種が0円になり、5月に還付が出る。成績を下げて3月 → 警告、もう1年 → 停止。留年 → 廃止。
+
+### 依頼S5：リザルトに返済を出す・できごとの記録
+
+```
+docs/design/scholarship.md の 6章、docs/design/result-scene.md を読んでから作業してください。
+
+1. EndingResult に List<RepaymentPlan> loans と long totalKyufu を足す。既存の totalScholarship には借りた合計（第一種＋第二種＋入学時特別増額）を入れる。
+2. EndingResultBuilder で ScholarshipManager の状態から作る（ScholarshipRules.Plan）。
+3. ResultScreenUI の数字のまとめに「奨学金（借りたお金）」と「もらった奨学金（返さなくてよい）」。
+   借りていれば、6章の形で「毎月○○円を○年。返す合計○○円（うち利息○○円）。卒業の7か月後から{name}が返す」の欄を出す（無ければ出さない）。
+4. LifeRecorder ができていれば、Records/Sources/ に ScholarshipLogSource を作り LifeLogSourceRegistry に1行足す：
+   予約に申し込んだ／採用候補・不採用／借り始めた／給付型の警告・停止・廃止（kind "scholarship"、who "child"）。
+```
+
+**確認（S5）**：第二種を月5万で4年 → 巣立ちのリザルトに「15年・毎月 約16,574円」と利息が出る。借りていない人には欄が出ない。
+
+## 4. 進み具合
+
+| 依頼 | 内容 | 状態 |
+|---|---|---|
+| S1 | 大学の学費（国公立・私立） | 未依頼（P1 のあと） |
+| S2 | データ・設定・ルール | 未依頼 |
+| S3 | 予約採用のイベントと選考 | 未依頼（S2 のあと） |
+| S4 | 入学後 | 未依頼（S1・S3 のあと） |
+| S5 | リザルト・できごと | 未依頼（S4 のあと。できごとは L1 のあと） |

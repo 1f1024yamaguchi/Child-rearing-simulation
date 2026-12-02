@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// リザルトに出す値の入れ物（result-scene.md 3章）。終わった瞬間の値を写したもの。
+/// リザルトに出す値の入れ物（result-scene.md 3章・review-records.md 6.1）。終わった瞬間の値を写したもの。
 /// Main シーンの部品は end シーンに移ると消えるので、ここに写して ResultCarrier で渡す。育成記録にもそのまま保存する。
 /// JsonUtility で保存できる型だけを使う（Dictionary・プロパティは保存されない）。
-/// 振り返り用の月の記録（review-records.md 6.1）は LifeRecorder ができてから足す。
 /// </summary>
 [Serializable]
 public class EndingResult
@@ -40,6 +39,13 @@ public class EndingResult
     public int causeDays;               // 家出：限界が続いた日数／破綻：赤字が続いた月数
     public long causeValue;             // 家出：最後のストレス／破綻：最後の不足額（正の数）
 
+    public string familyLine = "";      // 家計の一文
+    public string parentingLine = "";   // 子育ての一文
+    public int deficitMonths;           // 月の表の money が 0 未満の月の数
+    public bool pathDecidedByParent;    // 子の希望と違う進路を親が選んだか（PathSystem.State.decidedByParent）
+    public LifeRecordData record = new LifeRecordData();                        // 月の表とできごと
+    public List<LedgerYearSummary> ledgerYears = new List<LedgerYearSummary>(); // Ledger の年ごとのまとめ（0歳〜終わった歳）
+
     [Serializable]
     public class ParentResult
     {
@@ -48,6 +54,8 @@ public class EndingResult
         public int salary;
         public int stress;
         public string workStyle = "";   // ライフ寄り／半々／ワーク寄り
+        public float avgStress;
+        public float avgBalance;        // 0〜1
     }
 
     /// <summary>「○歳○か月」。</summary>

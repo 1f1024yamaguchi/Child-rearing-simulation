@@ -1,6 +1,6 @@
 ---
 title: 振り返り（成長グラフ・できごとの記録）と家庭の結末
-updated: 2026-11-09
+updated: 2026-11-25
 status: 設計中（たたき台・要合意）
 related: [docs/design/ending.md, docs/design/result-scene.md, docs/design/title-screen.md, docs/decisions/0036-review-records-and-family-ending.md]
 ---
@@ -38,7 +38,7 @@ related: [docs/design/ending.md, docs/design/result-scene.md, docs/design/title-
 ```
 プレイ中
   LifeRecorder（Main に置く）
-    ├ 毎月：月の記録（MonthlySnapshot）を1件
+    ├ 毎月：月の記録（MonthlyTable に1行）を足す
     └ できごとが起きるたび：できごとの記録（LifeLogEntry）を1件
     ※ セーブの参加者（ISaveParticipant）。途中セーブから再開しても続く
 
@@ -123,7 +123,7 @@ end シーン
 - 振り返りに親ごとの欄を置く（3.1 の見た目の `sec_mother` / `sec_father`）：
   - グラフ：**ストレス** と **働き方（ライフ⇔ワーク。上ほどワーク）** の2本
   - **役職の移り変わり**：「0歳 平社員 → 8歳 主任 → 12歳 係長 → 17歳 課長」。できごとの記録の「役職が上がった」から作る
-- `EndingResult` には親ごとの入れ物（`ParentResult { rank, salary, stress, workStyle }`）を持たせる（6章）。
+- `EndingResult` には親ごとの入れ物（`ParentResult { rank, salary, stress, workStyle, avgStress, avgBalance }`）を持たせる（6章）。`stress` は終わった日の値、`avgStress` / `avgBalance` は月の記録の平均（0〜1）。
 
 ---
 
@@ -155,7 +155,7 @@ end シーン
 - 「お金のまとめ」と「家計のまとめ」の［家計簿で1年ずつ見る］ボタンで開く。開くのは **［年］タブ**（`LedgerPanelUI.OpenYearTab()` を追加済み。最後の年が出て、‹ で0歳までさかのぼれる）。
 - `Ledger` は static なので end シーンでも中身が残っている（result-scene.md 2章）。［タイトルへ］で `Ledger.I.Clear()` するので、それより前なら見られる。
 - ［月］タブは Ledger が直近24か月しか行を持たないので、古い月は出ない（今の仕様のまま）。
-- **タイトルの育成記録から開いたとき** は Ledger が空なので、そのままでは見られない。年ごとの行（`LinesOfYear`）を詳細ファイル（6.2）に写して、それを家計簿の画面に渡せるようにするか、育成記録ではボタンを隠すか、を決める（7章）。
+- **タイトルの育成記録から開いたとき** は Ledger が空なので、そのままでは見られない。→ **決定**：年ごとのまとめ（`ledgerYears`）を詳細ファイル（6.2）に写し、それを家計簿の画面に渡して見せる（依頼L2・L4）。
 
 ### 親のグラフは「年」で書く（2026-11-09 決定）
 
@@ -203,7 +203,7 @@ end シーン
 | 項目 | 内容 | 取得元 |
 |---|---|---|
 | `ageDays` | その日の年齢（日数） | GameState.AgeDays |
-| `grade` | 成績（**2歳前は -1**。グラフでは線を引かない） | ChildStatus.Grade / IsGradeActive |
+| `grade` | 成績（**2歳前は `MonthlyTable.NoValue`**（int.MinValue）。グラフでは線を引かない） | ChildStatus.Grade / IsGradeActive |
 | `childStress` | 子ストレス | ChildStatus.Stress |
 | `health` | 体調 | ChildStatus.Health |
 | `hobbyLevel` | 趣味の熟練度 | ChildStatus.HobbyLevel |
@@ -214,6 +214,7 @@ end シーン
 
 - 22歳＋浪人・留年でも 300件ほど。1件は数十バイトなので間引かない。
 - 値は **丸めた整数**（画面に出ている値）で持つ。バランスだけ 0〜100 の整数にして持つ。
+- 持ち方は「列の名前（キー）つきの表」（決定 0045）。上の表は最初に入れる列で、後から足せる。キーは `grade` `childStress` `health` `hobbyLevel` `studyPlay` `money` `motherStress` `fatherStress` `motherBalance` `fatherBalance`。
 
 ### 4.2 グラフ
 
@@ -235,7 +236,7 @@ end シーン
 | 項目 | 内容 |
 |---|---|
 | `ageDays` | 起きた日の年齢（日数） |
-| `kind` | 種類（下の表の enum `LifeLogKind`） |
+| `kind` | 種類（`LifeLogKinds` の文字列の定数。enum にしない。決定 0045） |
 | `who` | 対象（母／父／子／家族） |
 | `text` | **記録した時点で作った表示用の文**（例「風邪をひいた」「児童手当を受け取り始めた」） |
 | `amount` | お金が動いたときの額（無ければ 0） |
@@ -246,15 +247,16 @@ end シーン
 
 | 種類 | いつ | どこから受け取るか | 状態 |
 |---|---|---|---|
-| イベント | イベントで選択肢を選んだとき（タイトル＋選んだ選択肢） | `EventManager.OnEventResolved` | **丸山さんに追加を依頼中**（[../team/request-maruyama-event-notify.md](../team/request-maruyama-event-notify.md)・M4） |
+| イベント | イベントで選択肢を選んだとき（タイトル＋選んだ選択肢） | `EventManager.OnEventResolved` | 既存（M4 実装済み・[../team/request-maruyama-event-notify.md](../team/request-maruyama-event-notify.md)） |
 | 特性が付いた | 付いたとき | `PersonStatus.Traits.OnChanged`（前回との差分で判断） | 既存 |
 | 状態が付いた | 付いたとき（外れたときは記録しない） | `PersonStatus.Conditions.OnChanged`（差分） | 既存 |
 | 趣味を見つけた | 趣味の種類が変わったとき | `ChildStatus.OnHobbyChanged` | 既存 |
 | 支援を受け始めた | 状態が「受給中」になったとき（毎月の入金は記録しない） | `SupportManager.OnStateChanged` | 既存 |
 | 役職が上がった | 月給が変わったとき | `ParentStatus.OnSalaryChanged` | 既存 |
 | 赤字の警告 | 赤字の月が始まったとき | `BankruptcyWatcher` | 既存 |
-| 将来の夢 | 夢が決まったとき | 夢の仕組み（ending.md 5.3） | 未実装 |
-| 受験・進路・浪人・留年 | 合否・進路決定・浪人・留年のとき | `PathSystem` の通知（ending.md 依頼3・4） | 未実装 |
+| 将来の夢 | 夢が決まったとき | `DreamSystem.OnDreamDecided` | 既存 |
+| 受験・進路・浪人・留年 | 合否・進路決定・浪人・留年のとき | `PathSystem.OnExamResult` / `OnPathChanged` / `OnRepeatYear` | 既存 |
+| 奨学金 | 申し込み・選考・借り始め・給付型の判定 | `ScholarshipManager`（[scholarship.md](scholarship.md)） | 未実装 |
 
 - 毎月の入金・毎日の値の変化は記録しない（数が多すぎて読めなくなるため）。
 - 状態（風邪気味など）は同じものが何度も付く。振り返りでは、**同じ文が続いたら「風邪をひいた ×3（4歳）」のようにまとめて表示** する（記録はまとめない）。
@@ -271,12 +273,11 @@ end シーン
 
 | 項目 | 内容 |
 |---|---|
-| `mother` / `father` | `ParentResult { rank, salary, stress, workStyle }` |
+| `mother` / `father` | `ParentResult { rank, salary, stress, workStyle, avgStress, avgBalance }` |
 | `familyLine` | 家計の一文 |
 | `parentingLine` | 子育ての一文 |
 | `deficitMonths` | 赤字だった月の数 |
-| `monthly` | `List<MonthlySnapshot>`（4章） |
-| `lifeLog` | `List<LifeLogEntry>`（5章） |
+| `record` | `LifeRecordData`（4章の月の表 `MonthlyTable` と 5章のできごと `List<LifeLogEntry>`。形は決定 [0045](../decisions/0045-life-recorder-extensible-records.md)） |
 | `ledgerYears` | `List<LedgerYearSummary>`（Ledger の年ごとのまとめを0歳〜終わった歳まで写す。家計のページ用） |
 
 すべて JsonUtility で保存できる型（`[Serializable]` のクラスと List）にする。
@@ -296,8 +297,10 @@ ID は終わった日時から作る（`yyyyMMdd_HHmmss`）。
 
 | 名前 | 種類 | 置き場所 | 役割 |
 |---|---|---|---|
-| `MonthlySnapshot` / `LifeLogEntry` / `LifeLogKind` | データ | Core/Records | 4・5章の1件 |
-| `LifeRecorder` | MonoBehaviour＋ISaveParticipant | Core/Records | 各所の通知を購読して記録を貯める。キー `"liferecord"`。RestoreOrder は家族・ChildStatus の後（既存の値を見て決める） |
+| `MonthlyTable` / `LifeLogEntry` / `LifeLogKinds`（文字列の定数） / `LifeRecordData` | データ | Core/Records | 4・5章。月の値は「キーつきの表」で持つ（決定 0045） |
+| `IMonthlyMetric` ＋ `MonthlyMetricRegistry` / `ILifeLogSource` ＋ `LifeLogSourceRegistry` | 拡張の口 | Core/Records | 項目1つ＝クラス1つ＋登録1行で足す（[../team/antigravity-life-recorder.md](../team/antigravity-life-recorder.md) 1章） |
+| `FamilyStats` | 純粋なクラス | Core/Ending | 月の表から親・子の平均を出す（3.3・3.4） |
+| `LifeRecorder` | MonoBehaviour＋ISaveParticipant | Core/Records | 各所の通知を購読して記録を貯める。キー `"liferecord"`。RestoreOrder 60（家族・年収・制度・家出より後） |
 | `FamilyEndingTable` | ScriptableObject | Core/Ending | 3章の条件の数値と文 |
 | `FamilyEndingJudge` | 純粋なクラス | Core/Ending | 家計の一文・子育ての一文を決めるだけ。画面もセーブも触らない |
 | `LineGraphUI` | UI（Graphic） | UI/Review | 折れ線グラフ1つ |
@@ -307,10 +310,10 @@ ID は終わった日時から作る（`yyyyMMdd_HHmmss`）。
 
 ## 7. 決めないといけないこと
 
-- **イベントの通知**：`EventManager.OnEventResolved` を丸山さんに足してもらう（依頼文：[../team/request-maruyama-event-notify.md](../team/request-maruyama-event-notify.md)）。足すまでは、できごとの記録にイベントが入らない
+- ~~イベントの通知~~：`EventManager.OnEventResolved` は実装済み（2026-11-25 確認）
 - 家計の一文・子育ての一文の **数値**（3章はたたき台）。デバッグツールの年齢ジャンプで何回か通して、文がばらけるか確かめてから決める
 - `end` シーンの仮の UI は、グラフを細い Image の集まりで描いている（見た目の確認用。シーンが重い）。`LineGraphUI` を作ったら差し替える
-- 育成記録（タイトル）から開いたときの家計簿：年ごとの行を詳細ファイルに写して見られるようにするか、ボタンを隠すか（3.5）
+- ~~育成記録（タイトル）から開いたときの家計簿~~：`ledgerYears` を写して見せる（3.5。2026-11-25）
 - 家出・家計破綻のときの見た目（色・隅の絵）
 - 四隅の下側にも枠を置くか
 - 育成記録の詳細ファイルの **件数の上限**（無しのままで良いか。1件数十KB）
