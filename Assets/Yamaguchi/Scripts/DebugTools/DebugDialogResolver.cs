@@ -61,6 +61,7 @@ public class DebugDialogResolver
     /// 進路の判断・お知らせ（専用パネル）：★の希望があればそれ、無ければ最初に選べるものを選ぶ。
     private bool TryPath()
     {
+        if (DebugAutoPilot.I != null && DebugAutoPilot.I.ManualPath) return false;
         var panel = PathPanelUI.I;
         if (panel == null || !panel.IsOpen) return false;
         if (!Ready(panel)) return false;

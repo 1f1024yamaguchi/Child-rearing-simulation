@@ -17,6 +17,8 @@ public class DebugAutoPilot : MonoBehaviour
     [SerializeField] private DebugDialogResolver.ChoicePolicy eventChoice = DebugDialogResolver.ChoicePolicy.最初の選択肢;
     [Tooltip("画面が開いてから処理するまでの待ち（実時間・秒）。ジャンプ中は 0 になる")]
     [SerializeField] private float waitSeconds = 0.3f;
+    [Tooltip("ON の間、進路の画面（PathPanelUI）はオートで処理せずプレイヤーの選択を待つ")]
+    [SerializeField] private bool manualPath = false;
 
     [System.Serializable]
     public class FixedChoiceEntry
@@ -41,6 +43,7 @@ public class DebugAutoPilot : MonoBehaviour
     public DebugDialogResolver.ChoicePolicy EventChoice { get => eventChoice; set => eventChoice = value; }
     public bool AutoApplySupports { get => autoApplySupports; set => autoApplySupports = value; }
     public bool IncludeWorkModeSchemes { get => includeWorkModeSchemes; set => includeWorkModeSchemes = value; }
+    public bool ManualPath { get => manualPath; set => manualPath = value; }
 
     public System.Collections.Generic.IReadOnlyList<FixedChoiceEntry> FixedChoices => fixedChoices;
 

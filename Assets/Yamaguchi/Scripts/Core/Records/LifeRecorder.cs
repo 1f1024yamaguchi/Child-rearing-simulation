@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// プレイ中に毎月の値（成長グラフの元）とできごと（イベント・特性・昇進など）を貯める記録係（review-records.md 4〜6章・antigravity-life-recorder.md 依頼L1）。
-/// - セーブの参加者（SaveKey = "liferecord", RestoreOrder = 60）。
+/// - セーブの参加者（SaveKey = "liferecord", RestoreOrder = 80。家族・制度・進路・夢より後）。
 /// - 本編シーン（EventManager があるシーン）が読み込まれたら自動で作る（EndingFlow と同じ仕組み）。シーンに手で置かなくてよい。
 /// - どの項目・どのソースがあるかは知らず、MonthlyMetricRegistry / LifeLogSourceRegistry から受け取って回すだけ。
 /// </summary>
@@ -16,7 +16,7 @@ public class LifeRecorder : MonoBehaviour, ISaveParticipant
     public static LifeRecorder I { get; private set; }
 
     public string SaveKey => "liferecord";
-    public int RestoreOrder => 60;
+    public int RestoreOrder => 80;
 
     [SerializeField] private LifeRecordData data = new LifeRecordData();
 
@@ -79,6 +79,8 @@ public class LifeRecorder : MonoBehaviour, ISaveParticipant
         EnsureDataInitialized();
 
         SaveSystem.Register(this);
+        SaveSystem.OnLoaded -= HandleSaveLoaded;
+        SaveSystem.OnLoaded += HandleSaveLoaded;
 
         metrics = MonthlyMetricRegistry.CreateAll();
         EnsureAllMetricKeys();
@@ -96,9 +98,17 @@ public class LifeRecorder : MonoBehaviour, ISaveParticipant
 
     private void OnDisable()
     {
+        SaveSystem.OnLoaded -= HandleSaveLoaded;
         SaveSystem.Unregister(this);
         UnsubscribeMonthTicker();
         DetachSources();
+    }
+
+    private void HandleSaveLoaded()
+    {
+        // 古いセーブ（liferecord セクション無し）や他参加者の復元後に、ソースの「前回の一覧」を確実に同期し直す
+        EnsureAllMetricKeys();
+        ReattachSources();
     }
 
     private void OnDestroy()
@@ -192,9 +202,8 @@ public class LifeRecorder : MonoBehaviour, ISaveParticipant
 
         EnsureAllMetricKeys();
 
-        int ageDays = GameState.I != null
-            ? Mathf.FloorToInt(GameState.I.AgeDays)
-            : GameDate.ToAgeDays(year, month, GameDate.DaysInMonth(month));
+        // 複数日まとめて進んだ場合でも、通知された (year, month) の月末日をそのまま記録する
+        int ageDays = GameDate.ToAgeDays(year, month, GameDate.DaysInMonth(month));
 
         var valuesByKey = new Dictionary<string, int>();
         foreach (var m in metrics)
@@ -224,10 +233,10 @@ public class LifeRecorder : MonoBehaviour, ISaveParticipant
 
     // ─── できごとの記録 ─────────────────────────────────────────
 
-    /// <summary>できごとを1件追加する。</summary>
+    /// <summary>できごとを1件追加する（セーブのロード中に他コンポーネントから飛んだ復元通知は無視する）。</summary>
     public void Add(LifeLogEntry e)
     {
-        if (e == null) return;
+        if (e == null || SaveSystem.IsLoading) return;
         EnsureDataInitialized();
         data.log.Add(e);
     }

@@ -21,6 +21,9 @@ public static class SaveSystem
     public static event Action OnSaved;
     public static event Action OnLoaded;
 
+    /// <summary>Load 処理の実行中（各参加者の Restore を回している間）は true。ロード中の通知をプレイ中のできごととして誤記録しないために使う。</summary>
+    public static bool IsLoading { get; private set; }
+
     /// <summary>手動枠のファイルの場所（従来の FilePath）。</summary>
     public static string FilePath => FilePathOf(SaveSlot.Manual);
 
@@ -269,6 +272,7 @@ public static class SaveSystem
         }
 
         bool ok = false;
+        IsLoading = true;
         GameClock.I.PushPause();                                   // ① 時間を止める
         try
         {
@@ -306,6 +310,7 @@ public static class SaveSystem
         }
         finally
         {
+            IsLoading = false;
             GameClock.I.PopPause();                                // ⑤ 必ず時間を戻す
         }
 
