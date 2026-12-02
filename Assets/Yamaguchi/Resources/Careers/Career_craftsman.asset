@@ -20,9 +20,12 @@ MonoBehaviour:
   minHealth: 70
   hobby: 0
   minHobbyLevel: 0
+  maxFailCount: -1
   requirements: []
   gradeWeight: 0
   hobbyWeight: 0
-  healthWeight: 0.8
-  traitBonuses: []
+  healthWeight: 0
+  traitBonuses:
+  - trait: {fileID: 11400000, guid: c24e09e70412afa4e954a4db47afc22e, type: 2}
+    bonus: 15
   epilogue: 

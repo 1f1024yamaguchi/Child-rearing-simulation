@@ -28,4 +28,6 @@ MonoBehaviour:
   traitBonuses:
   - trait: {fileID: 11400000, guid: 1f24d73d0b793754dbb2e6a303985b2d, type: 2}
     bonus: 15
+  - trait: {fileID: 11400000, guid: f8bf10d59756ce64e8dbf408d990ff63, type: 2}
+    bonus: 5
   epilogue: "\u5927\u5B66\u9662\u3078\u9032\u307F\u3001\u6570\u5E74\u5F8C\u306B\u535A\u58EB\u306B\u306A\u3063\u305F\u3002"
