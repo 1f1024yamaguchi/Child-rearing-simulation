@@ -1,6 +1,6 @@
 ---
 title: 進路と巣立ちエンディングの実装法と Antigravity への依頼文
-updated: 2026-11-18
+updated: 2026-11-25
 status: 依頼前
 related: [docs/design/ending.md, docs/design/child-status.md, docs/design/support-apply.md, docs/design/save-system.md, docs/decisions/0020-ending-on-leaving-home.md]
 ---
@@ -20,7 +20,7 @@ related: [docs/design/ending.md, docs/design/child-status.md, docs/design/suppor
 | 終わり方 | 子どもが巣立った日（高卒 18歳3月末／専門卒 20歳3月末／大卒 22歳3月末。浪人・留年で延びる） |
 | 年齢の起点 | 0歳1月1日。学年は4月始まり（小1＝6歳4月、中1＝12歳4月、高1＝15歳4月） |
 | テスト | 小学校は通知表だけ（7・12・3月）。中高は学期末テスト（7・12・3月）を合格ライン60で自動判定 |
-| 受験 | 中3の2月に高校受験（公立か私立か）。高3の7月に進路決定、11〜12月に推薦、2月に一般入試 |
+| 受験 | 中3の2月に高校受験（2026-11-25 変更：第一志望かどうかだけ。学費は変わらない。school-ownership.md 1章）。高3の7月に進路決定、11〜12月に推薦、2月に一般入試 |
 | 合否 | 進路ごとの合格ライン。`合格率 = Clamp(50% + (成績 − ライン) × 4%, 5%, 95%)`。模試判定 A〜E で見せる |
 | 不合格 | 浪人（上限なし）／就職／専門 から選ぶ。希望と違う進路は子ストレス ＋30 |
 | 在学中 | 学年末（3月）に平均がラインを下回ったら留年。巣立ちが1年延び、学費が1年分増える |
@@ -351,6 +351,8 @@ docs/design/ending.md 3.1・3.4・3.5・5.3・7章 と、docs/code/ui-support-ca
 
 ### 依頼7：奨学金（貸与型・修学支援の給付）
 
+> **2026-11-25：この依頼は使わない。** [antigravity-scholarship.md](antigravity-scholarship.md)（依頼S1〜S5）に置き換えた（決定 0046）。依頼8 のうち大学・専門の学費は S1 に前倒し。
+
 ```
 docs/design/ending.md 3.3 と docs/design/support-apply.md（5章・7.3）、docs/code/ui-support-card.md、docs/code/how-to-add-support-scheme.md を読んでから作業してください。
 
@@ -403,7 +405,7 @@ docs/design/ending.md 3.3 と docs/design/support-apply.md（5章・7.3）、doc
 - 修学支援の授業料等減免（`covers` で肩代わり。私立大学 入学金 約26万・授業料 約70万、専門 約16万・約59万）
 - 高校就学支援金の上限を公立／私立で切り替える（support-apply.md 9.2）
 - 浪人中の予備校代
-- `PathDefinition` の入学条件（入学金＋初年度を払えるか）を有効にする
+- ~~`PathDefinition` の入学条件（入学金＋初年度を払えるか）を有効にする~~ → 2026-11-25：入れない。足りなければ赤字にする（scholarship.md 7章）
 - EndingResult の「子育てにかかったお金」を家計簿の合計から入れる
 
 ---
@@ -425,5 +427,5 @@ docs/design/ending.md 3.3 と docs/design/support-apply.md（5章・7.3）、doc
 | 4 | 受験の合否・浪人・留年 | 済み（2026-11-18 Claude） |
 | 5 | 職業の判定・将来の夢・巣立ち（ログ） | 一部済み（2026-11-18 Claude が直接実装：CareerDefinition・CareerJudge・DreamSystem。職業は Resources/Careers、夢は 12歳4月1日。PathDefinition・不合格回数の条件・EndingResult・GraduationWatcher は依頼1〜4のあと） |
 | 6 | 画面（進路決定・選び直し・リザルト・子カード） | 一部済み（2026-11-18 Claude：進路を決める・選び直し・お知らせは PathPanelUI、子カードの学年と進路の行、リザルトは別の会話で済み。残り：進路や受験の記録を見る画面。ADR 0039） |
-| 7 | 奨学金（貸与型・給付型） | 未依頼 |
+| 7 | 奨学金（貸与型・給付型） | 置き換え（antigravity-scholarship.md） |
 | 8 | 学費・減免・私立高校 | お金の動かし方は有坂さん。引き継ぎメモ：[path-money-handoff.md](path-money-handoff.md)（山口側は金額のデータ・合図・条件の部品を作る予定） |

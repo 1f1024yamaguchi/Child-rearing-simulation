@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// 画面は end シーンに仮組みしてある ResultCanvas を名前で探してつなぐ（作り直さない。座標が消えるため）。
 ///
 /// - ResultCarrier に結果があれば、それで中身を書き換える。無ければ（end シーンを単独で再生したとき）仮組みの見本のまま。
-/// - 振り返り（グラフ・家計の時期ごと・親の20年・できごと）と家庭の一文は、月の記録（LifeRecorder）がまだ無いので隠す。
+/// - 家族のこと（家計の一文・子育ての一文）と親の最終状態の表を表示し、振り返り欄は ReviewScreenUI.Show(r) に委譲する。
 /// - 「将来の夢」「なった職業」を並べて出す。叶った／叶わなかったとは書かない（ending.md 5.3）。
 /// - 上から順に出す。画面を押すと全部すぐ出す。
 /// </summary>
@@ -25,19 +25,32 @@ public class ResultScreenUI : MonoBehaviour
     [SerializeField] private float stepSeconds = 0.6f;
     [SerializeField] private string titleSceneName = "Start_scene";
 
+    [Header("振り返り・家計簿（空ならシーン内から自動検索）")]
+    [SerializeField] private ReviewScreenUI reviewScreen;
+    [SerializeField] private LedgerPanelUI ledgerPanel;
+
     private const string ContentPath = "result_scroll/Viewport/Content";
 
-    /// <summary>LifeRecorder ができるまで隠すもの（Content からの名前）。</summary>
-    private static readonly string[] NotYet =
+    /// <summary>ReviewScreenUI がまだシーンに置かれていないときにだけ隠す仮組みの欄。</summary>
+    private static readonly string[] ReviewFallbackHidden =
     {
         "review_divider", "sec_graph_child", "sec_graph_money", "sec_ledger", "sec_mother", "sec_father", "sec_lifelog",
-        "sec_family/familyLine", "sec_family/parentingLine", "sec_money/row_deficit",
-        "sec_money/btn_open_ledger_row", "sec_ledger/btn_open_ledger_2_row",
+        "sec_ledger/btn_open_ledger_2_row",
     };
 
     private Transform content;
     private readonly List<CanvasGroup> steps = new List<CanvasGroup>();
     private bool skipping;
+    private Button moneyLedgerButton;
+    private EndingResult currentResult;
+
+    private void OnDestroy()
+    {
+        if (moneyLedgerButton != null)
+        {
+            moneyLedgerButton.onClick.RemoveListener(OpenLedgerFromSummary);
+        }
+    }
 
     private void Start()
     {
@@ -67,7 +80,7 @@ public class ResultScreenUI : MonoBehaviour
     // ─── 中身を入れる ─────────────────────────────────
     private void Apply(EndingResult r)
     {
-        foreach (var path in NotYet) SetActive(path, false);
+        currentResult = r;
 
         string age = r.GetAgeText();
         string heading, main, sub;
@@ -95,7 +108,13 @@ public class ResultScreenUI : MonoBehaviour
         var corner = transform.Find("corner_top_right/text");
         if (corner != null) SetTMP(corner, r.reason == GameEndReason.GoalReached ? "巣立ちの日" : "終わった日");
 
-        // 親の表
+        // 家族のこと（家計の一文・子育ての一文・親の最終状態の表）
+        SetActive("sec_family", true);
+        SetActive("sec_family/familyLine", !string.IsNullOrEmpty(r.familyLine));
+        SetText("sec_family/familyLine", r.familyLine);
+        SetActive("sec_family/parentingLine", !string.IsNullOrEmpty(r.parentingLine));
+        SetText("sec_family/parentingLine", r.parentingLine);
+        SetActive("sec_family/parent_table", true);
         SetParentRow("sec_family/parent_table/row_1", "母", r.mother);
         SetParentRow("sec_family/parent_table/row_2", "父", r.father);
 
@@ -103,7 +122,12 @@ public class ResultScreenUI : MonoBehaviour
         SetRow("sec_money/row_childCost", Man(r.totalChildCost), r.totalChildCost != 0);
         SetRow("sec_money/row_support", Man(r.totalSupport), r.totalSupport != 0);
         SetRow("sec_money/row_income", Man(r.totalIncome), r.totalIncome != 0);
+        SetRow("sec_money/row_deficit", $"{r.deficitMonths}か月", r.deficitMonths > 0);
         SetRow("sec_money/row_finalMoney", Man(r.finalMoney), true);
+
+        bool canOpenLedger = Ledger.I.HasData || (r.ledgerYears != null && r.ledgerYears.Count > 0);
+        SetActive("sec_money/btn_open_ledger_row", canOpenLedger);
+        BindMoneyLedgerButton();
 
         // 子ども
         SetRow("sec_child/row_dream", string.IsNullOrEmpty(r.dreamName) ? "まだ決まっていなかった" : r.dreamName, true);
@@ -115,6 +139,40 @@ public class ResultScreenUI : MonoBehaviour
         SetRow("sec_child/row_traits", r.traits.Count == 0 ? "なし" : string.Join("／", r.traits), true);
 
         if (!string.IsNullOrEmpty(r.epilogue)) SetText("hero/subLine", sub + "\n" + r.epilogue);
+
+        // 振り返り（成長グラフ・所持金・母父の20年・できごと）
+        if (reviewScreen == null) reviewScreen = GetComponentInChildren<ReviewScreenUI>(true);
+        if (reviewScreen != null)
+        {
+            reviewScreen.Show(r);
+        }
+        else
+        {
+            foreach (var path in ReviewFallbackHidden) SetActive(path, false);
+        }
+    }
+
+    private void BindMoneyLedgerButton()
+    {
+        var t = content.Find("sec_money/btn_open_ledger_row/btn_open_ledger");
+        var btn = t != null ? t.GetComponent<Button>() : null;
+        if (btn == null) return;
+        moneyLedgerButton = btn;
+        btn.onClick.RemoveListener(OpenLedgerFromSummary);
+        btn.onClick.AddListener(OpenLedgerFromSummary);
+    }
+
+    private void OpenLedgerFromSummary()
+    {
+        var panel = ledgerPanel != null
+            ? ledgerPanel
+            : FindFirstObjectByType<LedgerPanelUI>(FindObjectsInactive.Include);
+        if (panel == null)
+        {
+            Debug.LogWarning("[ResultScreenUI] LedgerPanelUI が見つかりません。LedgerPanel プレハブを ResultCanvas の一番下に配置してください。");
+            return;
+        }
+        panel.OpenYearTabForReview(currentResult != null ? currentResult.ledgerYears : null);
     }
 
     private void SetParentRow(string path, string who, EndingResult.ParentResult p)

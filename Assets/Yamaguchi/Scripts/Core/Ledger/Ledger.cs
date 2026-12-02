@@ -232,6 +232,27 @@ public class Ledger
     /// <summary>現在の月番号（歳*12 + 月-1）。</summary>
     public int CurrentMonth => CurrentMonthIndex();
 
+    /// <summary>家計簿に1件でも記録があるか（タイトルの育成記録から開いたときは false になる）。</summary>
+    public bool HasData => years.Count > 0 || lines.Count > 0 || yearLines.Count > 0;
+
+    /// <summary>記録されている一番大きい年齢（歳）。記録が無ければ現在の年齢。</summary>
+    public int MaxRecordedAge
+    {
+        get
+        {
+            int max = CurrentMonthIndex() / 12;
+            foreach (var age in years.Keys)
+            {
+                if (age > max) max = age;
+            }
+            foreach (var age in yearLines.Keys)
+            {
+                if (age > max) max = age;
+            }
+            return max;
+        }
+    }
+
     /// <summary>種類ごとのゲーム全体の合計（入金 +／出金 −）。</summary>
     public int TotalOf(ExpenseCategory category)
     {

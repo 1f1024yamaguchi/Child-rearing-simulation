@@ -2,7 +2,7 @@
 title: 会社の制度（育休・時短）の設計
 updated: 2026-10-28
 status: 実装済み（数値は調整前のたたき台）
-related: [docs/design/support-apply.md, docs/design/support-systems.md, docs/design/expenses.md, docs/design/rules-and-stats.md, docs/decisions/0017-company-support-work-mode.md, docs/decisions/0022-short-time-balance.md]
+related: [docs/design/support-apply.md, docs/design/support-systems.md, docs/design/expenses.md, docs/design/rules-and-stats.md, docs/decisions/0017-company-support-work-mode.md, docs/decisions/0049-short-time-balance.md]
 ---
 
 # 会社の制度（育休・時短）の設計

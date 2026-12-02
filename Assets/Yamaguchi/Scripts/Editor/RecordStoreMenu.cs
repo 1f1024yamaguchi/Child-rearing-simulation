@@ -7,10 +7,17 @@ public static class RecordStoreMenu
     [MenuItem("子育て/セーブ/育成記録をログ")]
     private static void Log()
     {
-        var list = RecordStore.LoadAll();
-        var sb = new System.Text.StringBuilder($"[育成記録] {list.Count} 件（{RecordStore.FilePath}）\n");
-        foreach (var r in list)
-            sb.AppendLine($"  {r.finishedAt} {r.reason} {r.childName} {r.GetAgeText()} 職業「{r.careerName}」夢「{r.dreamName}」子育て{r.totalChildCost:N0}円 支援{r.totalSupport:N0}円");
+        var list = RecordStore.LoadSummaries();
+        var sb = new System.Text.StringBuilder($"[育成記録] {list.Count} 件（概要: {RecordStore.FilePath} / 詳細: {RecordStore.DetailDirPath}）\n");
+        foreach (var s in list)
+        {
+            if (s == null) continue;
+            var detail = RecordStore.LoadDetail(s.id);
+            string detailInfo = detail != null
+                ? $"夢「{detail.dreamName}」支援{detail.totalSupport:N0}円 月記録{(detail.record?.monthly?.rows?.Count ?? 0)}行 ログ{(detail.record?.log?.Count ?? 0)}件"
+                : "（詳細読込失敗）";
+            sb.AppendLine($"  [{s.id}] {s.finishedAt} {s.reason} {s.childName} {s.GetAgeText()} 職業「{s.careerName}」子育て{s.totalChildCost:N0}円 家出:{s.isRunaway} {detailInfo}");
+        }
         Debug.Log(sb.ToString());
     }
 

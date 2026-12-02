@@ -1,7 +1,7 @@
 ---
 title: 丸山さんへの依頼：イベントで選択肢を選んだことを外に知らせる通知
-updated: 2026-11-09
-status: 確定（依頼前）
+updated: 2026-11-25
+status: 実装済み（コミット 8552325「イベントツール制作」。2026-11-25 確認）
 related: [docs/design/review-records.md, docs/design/events.md, docs/team/agreements-needed.md]
 ---
 

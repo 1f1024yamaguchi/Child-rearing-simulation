@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Main シーンにある値から EndingResult を作る（result-scene.md 3章）。計算はここに1か所。
+/// Main シーンにある値から EndingResult を作る（result-scene.md 3章・review-records.md 6.1）。計算はここに1か所。
 /// 見つからない部品の項目は 0・空にして警告を出す。
 /// </summary>
 public static class EndingResultBuilder
@@ -25,12 +26,22 @@ public static class EndingResultBuilder
         }
         else Debug.LogWarning("[EndingResultBuilder] GameState がありません。");
 
+        // プレイ中の記録（LifeRecorder.I.Data の深いコピー。参照は渡さない）
+        r.record = CopyRecord(LifeRecorder.I != null ? LifeRecorder.I.Data : null);
+        r.deficitMonths = CountDeficitMonths(r.record);
+
         // お金（Ledger は static なのでシーンが変わっても残るが、ここで写しておく）
         var ledger = Ledger.I;
         r.totalChildCost = ledger.TotalChildCost;
         r.totalSupport = ledger.TotalSupport;
-        int lastAge = r.endAgeDays / 365;
-        for (int age = 0; age <= lastAge; age++) r.totalIncome += ledger.YearSummary(age).income;
+        int lastAge = r.endAgeDays / GameDate.DaysPerYear;
+        r.ledgerYears = new List<LedgerYearSummary>();
+        for (int age = 0; age <= lastAge; age++)
+        {
+            var ys = ledger.YearSummary(age);
+            r.totalIncome += ys.income;
+            r.ledgerYears.Add(ys);
+        }
 
         // 子ども
         var child = Household.I != null ? Household.I.Child : null;
@@ -47,11 +58,18 @@ public static class EndingResultBuilder
         }
         else Debug.LogWarning("[EndingResultBuilder] 子どもが見つかりません。");
 
-        // 親
+        // 親（働き方・平均は FamilyStats で月の記録から出す。表の stress は終わった日の値のまま）
+        var stats = new FamilyStats(r.record);
         if (Household.I != null)
         {
-            r.mother = ParentOf(Household.I.Mother);
-            r.father = ParentOf(Household.I.Father);
+            r.mother = ParentOf(Household.I.Mother, ParentRole.Mother, stats);
+            r.father = ParentOf(Household.I.Father, ParentRole.Father, stats);
+        }
+
+        // 進路（子の希望と違う進路を親が選んだか）
+        if (PathSystem.I != null && PathSystem.I.State != null)
+        {
+            r.pathDecidedByParent = PathSystem.I.State.decidedByParent;
         }
 
         // 将来の夢・なった職業
@@ -67,7 +85,7 @@ public static class EndingResultBuilder
             var path = PathSystem.I != null ? PathSystem.I.CareerPath : null;
             bool hasCandidates = path != null && path.careers != null && path.careers.Count > 0;
             var fallback = path != null && path.fallbackCareer != null ? path.fallbackCareer : ds.Fallback;
-            var career = CareerJudge.Judge(hasCandidates ? (System.Collections.Generic.IEnumerable<CareerDefinition>)path.careers : ds.AllCareers,
+            var career = CareerJudge.Judge(hasCandidates ? (IEnumerable<CareerDefinition>)path.careers : ds.AllCareers,
                                            fallback, CareerJudge.Input.From(child, GameContext.Current()));
             if (career != null)
             {
@@ -90,10 +108,13 @@ public static class EndingResultBuilder
             if (bw != null) r.causeDays = bw.DeficitMonths;
             r.causeValue = -r.finalMoney;
         }
+
+        // 家庭の結末の一文（家計の一文・子育ての一文）
+        FamilyEndingJudge.Judge(r, FamilyEndingTable.LoadFromResources());
         return r;
     }
 
-    private static EndingResult.ParentResult ParentOf(ParentStatus p)
+    private static EndingResult.ParentResult ParentOf(ParentStatus p, ParentRole role, FamilyStats stats)
     {
         var pr = new EndingResult.ParentResult();
         if (p == null) return pr;
@@ -101,9 +122,65 @@ public static class EndingResultBuilder
         pr.rank = p.Rank.ToString();
         pr.salary = p.MonthlySalary;
         pr.stress = p.Stress;
-        // 本来は月の記録の平均（review-records.md 3.4）。LifeRecorder ができるまでは終わった日の値
-        float w = p.WorkLifeBalance;
-        pr.workStyle = w <= LifeSide ? "ライフ寄り" : w >= WorkSide ? "ワーク寄り" : "半々";
+
+        var (avgStress, avgBalance) = stats.ParentAverage(role);
+        pr.avgStress = avgStress;
+        pr.avgBalance = avgBalance;
+        pr.workStyle = avgBalance <= LifeSide ? "ライフ寄り" : avgBalance >= WorkSide ? "ワーク寄り" : "半々";
         return pr;
+    }
+
+    /// <summary>LifeRecordData の深いコピーを作る（参照を渡さない）。</summary>
+    private static LifeRecordData CopyRecord(LifeRecordData src)
+    {
+        var dst = new LifeRecordData();
+        if (src == null) return dst;
+
+        if (src.monthly != null)
+        {
+            if (src.monthly.keys != null)
+                dst.monthly.keys.AddRange(src.monthly.keys);
+
+            if (src.monthly.rows != null)
+            {
+                foreach (var row in src.monthly.rows)
+                {
+                    if (row == null) continue;
+                    var newRow = new MonthlyTable.MonthRow { ageDays = row.ageDays };
+                    if (row.values != null) newRow.values.AddRange(row.values);
+                    dst.monthly.rows.Add(newRow);
+                }
+            }
+        }
+
+        if (src.log != null)
+        {
+            foreach (var e in src.log)
+            {
+                if (e == null) continue;
+                dst.log.Add(new LifeLogEntry
+                {
+                    ageDays = e.ageDays,
+                    kind = e.kind,
+                    who = e.who,
+                    text = e.text,
+                    amount = e.amount
+                });
+            }
+        }
+
+        return dst;
+    }
+
+    /// <summary>月の表の money が 0 未満の月の数を数える。</summary>
+    private static int CountDeficitMonths(LifeRecordData rec)
+    {
+        if (rec == null || rec.monthly == null) return 0;
+        int count = 0;
+        foreach (var pt in rec.monthly.Series("money"))
+        {
+            if (pt.y < 0) count++;
+        }
+        return count;
     }
 }

@@ -48,6 +48,8 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 | [concept.md](docs/design/concept.md) | コンセプト、親子UI、決まっていること／未決定の一覧 | 企画の全体像を掴みたい |
 | [rules-and-stats.md](docs/design/rules-and-stats.md) | 時間の流れ、ゴール／ゲームオーバー条件、全ステータス定義と数値 | ゲームロジックを実装する |
 | [ending.md](docs/design/ending.md) | 進路と巣立ちエンディング（テスト・受験の時期、進路ごとの合格ライン、奨学金・修学支援、職業の判定、将来の夢、リザルト） | 進路・受験・エンディング・リザルトを作る |
+| [school-ownership.md](docs/design/school-ownership.md) | 大学の国公立／私立の選択（合格ライン・学費の平均・支援と奨学金の差）と、高校を私立ベース（入学金だけ）にすること | 大学の選び方や高校・大学の学費を触る |
+| [scholarship.md](docs/design/scholarship.md) | 奨学金（給付型・第一種・第二種）：高3の予約採用のイベント、選考、入学後の判定、利息込みの返済のリザルト | 奨学金・大学の学費を作る |
 | [review-records.md](docs/design/review-records.md) | 振り返り（成長グラフ・できごとの記録）と家庭の結末（家計・親の一文） | リザルト・育成記録・プレイ中の記録を作る |
 | [food-system.md](docs/design/food-system.md) | 食事グレードの効果、安い／高い食事のリアルな影響 | 食事まわりを実装する（有坂） |
 | [events.md](docs/design/events.md) | メリット／デメリットイベントの一覧と発生条件 | イベントの発生を実装する（丸山） |
@@ -99,21 +101,26 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 | [antigravity-child-status.md](docs/team/antigravity-child-status.md) | 子どもステータス・特性・状態を AI に実装依頼するための段階別プロンプト |
 | [antigravity-title-screen.md](docs/team/antigravity-title-screen.md) | タイトル画面とセーブ2枠を AI に実装依頼するためのプロンプト |
 | [antigravity-ending.md](docs/team/antigravity-ending.md) | 進路・受験・職業の判定・リザルト・奨学金を AI に実装依頼するための段階別プロンプト |
+| [antigravity-life-recorder.md](docs/team/antigravity-life-recorder.md) | 毎月の記録とできごとの記録（LifeRecorder）・親の平均・家庭の結末・振り返り画面・タイトルの育成記録を AI に実装依頼するための段階別プロンプト |
+| [antigravity-school-ownership.md](docs/team/antigravity-school-ownership.md) | 大学の国公立／私立の選択と、高校の学費を私立ベースにする実装を AI に依頼するための段階別プロンプト |
+| [antigravity-scholarship.md](docs/team/antigravity-scholarship.md) | 大学・専門の学費と奨学金（予約採用のイベント・入学後の判定・返済のリザルト）を AI に実装依頼するための段階別プロンプト |
 | [antigravity-child-name.md](docs/team/antigravity-child-name.md) | 開始直後に子どもの名前を決める画面と、名前の保存・画面への反映を AI に実装依頼するための段階別プロンプト |
+| [antigravity-debug-and-tuning.md](docs/team/antigravity-debug-and-tuning.md) | 年齢ジャンプの修正（家出・破綻を止める・進路で止まる・行き先ボタン）、リザルトの文言のアセット化、数値の調整ウィンドウを AI に実装依頼するための段階別プロンプト |
 
 ### 設計判断の履歴 — `docs/decisions/`
 
 「なぜそうなっているか」の記録。過去の判断を覆す提案をする前に必ず目を通すこと。
 
+**新しい ADR の番号は、作る前に Pull して `docs/decisions/` の一番大きい番号＋1 にする。** 別の人と同じ番号になっていたら、数字だけ（「ADR 0038」など）で参照されていないほうを空いている番号に振り直す。
+
 - [0001-realtime-time-model.md](docs/decisions/0001-realtime-time-model.md) — ターン制ではなくリアルタイム進行にした理由
 - [0002-support-systems-have-drawbacks.md](docs/decisions/0002-support-systems-have-drawbacks.md) — 支援制度にデメリットを持たせる理由
-- [0007-traits-and-conditions.md](docs/decisions/0007-traits-and-conditions.md) — 特殊能力を「永続の特性」と「一時の状態」に分けた理由
 - [0004-pause-during-decisions.md](docs/decisions/0004-pause-during-decisions.md) — 判断画面で時間を止める方法（`OnEnable` / `OnDisable` で `PushPause` / `PopPause`）
+- [0007-traits-and-conditions.md](docs/decisions/0007-traits-and-conditions.md) — 特殊能力を「永続の特性」と「一時の状態」に分けた理由
 - [0013-child-stress-per-day-and-badge-removal.md](docs/decisions/0013-child-stress-per-day-and-badge-removal.md) — 子どものストレス計算を1日あたりに変更し、カードのストレス段階バッジを廃止した理由
 - [0019-two-save-slots.md](docs/decisions/0019-two-save-slots.md) — セーブをオートと手動の2枠にし、「最初から」ではセーブを消さない理由
 - [0020-ending-on-leaving-home.md](docs/decisions/0020-ending-on-leaving-home.md) — ゲームの終わりを「20歳」から「子どもの巣立ち」に変え、進路で巣立つ年齢を変えた理由
 - [0021-yearly-income-tax.md](docs/decisions/0021-yearly-income-tax.md) — 給料の天引きを一律の手取り率から、年単位の税金（年末調整・確定申告・住民税）にした理由
-- [0024-game-speed-control.md](docs/decisions/0024-game-speed-control.md) — 倍速機能（通常・2x・3x）の導入と日次処理の完全実行モデル
 - [0025-hud-visibility-on-panel-open.md](docs/decisions/0025-hud-visibility-on-panel-open.md) — サポート画面・人物詳細パネル表示時のHUDボタン排他非表示制御
 - [0026-tokyo-018-support-payout-schedule.md](docs/decisions/0026-tokyo-018-support-payout-schedule.md) — 018サポートを4・8・12月にまとめて支給する理由
 - [0027-postnatal-care-and-child-medical-aid.md](docs/decisions/0027-postnatal-care-and-child-medical-aid.md) — 産後ケア・子ども医療費助成のゲーム用モデルと、特別支援教育就学奨励費を保留する理由
@@ -125,10 +132,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0034-tutorial-panel.md](docs/decisions/0034-tutorial-panel.md) — チュートリアルを「画像＋見出し＋説明文」のページのデータにして共通の画面で出す理由と、家出のチュートリアルを12歳4月1日に出す理由
 - [0035-tutorial-timing-in-data.md](docs/decisions/0035-tutorial-timing-in-data.md) — チュートリアルを出すタイミングをデータ（TutorialData）に持たせ、共通の TutorialScheduler で出す理由
 - [0036-review-records-and-family-ending.md](docs/decisions/0036-review-records-and-family-ending.md) — 振り返り（成長グラフ・できごとの記録）と家庭の結末（家計・親の一文）の設計
-- [0037-semi-annual-bonus-system.md](docs/decisions/0037-semi-annual-bonus-system.md) — 6月・12月の賞与（ボーナス）支給と源泉徴収税額算出モデル
 - [0037-follow-up-removed-on-choice-and-dream.md](docs/decisions/0037-follow-up-removed-on-choice-and-dream.md) — 続きの予約を選ばれたときに消す理由と、将来の夢（DreamSystem）をストーリーの条件（DreamCondition）で見る理由
-- [0037-spotlight-interactive-system-tutorial.md](docs/decisions/0037-spotlight-interactive-system-tutorial.md) — スポットライト型システムチュートリアル（暗幕くり抜きとプレイヤー操作誘導）の導入理由
-- [0038-month-end-settlement-for-ledger.md](docs/decisions/0038-month-end-settlement-for-ledger.md) — 家計簿の収支・支出を月末締めで当月に記録する設計への変更
 - [0038-school-and-path-with-event-dialogs.md](docs/decisions/0038-school-and-path-with-event-dialogs.md) — 学期末テスト・進路を Core に作り、判断の画面をイベントのダイアログで代用する理由
 - [0039-path-panel-and-child-decides.md](docs/decisions/0039-path-panel-and-child-decides.md) — 進路の判断を専用パネルで出し、決めなかったときは子どもが自分の希望で決める理由
 - [0040-monthly-budget-living-expenses.md](docs/decisions/0040-monthly-budget-living-expenses.md) — budget01〜12（東京都区部）に基づく月別生活変動支出の導入
@@ -136,7 +140,6 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0042-event-medical-to-other-and-remove-education-budget.md](docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md) — イベント医療費の「その他」分類と月別教育費の撤廃
 - [0043-monthly-living-expense-random-variance.md](docs/decisions/0043-monthly-living-expense-random-variance.md) — 月別変動生活費への±5%ランダム変動幅の導入
 - [0044-washing-machine-event-expense-revision.md](docs/decisions/0044-washing-machine-event-expense-revision.md) — 洗濯機故障イベントの費用見直しと説明文改定
-- [0045-parent-promotion-system.md](docs/decisions/0045-parent-promotion-system.md) — 父母独立の昇進システム（経験値・勤続期間・職位ストレス補正）の実装
 
 ---
 
