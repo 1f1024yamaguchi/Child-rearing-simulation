@@ -136,6 +136,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0042-event-medical-to-other-and-remove-education-budget.md](docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md) — イベント医療費の「その他」分類と月別教育費の撤廃
 - [0043-monthly-living-expense-random-variance.md](docs/decisions/0043-monthly-living-expense-random-variance.md) — 月別変動生活費への±5%ランダム変動幅の導入
 - [0044-washing-machine-event-expense-revision.md](docs/decisions/0044-washing-machine-event-expense-revision.md) — 洗濯機故障イベントの費用見直しと説明文改定
+- [0045-parent-promotion-system.md](docs/decisions/0045-parent-promotion-system.md) — 父母独立の昇進システム（経験値・勤続期間・職位ストレス補正）の実装
 
 ---
 

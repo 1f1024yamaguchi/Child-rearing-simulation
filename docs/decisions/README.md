@@ -48,3 +48,4 @@ status: 運用中
 | [0042](0042-event-medical-to-other-and-remove-education-budget.md) | イベント医療費の「その他」分類と月別教育費の撤廃 | 採用 |
 | [0043](0043-monthly-living-expense-random-variance.md) | 月別変動生活費への±5%ランダム変動幅の導入 | 採用 |
 | [0044](0044-washing-machine-event-expense-revision.md) | 洗濯機故障イベントの費用見直しと説明文改定 | 採用 |
+| [0045](0045-parent-promotion-system.md) | 父母独立の昇進システム（経験値・勤続期間・職位ストレス補正）の実装 | 採用 |

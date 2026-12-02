@@ -1,6 +1,6 @@
 ---
 title: アーキテクチャ（時間・お金・親ステータス）
-updated: 2026-11-01
+updated: 2026-12-02
 status: 実装済み（一部未実装）
 related: [docs/design/rules-and-stats.md, docs/code/ui-main-test-hud.md, docs/design/taxes.md]
 ---
@@ -129,7 +129,7 @@ GameClock （実時間 1秒 = ゲーム内 1日）
 - **家出によるゲームオーバー**：`IsGameOver` は20歳到達でしか立たない。家出カウンター（子ストレス限界の継続日数）は未実装。
 - **エンディングの分岐**：20歳で `OnGameOver` が飛ぶだけ。成績／趣味／体調による進路分岐は未実装。
 - **月次の食事選択・イベント抽選**：`MonthTicker.OnMonthChanged` は用意できているので、購読する側を作れば繋がる。
-- **昇進の条件**：`SetRank()` はあるが、誰がいつ呼ぶか（ワーク寄りを続けたら昇進、など）は未実装。
+- **昇進の条件**：`Assets/Arisaka/PromotionManager.cs` により実装済み（経験値100＋現職位での勤続期間を満たすと 4/1・10/1 に昇進イベントで `SetRank()` を呼ぶ。詳細は [../decisions/0045-parent-promotion-system.md](../decisions/0045-parent-promotion-system.md)）。
 - **効果（Effect）の共通モデル**：食事・イベント・制度が共通で使う `Effect` / `EffectApplier` がまだ無い。3機能の土台なので、各自が `GameState` を直接叩き始める前に用意したい。→ [../design/effects.md](../design/effects.md)
 - **ストレスの持ち方の整理**：`ParentStatus.stress`（正）と `GameState.Stress`（旧仕様）が並存している。子ども用の入れ物も要る。→ 3章
 
