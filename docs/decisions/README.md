@@ -63,6 +63,7 @@ status: 運用中
 | [0042](0042-event-medical-to-other-and-remove-education-budget.md) | イベント医療費の「その他」分類と月別教育費の撤廃 | 採用 |
 | [0043](0043-monthly-living-expense-random-variance.md) | 月別変動生活費への±5%ランダム変動幅の導入 | 採用 |
 | [0044](0044-washing-machine-event-expense-revision.md) | 洗濯機故障イベントの費用見直しと説明文改定 | 採用 |
+| [0045](0045-parent-promotion-system.md) | 父母独立の昇進システム（経験値・勤続期間・職位ストレス補正）の実装 | 採用 |
 | [0045](0045-life-recorder-extensible-records.md) | 毎月の記録とできごとの記録（LifeRecorder）を「キーつきの表」と「1項目1クラスの登録」で持つ | 採用 |
 | [0046](0046-scholarship-by-event-with-interest.md) | 奨学金を高3の予約採用のイベントで申し込ませ、成績の判定と利息込みの返済まで見せる | 採用 |
 | [0047](0047-public-private-schools.md) | 公立／私立の差は大学だけにし、高校は私立ベース（授業料は就学支援金で消え、入学金だけ払う）にする | 採用 |

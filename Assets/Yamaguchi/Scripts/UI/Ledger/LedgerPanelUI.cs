@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +39,7 @@ public class LedgerPanelUI : MonoBehaviour
 
     private TabType currentTab = TabType.Month;
     private bool isPausing = false;
+    private bool summaryOnlyMode = false;
 
     private void Awake()
     {
@@ -68,6 +70,10 @@ public class LedgerPanelUI : MonoBehaviour
     /// <summary>画面を開く。最初は「今月」の［月］タブ。</summary>
     public void Open()
     {
+        summaryOnlyMode = false;
+        if (yearView != null) yearView.ClearSummaryOverride();
+        SetMonthTabVisible(true);
+
         gameObject.SetActive(true);
         currentTab = TabType.Month;
         UpdateTabButtons();
@@ -86,8 +92,52 @@ public class LedgerPanelUI : MonoBehaviour
     /// <summary>画面を［年］タブで開く（リザルト画面から、1年ずつのお金の使い方を見るため）。</summary>
     public void OpenYearTab()
     {
+        summaryOnlyMode = false;
+        if (yearView != null) yearView.ClearSummaryOverride();
+        SetMonthTabVisible(true);
+
         gameObject.SetActive(true);
         SwitchTab(TabType.Year);
+    }
+
+    /// <summary>
+    /// 育成記録に保存された年ごとのまとめ（EndingResult.ledgerYears）だけを使って［年］タブで開く。
+    /// タイトル画面など Ledger.I が空の場面で使う（review-records.md 3.5）。
+    /// </summary>
+    public void OpenYearSummaries(List<LedgerYearSummary> summaries)
+    {
+        summaryOnlyMode = true;
+        SetMonthTabVisible(false);
+
+        gameObject.SetActive(true);
+        currentTab = TabType.Year;
+        UpdateTabButtons();
+
+        if (monthView != null)
+        {
+            monthView.gameObject.SetActive(false);
+        }
+        if (yearView != null)
+        {
+            yearView.gameObject.SetActive(true);
+            yearView.ShowSummaries(summaries, this);
+        }
+    }
+
+    /// <summary>
+    /// 振り返り画面から家計簿を開く。Ledger.I に記録が残っていれば通常の［年］タブ、
+    /// 空なら保存済みの ledgerYears を渡して年ごとのまとめを表示する。
+    /// </summary>
+    public void OpenYearTabForReview(List<LedgerYearSummary> fallbackSummaries)
+    {
+        if (Ledger.I.HasData)
+        {
+            OpenYearTab();
+        }
+        else
+        {
+            OpenYearSummaries(fallbackSummaries);
+        }
     }
 
     /// <summary>画面を閉じる。</summary>
@@ -99,6 +149,8 @@ public class LedgerPanelUI : MonoBehaviour
     /// <summary>タブを切り替える。</summary>
     public void SwitchTab(TabType tab)
     {
+        if (summaryOnlyMode && tab == TabType.Month) return;
+
         currentTab = tab;
         UpdateTabButtons();
 
@@ -123,8 +175,17 @@ public class LedgerPanelUI : MonoBehaviour
             if (yearView != null)
             {
                 yearView.gameObject.SetActive(true);
-                yearView.Show(Ledger.CurrentMonthIndex() / 12, this);
+                yearView.Show(Ledger.I.MaxRecordedAge, this);
             }
+        }
+    }
+
+    private void SetMonthTabVisible(bool visible)
+    {
+        if (monthTabButton != null)
+        {
+            monthTabButton.interactable = visible;
+            monthTabButton.gameObject.SetActive(visible);
         }
     }
 

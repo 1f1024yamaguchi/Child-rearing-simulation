@@ -29,6 +29,7 @@ public class LedgerYearView : MonoBehaviour
     [SerializeField] private TMP_Text childCostSummaryText;
 
     private int selectedAge = -1;
+    private List<LedgerYearSummary> summaryOverride;
     private readonly HashSet<ExpenseCategory> expandedCategories = new HashSet<ExpenseCategory>();
     private readonly List<LedgerRowUI> spawnedRows = new List<LedgerRowUI>();
     private readonly List<GameObject> spawnedBars = new List<GameObject>();
@@ -41,12 +42,47 @@ public class LedgerYearView : MonoBehaviour
 
     public void Show(int targetAge, LedgerPanelUI panel)
     {
+        summaryOverride = null;
         selectedAge = targetAge;
         Refresh(panel);
     }
 
+    /// <summary>保存済みの年ごとのまとめ一覧だけを表示するモードに切り替える（タイトルの育成記録用）。</summary>
+    public void ShowSummaries(List<LedgerYearSummary> summaries, LedgerPanelUI panel)
+    {
+        summaryOverride = new List<LedgerYearSummary>();
+        if (summaries != null)
+        {
+            foreach (var s in summaries)
+            {
+                if (s != null) summaryOverride.Add(s);
+            }
+            summaryOverride.Sort((a, b) => a.age.CompareTo(b.age));
+        }
+
+        selectedAge = summaryOverride.Count > 0 ? summaryOverride[summaryOverride.Count - 1].age : 0;
+        Refresh(panel);
+    }
+
+    /// <summary>保存済みまとめモードを解除し、通常の Ledger.I 表示に戻す。</summary>
+    public void ClearSummaryOverride()
+    {
+        summaryOverride = null;
+    }
+
     private void OnPrevYearClicked()
     {
+        if (summaryOverride != null)
+        {
+            int minAge = summaryOverride.Count > 0 ? summaryOverride[0].age : 0;
+            if (selectedAge > minAge)
+            {
+                selectedAge--;
+                Refresh(GetComponentInParent<LedgerPanelUI>());
+            }
+            return;
+        }
+
         if (selectedAge > 0)
         {
             selectedAge--;
@@ -56,7 +92,18 @@ public class LedgerYearView : MonoBehaviour
 
     private void OnNextYearClicked()
     {
-        int currentMaxAge = Ledger.CurrentMonthIndex() / 12;
+        if (summaryOverride != null)
+        {
+            int maxAge = summaryOverride.Count > 0 ? summaryOverride[summaryOverride.Count - 1].age : 0;
+            if (selectedAge < maxAge)
+            {
+                selectedAge++;
+                Refresh(GetComponentInParent<LedgerPanelUI>());
+            }
+            return;
+        }
+
+        int currentMaxAge = Ledger.I.MaxRecordedAge;
         if (selectedAge < currentMaxAge)
         {
             selectedAge++;
@@ -66,7 +113,20 @@ public class LedgerYearView : MonoBehaviour
 
     public void Refresh(LedgerPanelUI panel)
     {
-        int currentMaxAge = Ledger.CurrentMonthIndex() / 12;
+        var p = panel != null ? panel : GetComponentInParent<LedgerPanelUI>();
+
+        if (summaryOverride != null)
+        {
+            RefreshFromSummaries(p);
+            return;
+        }
+
+        if (barChartContainer != null && !barChartContainer.gameObject.activeSelf)
+        {
+            barChartContainer.gameObject.SetActive(true);
+        }
+
+        int currentMaxAge = Ledger.I.MaxRecordedAge;
         if (selectedAge < 0)
         {
             selectedAge = currentMaxAge;
@@ -82,7 +142,6 @@ public class LedgerYearView : MonoBehaviour
         if (prevYearButton != null) prevYearButton.interactable = selectedAge > 0;
         if (nextYearButton != null) nextYearButton.interactable = selectedAge < currentMaxAge;
 
-        var p = panel != null ? panel : GetComponentInParent<LedgerPanelUI>();
         Color incColor = p != null ? p.IncomeColor : new Color(0.18f, 0.49f, 0.20f);
         Color expColor = p != null ? p.ExpenseColor : new Color(0.78f, 0.16f, 0.16f);
         Color supColor = p != null ? p.SupportColor : new Color(0.08f, 0.40f, 0.75f);
@@ -289,6 +348,79 @@ public class LedgerYearView : MonoBehaviour
         if (childCostSummaryText != null)
         {
             childCostSummaryText.text = $"子育てにかかったお金 {childCostTotal:N0}（うち支援で助かった額 {coveredTotal:N0}）";
+        }
+    }
+
+    /// <summary>保存済みの LedgerYearSummary 一覧から1年ぶんのまとめを表示する（タイトルの育成記録用）。</summary>
+    private void RefreshFromSummaries(LedgerPanelUI p)
+    {
+        int minAge = summaryOverride.Count > 0 ? summaryOverride[0].age : 0;
+        int maxAge = summaryOverride.Count > 0 ? summaryOverride[summaryOverride.Count - 1].age : 0;
+        selectedAge = Mathf.Clamp(selectedAge, minAge, maxAge);
+
+        if (titleText != null)
+        {
+            titleText.text = $"{selectedAge}歳の1年（まとめ）";
+        }
+
+        if (prevYearButton != null) prevYearButton.interactable = selectedAge > minAge;
+        if (nextYearButton != null) nextYearButton.interactable = selectedAge < maxAge;
+
+        // 育成記録には月別の棒グラフデータが無いため非表示にする
+        foreach (var b in spawnedBars)
+        {
+            if (b != null) Destroy(b);
+        }
+        spawnedBars.Clear();
+        if (barChartContainer != null)
+        {
+            barChartContainer.gameObject.SetActive(false);
+        }
+
+        ClearRows();
+
+        LedgerYearSummary ys = null;
+        for (int i = 0; i < summaryOverride.Count; i++)
+        {
+            if (summaryOverride[i].age == selectedAge)
+            {
+                ys = summaryOverride[i];
+                break;
+            }
+        }
+        if (ys == null) ys = new LedgerYearSummary { age = selectedAge };
+
+        Color incColor = p != null ? p.IncomeColor : new Color(0.18f, 0.49f, 0.20f);
+        Color expColor = p != null ? p.ExpenseColor : new Color(0.78f, 0.16f, 0.16f);
+        Color supColor = p != null ? p.SupportColor : new Color(0.08f, 0.40f, 0.75f);
+        Color normColor = p != null ? p.NormalColor : new Color(0.25f, 0.25f, 0.25f);
+
+        if (incomeContent != null && rowPrefab != null)
+        {
+            SpawnRow(incomeContent, "収入（合計）", $"{ys.income:N0}", null, incColor, false);
+            if (ys.support > 0)
+            {
+                SpawnRow(incomeContent, "支援で助かった額", $"+{ys.support:N0}", null, supColor, false);
+            }
+        }
+
+        if (expenseContent != null && rowPrefab != null)
+        {
+            SpawnRow(expenseContent, "支出（合計）", $"{ys.expense:N0}", null, expColor, false);
+            SpawnRow(expenseContent, "※育成記録は年ごとの合計のみ表示", "", null, normColor, false);
+        }
+
+        int balance = ys.income - ys.expense;
+        string balanceSign = balance >= 0 ? $"+{balance:N0}" : $"−{-balance:N0}";
+
+        if (balanceSummaryText != null)
+        {
+            balanceSummaryText.text = $"収入 {ys.income:N0} − 支出 {ys.expense:N0} ＝ 1年の差し引き {balanceSign}";
+        }
+
+        if (childCostSummaryText != null)
+        {
+            childCostSummaryText.text = $"支援で助かった額 {ys.support:N0}";
         }
     }
 

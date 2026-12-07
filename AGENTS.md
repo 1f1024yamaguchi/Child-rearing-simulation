@@ -105,6 +105,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 | [antigravity-school-ownership.md](docs/team/antigravity-school-ownership.md) | 大学の国公立／私立の選択と、高校の学費を私立ベースにする実装を AI に依頼するための段階別プロンプト |
 | [antigravity-scholarship.md](docs/team/antigravity-scholarship.md) | 大学・専門の学費と奨学金（予約採用のイベント・入学後の判定・返済のリザルト）を AI に実装依頼するための段階別プロンプト |
 | [antigravity-child-name.md](docs/team/antigravity-child-name.md) | 開始直後に子どもの名前を決める画面と、名前の保存・画面への反映を AI に実装依頼するための段階別プロンプト |
+| [antigravity-debug-and-tuning.md](docs/team/antigravity-debug-and-tuning.md) | 年齢ジャンプの修正（家出・破綻を止める・進路で止まる・行き先ボタン）、リザルトの文言のアセット化、数値の調整ウィンドウを AI に実装依頼するための段階別プロンプト |
 
 ### 設計判断の履歴 — `docs/decisions/`
 
@@ -139,13 +140,6 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0042-event-medical-to-other-and-remove-education-budget.md](docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md) — イベント医療費の「その他」分類と月別教育費の撤廃
 - [0043-monthly-living-expense-random-variance.md](docs/decisions/0043-monthly-living-expense-random-variance.md) — 月別変動生活費への±5%ランダム変動幅の導入
 - [0044-washing-machine-event-expense-revision.md](docs/decisions/0044-washing-machine-event-expense-revision.md) — 洗濯機故障イベントの費用見直しと説明文改定
-- [0045-life-recorder-extensible-records.md](docs/decisions/0045-life-recorder-extensible-records.md) — 毎月の記録を「キーつきの表」、記録する項目を「1項目1クラスの登録」で持ち、後から足しやすくした理由
-- [0046-scholarship-by-event-with-interest.md](docs/decisions/0046-scholarship-by-event-with-interest.md) — 奨学金をサポート画面のカードではなく高3の予約採用のイベントで申し込ませ、利息込みの返済をリザルトで見せる理由
-- [0047-public-private-schools.md](docs/decisions/0047-public-private-schools.md) — 公立／私立の差は大学だけにし、高校は私立ベース（授業料は就学支援金で消え、入学金だけ払う）にした理由
-- [0050-game-speed-control.md](docs/decisions/0050-game-speed-control.md) — 倍速機能（通常・2x・3x）の導入と日次処理の完全実行モデル
-- [0051-semi-annual-bonus-system.md](docs/decisions/0051-semi-annual-bonus-system.md) — 6月・12月の賞与（ボーナス）支給と源泉徴収税額算出モデル
-- [0052-spotlight-interactive-system-tutorial.md](docs/decisions/0052-spotlight-interactive-system-tutorial.md) — スポットライト型システムチュートリアル（暗幕くり抜きとプレイヤー操作誘導）の導入理由
-- [0053-month-end-settlement-for-ledger.md](docs/decisions/0053-month-end-settlement-for-ledger.md) — 家計簿の収支・支出を月末締めで当月に記録する設計への変更
 - [0054-school-age-supports-and-forgivable-loans.md](docs/decisions/0054-school-age-supports-and-forgivable-loans.md) — 中学・高校期の家計・学習支援と、受験合格時の貸付免除
 
 ---
