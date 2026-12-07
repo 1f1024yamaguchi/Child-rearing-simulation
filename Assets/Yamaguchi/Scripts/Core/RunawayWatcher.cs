@@ -107,6 +107,7 @@ public class RunawayWatcher : MonoBehaviour, ISaveParticipant
             if (dangerDayCount > 0)
             {
                 dangerDayCount = 0;
+                DebugEndGuard.ClearBlocked("家出");
                 OnDangerDaysChanged?.Invoke(dangerDayCount);
             }
             return;
@@ -115,18 +116,33 @@ public class RunawayWatcher : MonoBehaviour, ISaveParticipant
         if (child.Stress >= limitStress)
         {
             // 限界ストレスが続いているのでカウントを増やす
+            int prevCount = dangerDayCount;
             dangerDayCount++;
-            OnDangerDaysChanged?.Invoke(dangerDayCount);
 
             if (dangerDayCount >= runawayDays)
             {
+                if (DebugEndGuard.BlockRunaway)
+                {
+                    // デバッグ用：家出を止める。カウントは runawayDays - 1 のままにして警告の行を残す
+                    dangerDayCount = Mathf.Max(0, runawayDays - 1);
+                    if (dangerDayCount != prevCount)
+                        OnDangerDaysChanged?.Invoke(dangerDayCount);
+                    DebugEndGuard.NoteBlocked("家出");
+                    return;
+                }
+
+                OnDangerDaysChanged?.Invoke(dangerDayCount);
+
                 // 家出発生（一度きり） → フラグを立てて時間を止める
                 hasRunAway = true;
                 Debug.LogWarning($"RunawayWatcher: 子どもが家出しました（{dangerDayCount}日連続で限界ストレス）");
                 gameClock?.SetRunning(false);
                 GameState.I?.EndGame(GameEndReason.Runaway);
                 OnRunaway?.Invoke();
+                return;
             }
+
+            OnDangerDaysChanged?.Invoke(dangerDayCount);
         }
         else
         {
@@ -134,6 +150,7 @@ public class RunawayWatcher : MonoBehaviour, ISaveParticipant
             if (dangerDayCount > 0)
             {
                 dangerDayCount = 0;
+                DebugEndGuard.ClearBlocked("家出");
                 OnDangerDaysChanged?.Invoke(dangerDayCount);
             }
         }

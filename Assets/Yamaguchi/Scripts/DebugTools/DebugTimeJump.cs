@@ -55,6 +55,66 @@ public class DebugTimeJump : MonoBehaviour
     }
 
     // ------------------------------------------------------------
+    // 行き先の計算（数字を直接書かず GameDate / GameState から求める）
+    // ------------------------------------------------------------
+
+    /// <summary>
+    /// 今日より後で、いちばん近い指定月（1〜12）の1日を通算日数で返す。
+    /// GameState が無いときは -1。
+    /// </summary>
+    public static int GetNextFirstOfMonth(int month)
+    {
+        var gs = GameState.I;
+        if (gs == null) return -1;
+
+        month = Mathf.Clamp(month, 1, 12);
+        int now = Mathf.FloorToInt(gs.AgeDays);
+        GameDate.FromAgeDays(now, out int y, out _, out _);
+
+        int candidate = GameDate.ToAgeDays(y, month, 1);
+        if (candidate <= now)
+            candidate = GameDate.ToAgeDays(y + 1, month, 1);
+        return candidate;
+    }
+
+    /// <summary>
+    /// 高校3年になる年度の4月1日を通算日数で返す。
+    /// GameDate.SchoolYear / Stage / GradeInStage / SchoolYearStart を使って求める。
+    /// すでに過ぎている（当日を含む）または見つからないときは -1。
+    /// </summary>
+    public static int GetHighSchool3StartDay()
+    {
+        var gs = GameState.I;
+        if (gs == null) return -1;
+
+        int now = Mathf.FloorToInt(gs.AgeDays);
+        int currentSchoolYear = Mathf.Max(0, GameDate.SchoolYear(now));
+
+        // 現在年度から順に調べ、高校3年の年度が始まる4月1日を探す
+        for (int sy = currentSchoolYear; sy <= 30; sy++)
+        {
+            int startDay = GameDate.SchoolYearStart(sy);
+            SchoolStage stage = GameDate.Stage(startDay);
+            if (stage == SchoolStage.高校 && GameDate.GradeInStage(startDay) == 3)
+            {
+                return startDay > now ? startDay : -1;
+            }
+            if (stage == SchoolStage.高校卒業後)
+                break;
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// 巣立ちの日（GameState.GoalAgeDays）を通算日数で返す。ゴールが延びれば自動で追従する。
+    /// GameState が無いときは -1。
+    /// </summary>
+    public static int GetGoalAgeDays()
+    {
+        return GameState.I != null ? GameState.I.GoalAgeDays : -1;
+    }
+
+    // ------------------------------------------------------------
     // 開始・停止
     // ------------------------------------------------------------
 

@@ -93,6 +93,15 @@ public class BankruptcyWatcher : MonoBehaviour, ISaveParticipant
 
             if (deficitMonthCount >= maxDeficitMonths)
             {
+                if (DebugEndGuard.BlockBankrupt)
+                {
+                    // デバッグ用：家計破綻を止める。赤字の警告画面はこれまでどおり開く（オートが閉じる）
+                    DebugEndGuard.NoteBlocked("家計破綻");
+                    if (warningUI != null) warningUI.Open();
+                    else Debug.LogWarning("[BankruptcyWatcher] DeficitWarningUI が見つからないので、赤字の警告を出せません");
+                    return;
+                }
+
                 hasBankrupted = true;
                 Debug.LogError($"[BankruptcyWatcher] 家計破綻しました（{deficitMonthCount}か月連続赤字）");
                 gameClock?.SetRunning(false);
@@ -112,6 +121,7 @@ public class BankruptcyWatcher : MonoBehaviour, ISaveParticipant
             if (deficitMonthCount > 0)
             {
                 deficitMonthCount = 0;
+                DebugEndGuard.ClearBlocked("家計破綻");
                 Debug.Log($"[BankruptcyWatcher] 残高がプラスに戻りました（残高: {money:N0}円 / 赤字カウントリセット）");
                 OnDeficitMonthsChanged?.Invoke(0);
             }

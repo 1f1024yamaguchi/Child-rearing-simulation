@@ -17,8 +17,11 @@ using UnityEngine.UI;
 public class ResultScreenUI : MonoBehaviour
 {
     [Header("見出し（終わり方ごと）")]
+    [Tooltip("使われていません。Resources/ResultTextTable を使う")]
     [SerializeField] private string headingGoal = "巣立ちの日";
+    [Tooltip("使われていません。Resources/ResultTextTable を使う")]
     [SerializeField] private string headingRunaway = "家出";
+    [Tooltip("使われていません。Resources/ResultTextTable を使う")]
     [SerializeField] private string headingBankrupt = "家計破綻";
 
     [Header("流し方")]
@@ -43,6 +46,7 @@ public class ResultScreenUI : MonoBehaviour
     private bool skipping;
     private Button moneyLedgerButton;
     private EndingResult currentResult;
+    private static bool warnedMissingTextTable;
 
     private void OnDestroy()
     {
@@ -82,31 +86,70 @@ public class ResultScreenUI : MonoBehaviour
     {
         currentResult = r;
 
-        string age = r.GetAgeText();
-        string heading, main, sub;
-        switch (r.reason)
+        var textTable = ResultTextTable.LoadFromResources();
+        string heading, main, sub, cornerText;
+
+        if (textTable != null)
         {
-            case GameEndReason.Runaway:
-                heading = headingRunaway;
-                main = $"{r.childName} は {age}で、家を出ていきました";
-                sub = $"ストレスが限界のまま {r.causeDays}日 が過ぎました（最後のストレス {r.causeValue}）";
-                break;
-            case GameEndReason.Bankrupt:
-                heading = headingBankrupt;
-                main = $"{age}のとき、家計が立ち行かなくなりました";
-                sub = $"赤字が {r.causeDays}か月 続きました（最後の不足額 {r.causeValue:N0}円）";
-                break;
-            default:
-                heading = headingGoal;
-                main = string.IsNullOrEmpty(r.careerName) ? $"{r.childName} は 巣立っていきました" : $"{r.childName} は {r.careerName} になりました";
-                sub = $"{age}で巣立ちました";
-                break;
+            switch (r.reason)
+            {
+                case GameEndReason.Runaway:
+                    heading = ResultTextTable.Fill(textTable.headingRunaway, r);
+                    main = ResultTextTable.Fill(textTable.runawayMain, r);
+                    sub = ResultTextTable.Fill(textTable.runawaySub, r);
+                    break;
+                case GameEndReason.Bankrupt:
+                    heading = ResultTextTable.Fill(textTable.headingBankrupt, r);
+                    main = ResultTextTable.Fill(textTable.bankruptMain, r);
+                    sub = ResultTextTable.Fill(textTable.bankruptSub, r);
+                    break;
+                default:
+                    heading = ResultTextTable.Fill(textTable.headingGoal, r);
+                    main = ResultTextTable.Fill(
+                        string.IsNullOrEmpty(r.careerName) ? textTable.goalMainNoCareer : textTable.goalMainWithCareer,
+                        r);
+                    sub = ResultTextTable.Fill(textTable.goalSub, r);
+                    break;
+            }
+            cornerText = ResultTextTable.Fill(
+                r.reason == GameEndReason.GoalReached ? textTable.cornerGoal : textTable.cornerOther,
+                r);
         }
+        else
+        {
+            if (!warnedMissingTextTable)
+            {
+                warnedMissingTextTable = true;
+                Debug.LogWarning("[ResultScreenUI] Resources/ResultTextTable が見つかりません。既定の文言で表示します。");
+            }
+
+            string age = r.GetAgeText();
+            switch (r.reason)
+            {
+                case GameEndReason.Runaway:
+                    heading = headingRunaway;
+                    main = $"{r.childName} は {age}で、家を出ていきました";
+                    sub = $"ストレスが限界のまま {r.causeDays}日 が過ぎました（最後のストレス {r.causeValue}）";
+                    break;
+                case GameEndReason.Bankrupt:
+                    heading = headingBankrupt;
+                    main = $"{age}のとき、家計が立ち行かなくなりました";
+                    sub = $"赤字が {r.causeDays}か月 続きました（最後の不足額 {r.causeValue:N0}円）";
+                    break;
+                default:
+                    heading = headingGoal;
+                    main = string.IsNullOrEmpty(r.careerName) ? $"{r.childName} は 巣立っていきました" : $"{r.childName} は {r.careerName} になりました";
+                    sub = $"{age}で巣立ちました";
+                    break;
+            }
+            cornerText = r.reason == GameEndReason.GoalReached ? "巣立ちの日" : "終わった日";
+        }
+
         SetText("hero/heading", heading);
         SetText("hero/mainLine", main);
         SetText("hero/subLine", sub);
         var corner = transform.Find("corner_top_right/text");
-        if (corner != null) SetTMP(corner, r.reason == GameEndReason.GoalReached ? "巣立ちの日" : "終わった日");
+        if (corner != null) SetTMP(corner, cornerText);
 
         // 家族のこと（家計の一文・子育ての一文・親の最終状態の表）
         SetActive("sec_family", true);
