@@ -2602,7 +2602,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 419194520}
   m_HandleRect: {fileID: 419194519}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -2823,7 +2823,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 680492437}
   m_HandleRect: {fileID: 680492436}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -4653,7 +4653,8 @@ MonoBehaviour:
   stress: 30
   ageDays: 0
   workLifeBalance: 0.5
-  goalAgeYears: 20
+  goalAgeDays: 6660
+  goalLabel: "\u9AD8\u6821\u5352\u696D"
   daysPerYear: 365
 --- !u!114 &310201546
 MonoBehaviour:
@@ -4703,6 +4704,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2191c8f1c237a6b43b037e55edcd3a72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStartup
+  childNamingFlow: {fileID: 0}
+  showInEditorPlay: 1
 --- !u!114 &310201550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11623,6 +11626,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3752de16e0d16b947bf6c4d429c514d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChildCardUI
+  nameLabel: {fileID: 0}
   studyPlaySlider: {fileID: 44569017}
   profileLineText: {fileID: 0}
   gradeMeter: {fileID: 1436905425}
@@ -17591,7 +17595,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 611e604d7f0c96c4c87f18ea2699d4a5, type: 2}
   - {fileID: 11400000, guid: 26be1c39826f86d43ac4f01b345d7d47, type: 2}
   - {fileID: 11400000, guid: 1d8ce073235341c4084ac4c9891e31b9, type: 2}
-  - {fileID: 11400000, guid: 8dfc80f4786bb934bbf3dba89e87036f, type: 2}
   - {fileID: 11400000, guid: ec53bedf72b04c32be434cd9f14ccab3, type: 2}
   - {fileID: 11400000, guid: 20c89447624b4db6810d7b93d06b1581, type: 2}
   - {fileID: 11400000, guid: a6f38d4c2b5b4df5a632dd6e9328fb01, type: 2}
@@ -17605,6 +17608,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3f8e98efef7b4b8193dd4b451d4d7a29, type: 2}
   - {fileID: 11400000, guid: c4284e40f7674b44a8feeebd618e2d71, type: 2}
   - {fileID: 11400000, guid: d328e6275a2d4d74a4e5e5c34dd3169a, type: 2}
+  - {fileID: 11400000, guid: a3100000000000000000000000000001, type: 2}
+  - {fileID: 11400000, guid: a3100000000000000000000000000002, type: 2}
+  - {fileID: 11400000, guid: a3100000000000000000000000000003, type: 2}
+  - {fileID: 11400000, guid: a3100000000000000000000000000004, type: 2}
   debugScheme: {fileID: 11400000, guid: c620aa87746d3e34bb7955ec314ff87d, type: 2}
 --- !u!1 &1522549898
 GameObject:
@@ -23069,7 +23076,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1139379953}
   m_HandleRect: {fileID: 1139379952}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -24069,6 +24076,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 845441564591410400, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294300713
+      objectReference: {fileID: 0}
+    - target: {fileID: 845441564591410400, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 1915171035319221246, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
       propertyPath: ledgerPanel
       value: 
@@ -24081,9 +24096,41 @@ PrefabInstance:
       propertyPath: detailSlidePanel
       value: 
       objectReference: {fileID: 1974235023}
+    - target: {fileID: 2227584860586659489, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2976111243702171303, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280492835
+      objectReference: {fileID: 0}
+    - target: {fileID: 2976111243702171303, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5075792469672753629, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280492835
+      objectReference: {fileID: 0}
+    - target: {fileID: 5075792469672753629, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 6540405199654608931, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
       propertyPath: m_Name
       value: TutorialGuide_Canvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 7659513278436044076, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 8119713638285437893, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280492835
+      objectReference: {fileID: 0}
+    - target: {fileID: 8119713638285437893, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
       propertyPath: m_Pivot.x
@@ -24115,6 +24162,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
       propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
@@ -24164,6 +24223,14 @@ PrefabInstance:
     - target: {fileID: 8358149780144953424, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8583324466262711882, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4285427310
+      objectReference: {fileID: 0}
+    - target: {fileID: 8583324466262711882, guid: fa69daacaa310234ca988fb50fd5a0b9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

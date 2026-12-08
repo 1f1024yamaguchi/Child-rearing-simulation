@@ -59,6 +59,11 @@ public static class SupportScheduleText
 
             case SupportState.Received:
             {
+                if (s.forgivableLoanOnExamPass)
+                {
+                    if (rt.loanForgiven) return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（受験合格により返済免除）";
+                    return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（返済免除前：{rt.loanOutstandingAmount:#,0}円）";
+                }
                 if (rt.wageLinkedPendingAmount > 0f)
                     return $"{GameDate.Format(rt.appliedAgeDays)}に申請しました（翌月に{Mathf.RoundToInt(rt.wageLinkedPendingAmount):#,0}円）";
                 string amount = rt.lastPaidAmount != 0 ? $"（{rt.lastPaidAmount:+#,0;-#,0}円）" : "";

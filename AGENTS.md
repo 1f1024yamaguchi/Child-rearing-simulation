@@ -140,6 +140,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0042-event-medical-to-other-and-remove-education-budget.md](docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md) — イベント医療費の「その他」分類と月別教育費の撤廃
 - [0043-monthly-living-expense-random-variance.md](docs/decisions/0043-monthly-living-expense-random-variance.md) — 月別変動生活費への±5%ランダム変動幅の導入
 - [0044-washing-machine-event-expense-revision.md](docs/decisions/0044-washing-machine-event-expense-revision.md) — 洗濯機故障イベントの費用見直しと説明文改定
+- [0054-school-age-supports-and-forgivable-loans.md](docs/decisions/0054-school-age-supports-and-forgivable-loans.md) — 中学・高校期の家計・学習支援と、受験合格時の貸付免除
 
 ---
 

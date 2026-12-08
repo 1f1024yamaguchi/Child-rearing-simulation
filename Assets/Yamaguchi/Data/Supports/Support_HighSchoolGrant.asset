@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea7ceb50aff1b1d4a80539c5d7a3a83e, type: 3}
+  m_Name: Support_HighSchoolGrant
+  m_EditorClassIdentifier: Assembly-CSharp::SupportScheme
+  id: high_school_grant
+  title: "\u9AD8\u6821\u751F\u7B49\u5968\u5B66\u7D66\u4ED8\u91D1"
+  description: "\u4F4E\u6240\u5F97\u4E16\u5E2F\u306E\u9AD8\u6821\u751F\u5411\u3051\u306E\u5B66\u7528\u54C1\u8CBB\u7B49\u3092\u652F\u63F4\u3059\u308B\u5236\u5EA6\uFF08\u91D1\u984D\u30FB\u6761\u4EF6\u306F\u30B2\u30FC\u30E0\u7528\u306E\u4EEE\u5024\uFF09"
+  icon: {fileID: 0}
+  category: 0
+  merits:
+  - "\u9AD8\u6821\u671F\u306E\u5BB6\u8A08\u3092\u652F\u63F4"
+  demerits:
+  - "\u5E74\u53CE\u6761\u4EF6\u304C\u3042\u308B"
+  effectTiming: 1
+  effects: []
+  forgivableLoanOnExamPass: 0
+  applyRequirements:
+  - {fileID: 11400000, guid: 78bb53ebee4d2d246a530f540b484a36, type: 2}
+  monthlyTiers:
+  - label: "\u9AD8\u6821\u751F\u5E74\u4EE3"
+    fromAge:
+      year: 15
+      month: 4
+      day: 1
+    toAge:
+      year: 18
+      month: 3
+      day: 31
+    monthlyEffects:
+    - kind: 0
+      target: 0
+      value: 10000
+      duration: 0
+      days: 0
+    requirements:
+    - {fileID: 11400000, guid: 78bb53ebee4d2d246a530f540b484a36, type: 2}
+  payoutMonths:
+  - 8
+  covers: []
+  medicalExpenseCovers: []
+  changesWorkMode: 0
+  workTarget: 0
+  workMode: 0
+  workModeUntil:
+    year: 0
+    month: 12
+    day: 31
+  wageTarget: 0
+  wageLinkedTiers: []
+  requiresWorkMode: 0
+  requiredWorkMode: 0
+  wageBenefitUntil:
+    year: 0
+    month: 1
+    day: 1
+  start:
+    year: 15
+    month: 4
+    day: 1
+  deadlineType: 0
+  deadline:
+    year: 0
+    month: 1
+    day: 1
+  yearly:
+    month: 8
+    day: 31
+  lapseYears: 2
+  renewWindowDays: 31

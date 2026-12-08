@@ -7,6 +7,7 @@ using UnityEngine;
 /// 支援制度の状態を1か所で持つ（support-apply.md 6章）。画面（サポート画面・カレンダー）はこれを読むだけ。
 /// - DayTicker.OnDayPassed：日付と条件で変わる状態を判定（申請できる／期限切れ／支給停止…）
 /// - MonthTicker.OnMonthChanged：受給中の制度を毎月支給、または対象月分を積み立てて指定月に支給する
+/// - PathSystem.OnExamResult：合格したとき、対象貸付の残高を免除する
 /// 効果の適用は必ず EffectApplier.Apply(...)。GameState を直接触らない。
 /// </summary>
 public class SupportManager : MonoBehaviour, ISaveParticipant
@@ -90,6 +91,7 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
 
         if (MonthTicker.I != null) MonthTicker.I.OnMonthEnding += HandleMonthChanged;
         else Debug.LogError("SupportManager: MonthTicker が見つかりません");
+        if (PathSystem.I != null) PathSystem.I.OnExamResult += HandleExamResult;
 
         EnsurePostpartumLeave();
         EvaluateAll();   // 全制度の状態を今日で1回計算
@@ -99,6 +101,7 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
     {
         if (DayTicker.I != null) DayTicker.I.OnDayPassed -= HandleDayPassed;
         if (MonthTicker.I != null) MonthTicker.I.OnMonthEnding -= HandleMonthChanged;
+        if (PathSystem.I != null) PathSystem.I.OnExamResult -= HandleExamResult;
         if (I == this) I = null;
     }
 
@@ -352,6 +355,11 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
         // 申請したときに1回だけ起きること（OnApply の本体／Monthly の手間のストレスなど）
         int money = MoneyOf(s.effects);
         EffectApplier.Apply(s.effects, new LedgerSource(s.title, ExpenseCategory.支援制度));
+        if (s.forgivableLoanOnExamPass && money > 0)
+        {
+            rt.loanOutstandingAmount += money;
+            rt.loanForgiven = false;
+        }
 
         if (s.effectTiming == EffectTiming.OnApply)
         {
@@ -488,6 +496,23 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
 
         EvaluateAll();
         AccrueWageLinkedBenefits(ageDays);
+    }
+
+    private void HandleExamResult(ExamRecord result)
+    {
+        if (result == null || !result.passed) return;
+
+        foreach (var s in schemes)
+        {
+            if (!IsValid(s) || !s.forgivableLoanOnExamPass) continue;
+            var rt = GetRuntime(s);
+            if (rt.loanOutstandingAmount <= 0) continue;
+
+            rt.loanOutstandingAmount = 0;
+            rt.loanForgiven = true;
+            OnStateChanged?.Invoke(s, rt.state);
+            Debug.Log($"[SupportManager] {s.title}：受験合格・進学により貸付の返済が免除されました");
+        }
     }
 
     private void EvaluateAll()
