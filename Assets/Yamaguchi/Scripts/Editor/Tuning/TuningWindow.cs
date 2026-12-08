@@ -43,6 +43,7 @@ public class TuningWindow : EditorWindow
         EditorApplication.playModeStateChanged += HandlePlayModeChanged;
         EditorSceneManager.sceneOpened += HandleSceneOpened;
         EditorSceneManager.sceneClosed += HandleSceneClosed;
+        EditorSceneManager.newSceneCreated += HandleNewSceneCreated;
     }
 
     private void OnDisable()
@@ -50,6 +51,7 @@ public class TuningWindow : EditorWindow
         EditorApplication.playModeStateChanged -= HandlePlayModeChanged;
         EditorSceneManager.sceneOpened -= HandleSceneOpened;
         EditorSceneManager.sceneClosed -= HandleSceneClosed;
+        EditorSceneManager.newSceneCreated -= HandleNewSceneCreated;
     }
 
     private void HandlePlayModeChanged(PlayModeStateChange _)
@@ -65,6 +67,12 @@ public class TuningWindow : EditorWindow
     }
 
     private void HandleSceneClosed(Scene _)
+    {
+        TuningUi.PruneCache();
+        Repaint();
+    }
+
+    private void HandleNewSceneCreated(Scene _, NewSceneSetup __, NewSceneMode ___)
     {
         TuningUi.PruneCache();
         Repaint();
