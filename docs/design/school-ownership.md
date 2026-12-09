@@ -1,7 +1,7 @@
 ---
 title: 大学だけ「国公立／私立」で選ぶ（高校は私立ベース・入学金だけ）
-updated: 2026-11-25
-status: 設計中（数値はたたき台・要合意）
+updated: 2026-12-09
+status: 大学の国公立／私立・高校の入学金・大学の学費は実装済み（2026-12-09）。専門学校の分野（4章）と奨学金の3組（2.3）は未実装。数値はたたき台
 related: [docs/design/ending.md, docs/design/scholarship.md, docs/design/expenses.md, docs/team/antigravity-school-ownership.md, docs/decisions/0047-public-private-schools.md]
 ---
 

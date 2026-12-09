@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.EventData
   id: path_hs_pass
   category: 1
-  title: "\u516C\u7ACB\u9AD8\u6821\u306B\u5408\u683C"
-  description: "{name}\u306F\u7B2C\u4E00\u5FD7\u671B\u306E\u516C\u7ACB\u9AD8\u6821\u306B\u5408\u683C\u3057\u305F\u3002"
+  title: "\u7B2C\u4E00\u5FD7\u671B\u306E\u9AD8\u6821\u306B\u5408\u683C"
+  description: "{name}\u306F\u7B2C\u4E00\u5FD7\u671B\u306E\u9AD8\u6821\u306B\u5408\u683C\u3057\u305F\u3002"
   iconSprite: {fileID: 0}
   imageNote: "\u9AD8\u6821\u306E\u5408\u683C\u767A\u8868\u3067\u559C\u3076\u5B50"
   choices:

@@ -100,6 +100,35 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         return paths.Find(p => p != null && p.id == id);
     }
 
+    /// <summary>同じ種類の進路を全部（合格ラインの高い順）。大学は国公立と私立の2つある。</summary>
+    public List<PathDefinition> FindAll(PathKind kind)
+    {
+        Load();
+        var list = paths.FindAll(p => p != null && p.kind == kind);
+        list.Sort((a, b) => b.passLine.CompareTo(a.passLine));
+        return list;
+    }
+
+    /// <summary>
+    /// 成績に合う大学を1つ。国公立の合格ライン以上なら国公立、届かなければ私立（school-ownership.md 2.1）。
+    /// 大学のアセットが1つしか無ければそれを返す。
+    /// </summary>
+    public PathDefinition UniversityFor(ChildStatus child)
+    {
+        var all = FindAll(PathKind.大学);
+        if (all.Count == 0) return null;
+        if (all.Count == 1) return all[0];
+        if (child != null)
+        {
+            var pub = all.Find(p => p.ownership == SchoolOwnership.公立 && child.Grade >= p.passLine);
+            if (pub != null) return pub;
+        }
+        return all.Find(p => p.ownership == SchoolOwnership.私立) ?? all[all.Count - 1];
+    }
+
+    /// <summary>合格済み・在学中の進路の国公立／私立。在学していなければ null。</summary>
+    public SchoolOwnership? EnrolledOwnership => state.enrolled && CurrentPath != null ? CurrentPath.ownership : (SchoolOwnership?)null;
+
     public PathDefinition Find(PathKind kind)
     {
         Load();
@@ -209,16 +238,27 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         {
             foreach (var k in order)
             {
-                var p = Find(k);
-                if (p == null || p.careers == null || !p.careers.Contains(dream)) continue;
-                if (k == PathKind.推薦 && (!RecommendationOpen || !AdmissionCalc.CanApplyRecommendation(child, Academic, p, out _))) continue;
-                return p;
+                // 大学は国公立と私立の2つ。夢の職業を候補に持つ大学のうち、成績に合うほう（UniversityFor）を先に見る
+                var candidates = FindAll(k);
+                if (k == PathKind.大学)
+                {
+                    var fit = UniversityFor(child);
+                    if (fit != null && candidates.Remove(fit)) candidates.Insert(0, fit);
+                }
+                foreach (var p in candidates)
+                {
+                    if (p == null || p.careers == null || !p.careers.Contains(dream)) continue;
+                    if (k == PathKind.推薦 && (!RecommendationOpen || !AdmissionCalc.CanApplyRecommendation(child, Academic, p, out _))) continue;
+                    return p;
+                }
             }
         }
         var rec = Find(PathKind.推薦);
         if (rec != null && RecommendationOpen && AdmissionCalc.CanApplyRecommendation(child, Academic, rec, out _)) return rec;
-        var univ = Find(PathKind.大学);
-        if (univ != null && child != null && child.Grade >= univ.passLine) return univ;
+        // 成績がいちばん入りやすい大学（私立）のライン以上なら大学。国公立に届くなら国公立
+        var easiest = FindAll(PathKind.大学);
+        var univ = easiest.Count > 0 ? easiest[easiest.Count - 1] : null;
+        if (univ != null && child != null && child.Grade >= univ.passLine) return UniversityFor(child);
         if (child != null && child.Hobby != HobbyKind.なし && Find(PathKind.専門学校) != null) return Find(PathKind.専門学校);
         return Find(PathKind.就職);
     }
@@ -261,11 +301,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         float rate = AdmissionCalc.PassRate(child.Grade, p);
         bool passed = UnityEngine.Random.value < rate;
         var rec = AddExam(ExamKind.高校受験, p, rate, passed, true);
-        if (!passed)
-        {
-            state.isPrivateHighSchool = true;
-            child.AddStress(highSchoolFailStress);
-        }
+        // 高校は私立ベースで学費は同じ（school-ownership.md 1章）。落ちたときは子どものストレスだけ。isPrivateHighSchool は使わない
+        if (!passed) child.AddStress(highSchoolFailStress);
         PathDialogs.Notice(p, "", passed ? "path_hs_pass" : "path_hs_fail");
         OnExamResult?.Invoke(rec);
     }
@@ -276,7 +313,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         state.recommendationDone = true;
         var p = TargetPath;
         var child = Child;
-        var univ = Find(PathKind.大学);
+        var univ = UniversityFor(child);   // 出願できない・落ちたときの行き先（成績に合う大学）
         if (p == null || child == null) return;
         if (!AdmissionCalc.CanApplyRecommendation(child, Academic, p, out string reason))
         {
@@ -455,13 +492,13 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         float d = Today;
         var child = Child;
         var sb = new System.Text.StringBuilder($"[PathSystem] {GameDate.Format(d)}　{GameDate.Stage(d)} {GameDate.GradeInStage(d)}年（年度{GameDate.SchoolYear(d)}）　ゴール {GameDate.Format(GameState.I != null ? GameState.I.GoalAgeDays : 0)}「{GameState.I?.GoalLabel}」\n");
-        sb.AppendLine($"  希望：{Wish()?.DisplayNameOrName}　決めた進路：{TargetPath?.DisplayNameOrName}　在学：{(state.enrolled ? CurrentPath?.DisplayNameOrName + " " + state.yearInSchool + "年" : "なし")}　浪人{state.roninCount} 留年{state.repeatCount}　私立高校{state.isPrivateHighSchool}");
+        sb.AppendLine($"  希望：{Wish()?.DisplayNameOrName}　決めた進路：{TargetPath?.DisplayNameOrName}　在学：{(state.enrolled ? CurrentPath?.DisplayNameOrName + " " + state.yearInSchool + "年" : "なし")}　浪人{state.roninCount} 留年{state.repeatCount}");
         foreach (var p in AllPaths)
         {
             if (child == null) break;
             float rate = AdmissionCalc.PassRate(child.Grade, p);
             string extra = p.kind == PathKind.推薦 ? (AdmissionCalc.CanApplyRecommendation(child, Academic, p, out string why) ? " 出願できる" : " 出願できない：" + why) : "";
-            sb.AppendLine($"  {p.DisplayNameOrName}：ライン{p.passLine} 合格率{rate:P0}（{AdmissionCalc.MockRank(rate)}）{extra}");
+            sb.AppendLine($"  {p.DisplayNameOrName}（{p.ownership}）：ライン{p.passLine} 合格率{rate:P0}（{AdmissionCalc.MockRank(rate)}）{extra}");
         }
         foreach (var e in state.exams) sb.AppendLine($"  受験：年度{e.schoolYear} {e.kind} {Find(e.pathId)?.DisplayNameOrName} {e.mockRank} {(e.passed ? "合格" : "不合格")}");
         Debug.Log(sb.ToString());
@@ -470,7 +507,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
     [ContextMenu("Debug/進路を決める画面を出す")] private void DebugDecideDialog() => RequestDecision();
     [ContextMenu("Debug/就職に決める")] private void DebugJob() => Decide(Find(PathKind.就職));
     [ContextMenu("Debug/専門に決める")] private void DebugSenmon() => Decide(Find(PathKind.専門学校));
-    [ContextMenu("Debug/大学に決める")] private void DebugUniv() => Decide(Find(PathKind.大学));
+    [ContextMenu("Debug/私立大学に決める")] private void DebugUniv() => Decide(FindAll(PathKind.大学).Find(p => p.ownership == SchoolOwnership.私立) ?? Find(PathKind.大学));
+    [ContextMenu("Debug/国公立大学に決める")] private void DebugUnivPublic() => Decide(FindAll(PathKind.大学).Find(p => p.ownership == SchoolOwnership.公立) ?? Find(PathKind.大学));
     [ContextMenu("Debug/推薦に決める")] private void DebugRec() => Decide(Find(PathKind.推薦));
     [ContextMenu("Debug/今すぐ高校受験")] private void DebugHs() => HighSchoolExam();
     [ContextMenu("Debug/今すぐ推薦の合否")] private void DebugRecExam() => Recommendation();

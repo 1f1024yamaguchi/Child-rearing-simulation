@@ -1,6 +1,6 @@
 ---
 title: Antigravity 用プロンプト（奨学金：大学の学費／予約採用のイベント／入学後の判定／返済のリザルト）
-updated: 2026-11-25
+updated: 2026-12-09
 status: 依頼前
 related: [docs/design/scholarship.md, docs/design/ending.md, docs/design/expenses.md, docs/team/antigravity-ending.md, docs/team/antigravity-life-recorder.md, docs/decisions/0046-scholarship-by-event-with-interest.md]
 ---
@@ -42,26 +42,32 @@ related: [docs/design/scholarship.md, docs/design/ending.md, docs/design/expense
 
 ### 依頼S1：大学の学費を家計簿に入れる
 
-> 大学の国公立／私立の依頼 P1（[antigravity-school-ownership.md](antigravity-school-ownership.md)）のあとに渡す。専門学校の学費は分野ごと（`SenmonField`）なので、依頼P4 で作る。S2 には P3 を足して渡す。
+> 依頼P1（国公立／私立）と依頼E0（決まった月だけ払う支出）のあとに渡す（どちらも [antigravity-school-ownership.md](antigravity-school-ownership.md)）。専門学校の学費は分野ごと（`SenmonField`）なので依頼P4 で作る。S2 には P3 を足して渡す。
+> **12/09：済み（Claude が実装）。** アセットは `Data/Expenses/Expense_UnivPrivate*`・`Expense_UnivPublic*`、条件は `Data/Expenses/Requirements/Req_Univ_*`。
+> 12/09 改：段の並べ方を E0 の `chargeMonths` と P1 の `EnrolledPathRequirementSO`（stage 入学前／在学中）で書き直した。支払いは月末に引かれる（「3月1日」は「3月の月末」）。
 
 ```
 docs/design/scholarship.md の 7章、docs/design/school-ownership.md の 2.2、docs/design/expenses.md を読んでから作業してください。
-専門学校の学費はここでは作らない（依頼P4 で作る）。
+専門学校の学費はここでは作らない（依頼P4 で作る）。コードの変更は基本的に要らない想定です（E0 と P1 の部品で表す）。足りなければ、既存の支出の動きを変えずに足して報告してください。
 
-1. 既存の ExpenseItem / CostTier / RequirementSO を読み、次が表せるか確かめる：
-   - 進路が大学（推薦を含む）に「入学が決まった／在学中」のときだけかかり、国公立と私立で金額が違う
-   - 1回だけ（入学金）と、年2回（前期・後期）
-   表せない部分があれば、既存の高校の学費（Expense_HSTuition）の動きを変えずに足す。
-   進路の条件は P1 で作った EnrolledPathRequirementSO を使う（入学が決まった進路の種類・ownership・在学何年目か）。
-2. アセットを作る手順を報告に書く（費目は 学校。数値はたたき台で、アセットで変えられること）：
-   - 私立大学：入学金 240,365円／授業料 年 968,069円（前期・後期に半分ずつ）／施設設備費 年 172,550円（同じ）
-   - 国公立大学：入学料 282,000円／授業料 年 535,800円（前期・後期に半分ずつ）／施設設備費なし
-3. 1年目の入学金・前期の授業料・前期の施設設備費は「合格した高3の3月1日」に、2年目以降の前期は4月1日、後期は10月1日にかかること。
-4. 留年した年もかかること（在学年数が延びる）。
-5. 入学金・初年度が払えなくても進路は選べる（入学の条件にしない）。払った結果お金が足りなければ赤字になる。
+1. 大学の学費を ExpenseItem で表す。費目は 学校。進路の条件は EnrolledPathRequirementSO（kinds = 大学・推薦）。
+   1つの ExpenseItem に、上から次の段を並べる（ExpenseItem.FindTier は E0 で「今月が chargeMonths に無い段は飛ばす」になっている）：
+   - 段A：stage 入学前・chargeMonths [3]（合格した高3（浪人中ならその年）の3月）
+   - 段B：stage 在学中・在学1年目・chargeMonths [10]
+   - 段C：stage 在学中・在学2年目以上・chargeMonths [4, 10]
+   留年した年も在学中なので段C でかかる。巣立ちのあとはかからない。
+2. 作る ExpenseItem（人間がアセットを作る手順を報告に書く。金額はたたき台で、アセットで変えられること）：
+   - 私立大学の入学金：段A だけ・240,365円（ownership 私立）
+   - 私立大学の授業料：段A〜C・1回 484,035円（年 968,069円の半分）（ownership 私立）
+   - 私立大学の施設設備費：段A〜C・1回 86,275円（年 172,550円の半分）（ownership 私立）
+   - 国公立大学の入学料：段A だけ・282,000円（ownership 公立）
+   - 国公立大学の授業料：段A〜C・1回 267,900円（年 535,800円の半分）（ownership 公立）
+   ※ 推薦（Path_recommend）は ownership 私立なので、私立の段に当てはまること。
+3. 入学金・初年度が払えなくても進路は選べる（入学の条件にしない）。払った結果お金が足りなければ赤字になる（今の家計破綻の判定のまま）。
+4. 予備校代（浪人中）はここでは作らない（保留）。
 ```
 
-**確認（S1）**：デバッグツールで高3にして私立大学に合格させる → 3月に家計簿の「学校」に入学金と前期分が出る → 4年間、4月・10月に半分ずつ → 巣立ち後はかからない。国公立大学なら金額が国公立の値で、施設設備費が出ない。お金が足りなくても入学でき、赤字になる。高校の学費は今までどおり。
+**確認（S1）**：行き先ボタンで高3にして私立大学に合格させる → 3月の家計簿の「学校」に入学金 240,365円・授業料 484,035円・施設設備費 86,275円 → 1年目は10月だけ、2年目以降は4月と10月に授業料と施設設備費 → 巣立ち後はかからない。国公立大学なら入学料 282,000円・授業料 267,900円で、施設設備費が出ない。推薦で合格しても私立の額。お金が足りなくても入学でき、赤字になる。高校の学費は今までどおり。
 
 ### 依頼S2：データ・設定・判定のルール（画面なし）
 

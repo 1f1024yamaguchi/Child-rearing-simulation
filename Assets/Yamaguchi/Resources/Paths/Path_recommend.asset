@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "\u63A8\u85A6\uFF08\u30B9\u30DD\u30FC\u30C4\u30FB\u82B8\u8853\uFF09"
   kind: 4
   years: 4
+  ownership: 1
   passLine: 50
   baseRate: 0.5
   slope: 0.04

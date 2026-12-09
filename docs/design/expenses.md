@@ -1,6 +1,6 @@
 ---
 title: 支出の仕組み（家計簿）
-updated: 2026-12-08
+updated: 2026-12-09
 status: 設計中（たたき台）・担当：山口
 related: [docs/design/support-apply.md, docs/design/food-system.md, docs/design/events.md, docs/design/effects.md, docs/code/architecture.md, docs/decisions/0015-real-money-and-expenses.md, docs/decisions/0040-monthly-budget-living-expenses.md, docs/decisions/0041-ledger-flat-expenses-and-event-only-other.md, docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md, docs/decisions/0043-monthly-living-expense-random-variance.md]
 ---
@@ -71,7 +71,8 @@ public class CostTier                 // 支援制度の PaymentTier と同じ�
     public string  label;             // 例 "0〜2歳"
     public GameDay fromAge;           // この日から（含む）
     public GameDay toAge;             // この日まで（含む）
-    public int     monthlyCost;       // この段の毎月の額（円）
+    public int     monthlyCost;       // この段の毎月の額（円）。chargeMonths があるときは「その月に1回引く額」
+    public List<int> chargeMonths;    // 払う月（1〜12）。空なら毎月（2026-12-09 追加・ADR 0055）
     public List<RequirementSO> requirements;   // 例：年収○円以下（保育料の所得段階）
     public List<Effect> monthlyEffects;        // お金以外の毎月の効果（塾：成績+、子ストレス+）
 }
@@ -84,11 +85,12 @@ public class ExpenseItem : ScriptableObject
     [TextArea] public string description;
     public ExpenseCategory category;
     public ExpenseMode mode = ExpenseMode.Auto;
-    public List<CostTier> tiers;      // 上から順に「年齢が範囲内 かつ 条件を全部満たす」最初の段を使う
+    public List<CostTier> tiers;      // 上から順に「年齢が範囲内 かつ 条件を全部満たす かつ 今月払う段」の最初の段を使う
 }
 ```
 
 - 段の選び方は支援制度の支給表（support-apply.md 3.2）と同じ。**当てはまる段がなければその月は 0 円**。
+- **払う月（`chargeMonths`）**：入学金（1回）や半期払い（4月・10月）は、段に払う月を入れる。今月が入っていない段は飛ばして次の段を見るので、「入学前は3月」「1年目は10月」「2年目以降は4月・10月」のように段を並べられる（ADR 0055）。進路で分ける条件は `EnrolledPathRequirementSO`（入学前／在学中・国公立／私立・在学何年目）。
 - 所得で額が変わるもの（保育料）は、同じ年齢の段を年収の条件つきで並べる（安い順に上から）。
 
 ### 3.2 実行中の状態（セーブ対象）

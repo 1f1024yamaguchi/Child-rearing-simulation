@@ -237,6 +237,8 @@ public class PathPanelUI : MonoBehaviour
 
         var badge = MakeText(card.transform, "Badge", o.wish ? "★ 本人の希望" : "", 24, TextAlignmentOptions.Center, FontStyles.Bold);
         badge.color = Orange;
+        badge.enableAutoSizing = true;   // カードが5枚（大学が国公立・私立）のとき 4:3 でも1行に収める
+        badge.fontSizeMin = 16; badge.fontSizeMax = 24;
         Height(badge, 32);
 
         var title = MakeText(card.transform, "Title", o.title, 36, TextAlignmentOptions.Center, FontStyles.Bold);
@@ -247,6 +249,8 @@ public class PathPanelUI : MonoBehaviour
 
         var sub = MakeText(card.transform, "Sub", o.sub, 22, TextAlignmentOptions.Center, FontStyles.Normal);
         sub.color = Gray;
+        sub.enableAutoSizing = true;     // 「国公立・4年通う」など。収まるときは今までどおり 22
+        sub.fontSizeMin = 14; sub.fontSizeMax = 22;
         Height(sub, 30);
 
         if (!string.IsNullOrEmpty(o.rank))

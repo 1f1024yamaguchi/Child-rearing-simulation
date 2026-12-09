@@ -170,7 +170,7 @@ public class ExpenseManager : MonoBehaviour, ISaveParticipant
             bool active = item.mode == ExpenseMode.Auto || IsEnrolled(item);
             if (!active) continue;
 
-            CostTier tier = item.FindTier(ctx);
+            CostTier tier = item.FindTier(ctx, month);   // 払う月が決まっている段（入学金・半期払い）は、その月だけ当てはまる
             if (tier == null) continue;
 
             int cost = CalcMonthlyCost(item, tier, ctx, out int covered);
@@ -300,7 +300,7 @@ public class ExpenseManager : MonoBehaviour, ISaveParticipant
             bool active = item.mode == ExpenseMode.Auto || IsEnrolled(item);
             if (!active) continue;
 
-            CostTier tier = item.FindTier(ctx);
+            CostTier tier = item.FindTier(ctx, m);
             if (tier != null)
             {
                 int cost = CalcMonthlyCost(item, tier, ctx, out int covered);

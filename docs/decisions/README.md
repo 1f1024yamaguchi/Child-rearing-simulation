@@ -73,3 +73,4 @@ status: 運用中
 | [0051](0051-semi-annual-bonus-system.md) | 6月・12月の賞与（ボーナス）支給と源泉徴収税額算出モデル | 採用 |
 | [0052](0052-spotlight-interactive-system-tutorial.md) | スポットライト型システムチュートリアル（暗幕くり抜きとプレイヤー操作誘導）の導入 | 採用 |
 | [0053](0053-month-end-settlement-for-ledger.md) | 家計簿の収支・支出を月末締めで当月に記録する設計への変更 | 採用 |
+| [0055](0055-charge-months-and-enrolled-path-condition.md) | 入学金・半期払いを「払う月」つきの支出の段で表し、進路の条件で入学前／在学中を見分ける | 採用 |

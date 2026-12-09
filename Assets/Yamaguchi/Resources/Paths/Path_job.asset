@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "\u5C31\u8077"
   kind: 1
   years: 0
+  ownership: 1
   passLine: 0
   baseRate: 0.5
   slope: 0.04

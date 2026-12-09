@@ -1107,6 +1107,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f1000000000000000000000000000007, type: 2}
   - {fileID: 11400000, guid: f1000000000000000000000000000008, type: 2}
   - {fileID: 11400000, guid: f1000000000000000000000000000009, type: 2}
+  - {fileID: 11400000, guid: 47f195aa592c1ab428d55eb102c6ef9f, type: 2}
+  - {fileID: 11400000, guid: 5a5038e1087a263428bdbd7c76f70fcb, type: 2}
+  - {fileID: 11400000, guid: 16b523e7597c92d4cbfc3131ae44bca5, type: 2}
+  - {fileID: 11400000, guid: 8456c75b315412549b166d22d071070f, type: 2}
+  - {fileID: 11400000, guid: 5b2bee7899cdc1b4b94abbf246ecc3fb, type: 2}
+  - {fileID: 11400000, guid: 53c6220d14d37304b98430ac3ab3a7e6, type: 2}
 --- !u!1 &89809393
 GameObject:
   m_ObjectHideFlags: 0
@@ -4721,8 +4727,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2191c8f1c237a6b43b037e55edcd3a72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStartup
-  childNamingFlow: {fileID: 0}
-  showInEditorPlay: 1
 --- !u!114 &310201550
 MonoBehaviour:
   m_ObjectHideFlags: 0

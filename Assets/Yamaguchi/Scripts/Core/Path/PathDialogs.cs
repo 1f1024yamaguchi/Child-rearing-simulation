@@ -34,10 +34,14 @@ public static class PathDialogs
         var wish = ps.Wish();
 
         var options = new List<PathPanelUI.Option>();
-        foreach (var kind in new[] { PathKind.就職, PathKind.専門学校, PathKind.大学, PathKind.推薦 })
+        // 大学は国公立と私立の2枚（FindAll）。ほかは1枚ずつ
+        var list = new List<PathDefinition>();
+        foreach (var k in new[] { PathKind.就職, PathKind.専門学校, PathKind.大学, PathKind.推薦 })
+            list.AddRange(ps.FindAll(k));
+
+        foreach (var p in list)
         {
-            var p = ps.Find(kind);
-            if (p == null) continue;
+            var kind = p.kind;
             var o = new PathPanelUI.Option { title = p.DisplayNameOrName, wish = wish == p };
             var target = p;
             o.onSelect = () => ps.Decide(target);
@@ -53,8 +57,8 @@ public static class PathDialogs
                     o.note = "2月の入試。落ちたら選び直し。";
                     break;
                 case PathKind.大学:
-                    o.sub = $"{p.years}年通う";
-                    o.note = "2月の入試。落ちたら浪人などを選ぶ。";
+                    o.sub = $"{(p.ownership == SchoolOwnership.公立 ? "国公立" : "私立")}・{p.years}年通う";
+                    o.note = "2月の入試。落ちたら浪人など。";   // 5枚並ぶので2行に収める
                     break;
                 case PathKind.推薦:
                     o.sub = $"{p.years}年通う";

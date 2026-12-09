@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f01, type: 3}
+  m_Name: Expense_UnivPublicEntrance
+  m_EditorClassIdentifier: Assembly-CSharp::ExpenseItem
+  id: univ_public_entrance
+  title: "\u5927\u5B66\u306E\u5165\u5B66\u6599\uFF08\u56FD\u516C\u7ACB\uFF09"
+  description: "\u56FD\u7ACB\u5927\u5B66\u306E\u5165\u5B66\u6599\u306E\u6A19\u6E96\u984D\uFF08\u305F\u305F\u304D\u53F0\uFF09\u3002\u5408\u683C\u3057\u305F\u5E74\u306E3\u6708\u306B1\u56DE\u3002"
+  category: 5
+  mode: 0
+  tiers:
+  - label: "\u5165\u5B66\u524D\uFF083\u6708\uFF09"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 282000
+    chargeMonths: 03000000
+    requirements:
+    - {fileID: 11400000, guid: 1651e2546b28970409c6d33133662732, type: 2}
+    monthlyEffects: []

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f01, type: 3}
+  m_Name: Expense_UnivPrivateTuition
+  m_EditorClassIdentifier: Assembly-CSharp::ExpenseItem
+  id: univ_private_tuition
+  title: "\u5927\u5B66\u306E\u6388\u696D\u6599\uFF08\u79C1\u7ACB\uFF09"
+  description: "\u79C1\u7ACB\u5927\u5B66\u306E\u6388\u696D\u6599\u306E\u5E73\u5747
+    \u5E74968,069\u5186\uFF08\u305F\u305F\u304D\u53F0\uFF09\u3092\u524D\u671F\u30FB\u5F8C\u671F\u306B\u534A\u5206\u305A\u3064\u30021\u5E74\u76EE\u306E\u524D\u671F\u306F\u5408\u683C\u3057\u305F\u5E74\u306E3\u6708\u306B\u5148\u6255\u3044\u3002"
+  category: 5
+  mode: 0
+  tiers:
+  - label: "\u5165\u5B66\u524D\uFF08\u524D\u671F\u5206\uFF09"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 484035
+    chargeMonths: 03000000
+    requirements:
+    - {fileID: 11400000, guid: e085884170d9752408fa3e3dbd50d925, type: 2}
+    monthlyEffects: []
+  - label: "1\u5E74\u76EE\uFF08\u5F8C\u671F\uFF09"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 484035
+    chargeMonths: 0a000000
+    requirements:
+    - {fileID: 11400000, guid: 362d8ac1f881fc24f9b49ac8284b60e4, type: 2}
+    monthlyEffects: []
+  - label: "2\u5E74\u76EE\u4EE5\u964D\uFF08\u524D\u671F\u30FB\u5F8C\u671F\uFF09"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 484035
+    chargeMonths: 040000000a000000
+    requirements:
+    - {fileID: 11400000, guid: 4719f4075e57ee74dae30ec9cb6573e2, type: 2}
+    monthlyEffects: []

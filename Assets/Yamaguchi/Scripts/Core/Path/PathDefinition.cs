@@ -15,6 +15,8 @@ public class PathDefinition : ScriptableObject
     public PathKind kind = PathKind.未定;
     [Tooltip("在学年数（就職は 0）")]
     [Min(0)] public int years = 0;
+    [Tooltip("国公立／私立（school-ownership.md）。大学は「国公立大学」「私立大学」の2つのアセットに分ける。推薦・専門学校は私立")]
+    public SchoolOwnership ownership = SchoolOwnership.私立;
 
     [Header("合否（3.4・3.5）")]
     [Tooltip("合格ライン（成績）。就職は使わない")]

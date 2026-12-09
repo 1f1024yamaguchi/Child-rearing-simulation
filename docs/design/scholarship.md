@@ -1,6 +1,6 @@
 ---
 title: 奨学金（給付型・第一種・第二種）— イベントで申し込み、利息と成績の条件まで再現する
-updated: 2026-11-25
+updated: 2026-12-09
 status: 設計中（数値はたたき台・要合意）
 related: [docs/design/ending.md, docs/design/expenses.md, docs/design/review-records.md, docs/team/antigravity-scholarship.md, docs/decisions/0046-scholarship-by-event-with-interest.md]
 ---
@@ -149,7 +149,9 @@ ending.md 3.3 の「修学支援新制度」「貸与型奨学金」の金額表
 
 ## 7. 前提：大学・専門の学費を家計簿に入れる
 
-今の `ExpenseItem` は高校まで（`Expense_HSTuition` など）。大学・専門の学費が無いと、奨学金がただの収入になってしまうので **奨学金より先に入れる**（antigravity-ending.md の依頼8 のうち学費の部分を前倒し）。
+**2026-12-09：大学の学費は実装済み**（`Expense_UnivPrivate*`・`Expense_UnivPublic*`。払う月つきの段と `EnrolledPathRequirementSO`。ADR 0055）。専門学校は依頼P4 で。
+
+今の `ExpenseItem` は高校まで（`Expense_HSTuition` など）だった。大学・専門の学費が無いと、奨学金がただの収入になってしまうので **奨学金より先に入れる**（antigravity-ending.md の依頼8 のうち学費の部分を前倒し）。
 
 国公立大学の値は [school-ownership.md](school-ownership.md) 2.2（授業料 535,800円・入学料 282,000円）。下は私立大学。
 

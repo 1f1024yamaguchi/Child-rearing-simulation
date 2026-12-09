@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Path_univ
   m_EditorClassIdentifier: Assembly-CSharp::PathDefinition
   id: univ
-  displayName: "\u5927\u5B66"
+  displayName: "\u79C1\u7ACB\u5927\u5B66"
   kind: 3
   years: 4
+  ownership: 1
   passLine: 65
   baseRate: 0.5
   slope: 0.04
