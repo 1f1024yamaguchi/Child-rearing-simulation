@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6325565425556692700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aeb5da4de5ae83b4d8d5b1f6ecfd7ed7, type: 3}
+  m_Name: Cond_ChildStat
+  m_EditorClassIdentifier: Assembly-CSharp::ChildStatCondition
+  statKind: 3
+  minValue: 0
+  maxValue: 100
+  hobbyKind: 0
+--- !u!114 &-1484080214509131980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15f34218f53a1344a9645cb3098fbe0b, type: 3}
+  m_Name: Cond_OnceInLifetime
+  m_EditorClassIdentifier: Assembly-CSharp::ChoiceHistoryCondition
+  targetEvent: {fileID: 11400000}
+  checkType: 1
+  choiceId: 
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463b3c7a53d14514babdcef341064d35, type: 3}
+  m_Name: Event_Merit_Hobby_Art
+  m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.EventData
+  id: merit_hobby_art
+  category: 1
+  title: "\u304A\u7D75\u304B\u304D\u6559\u5BA4"
+  description: 
+  iconSprite: {fileID: 0}
+  imageNote: 
+  choices:
+  - id: c1
+    label: "\u53C2\u52A0\u3059\u308B"
+    effects:
+    - kind: 11
+      target: 3
+      value: 3
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 4
+      target: 3
+      value: 20
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 0
+      target: 0
+      value: -5000
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  - id: c2
+    label: "\u4ECA\u56DE\u306F\u3084\u3081\u3066\u304A\u304F"
+    effects: []
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  conditions:
+  - {fileID: -1484080214509131980}
+  - {fileID: 2257154888069132035}
+  - {fileID: -6325565425556692700}
+  weight: 1
+  cooldownDays: 0
+  trigger: 0
+  fixedMonth: 1
+  fixedDay: 1
+  fixedMinAgeYears: 0
+  fixedMaxAgeYears: 0
+--- !u!114 &2257154888069132035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 987984338425b8940a85d19e08ec6ea8, type: 3}
+  m_Name: Cond_AgeRange
+  m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.AgeRangeCondition
+  minAgeYears: 4
+  maxAgeYears: 7
