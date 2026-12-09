@@ -50,11 +50,14 @@ namespace Arisaka
 
         [Header("設定（後から調整可能）")]
         [SerializeField] private PromotionSettings settings = new PromotionSettings();
+        [Tooltip("仕事経験値が半分に到達したときに1回だけ出すチュートリアル（未指定時は Resources/Tutorial_Promotion を自動読み込み）")]
+        [SerializeField] private TutorialData halfExpTutorial;
 
         [Header("実行状態（父母独立管理）")]
         [SerializeField] private ParentPromotionState motherState = new ParentPromotionState();
         [SerializeField] private ParentPromotionState fatherState = new ParentPromotionState();
         [SerializeField] private int lastProcessedAgeDay = -1;
+        [SerializeField] private bool hasTriggeredHalfExpTutorial = false;
         [SerializeField] private List<PendingOffer> pendingOffers = new List<PendingOffer>();
 
         public PromotionSettings Settings => settings;
@@ -194,7 +197,37 @@ namespace Arisaka
                 }
             }
 
+            // 両親いずれかの仕事経験値が半分に到達した際に1回だけチュートリアルを表示
+            if (!hasTriggeredHalfExpTutorial && state.experience >= settings.maxExperience * 0.5f - 0.0001f)
+            {
+                TryTriggerHalfExpTutorial();
+            }
+
             OnPromotionStateChanged?.Invoke(role);
+        }
+
+        private void TryTriggerHalfExpTutorial()
+        {
+            if (hasTriggeredHalfExpTutorial) return;
+
+            if (halfExpTutorial == null)
+            {
+                halfExpTutorial = Resources.Load<TutorialData>("Tutorial_Promotion");
+            }
+            if (halfExpTutorial == null)
+            {
+                Debug.LogWarning("[PromotionManager] Tutorial_Promotion アセットが見つかりません（Assets/Arisaka/Resources/Tutorial_Promotion.asset）。");
+                return;
+            }
+
+            if (TutorialManager.I == null)
+            {
+                Debug.LogWarning("[PromotionManager] TutorialManager.I が見つからないため、昇進チュートリアルを表示できません。");
+                return;
+            }
+
+            hasTriggeredHalfExpTutorial = true;
+            TutorialManager.I.ShowOnce(halfExpTutorial);
         }
 
         /// <summary>
@@ -505,6 +538,7 @@ namespace Arisaka
             public ParentPromotionState mother = new ParentPromotionState();
             public ParentPromotionState father = new ParentPromotionState();
             public int lastProcessedAgeDay = -1;
+            public bool hasTriggeredHalfExpTutorial = false;
             public List<PendingOffer> pendingOffers = new List<PendingOffer>();
         }
 
@@ -515,6 +549,7 @@ namespace Arisaka
                 mother = motherState,
                 father = fatherState,
                 lastProcessedAgeDay = lastProcessedAgeDay,
+                hasTriggeredHalfExpTutorial = hasTriggeredHalfExpTutorial,
                 pendingOffers = new List<PendingOffer>(pendingOffers)
             };
             return JsonUtility.ToJson(data);
@@ -539,6 +574,7 @@ namespace Arisaka
                 motherState = data.mother ?? new ParentPromotionState();
                 fatherState = data.father ?? new ParentPromotionState();
                 lastProcessedAgeDay = data.lastProcessedAgeDay;
+                hasTriggeredHalfExpTutorial = data.hasTriggeredHalfExpTutorial;
                 pendingOffers = data.pendingOffers ?? new List<PendingOffer>();
             }
 

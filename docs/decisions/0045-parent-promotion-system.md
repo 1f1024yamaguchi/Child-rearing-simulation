@@ -1,6 +1,6 @@
 ---
 title: 父母独立の昇進システム（経験値・勤続期間・職位ストレス補正）の実装
-updated: 2026-12-02
+updated: 2026-12-09
 status: 採用
 ---
 
@@ -30,6 +30,9 @@ status: 採用
    - 既存の `ParentStressSystem`・`ChildGrowthSystem` は変更せず、`DayTicker.OnDayCompleted` で補正分を追加加算する。
    - 親：職位が高いほど WORK 割合に応じた負担を増やす。産休・育休中もわずかなストレス（+0.8/日）を加算する。
    - 子：5つの年齢帯（0〜3歳 / 4〜6歳 / 7〜12歳 / 13〜15歳 / 16〜18歳以上）ごとの特徴に応じて、親の職位・WORK/LIFE・時短勤務によるストレス補正を追加する。
+6. **昇進機能のチュートリアル（[ui-tutorial.md](../code/ui-tutorial.md) 準拠）**
+   - `Assets/Arisaka/Resources/Tutorial_Promotion.asset`（`TutorialData`、`id = "promotion"`、`timing.kind = Manual`、1ページ構成・見出し「昇進」＋ドット絵 `Assets/Arisaka/Images/tutorial_promotion.png`）を作成。
+   - 両親いずれかの仕事経験値が半分（`maxExperience * 0.5f` = `50`）に到達した際、`PromotionManager` から `TutorialManager.I.ShowOnce` を1回だけ呼び出す。
 
 ## 検討した他の案と、採らなかった理由
 - **`ParentStatus.JobRank` に「役員」を追加して Core ファイルを編集する案**
@@ -42,4 +45,6 @@ status: 採用
   - `PromotionManager.cs`
   - `PromotionDialogUI.cs`
   - `PromotionCardRowsUI.cs`
+  - `Resources/Tutorial_Promotion.asset`
+  - `Images/tutorial_promotion.png`
 - 既存の `ParentStatus.SetRank` を通じて月給・日給・税金・賞与・親カード・エンディングが自動連動する。

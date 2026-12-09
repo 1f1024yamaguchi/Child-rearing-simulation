@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ff97b6f5b8e7a449bb0ea6fd7a63608, type: 3}
+  m_Name: Tutorial_Promotion
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialData
+  id: promotion
+  timing:
+    kind: 0
+    ageYears: 0
+    ageMonth: 1
+    ageDay: 1
+    offsetDays: 0
+    targetFlag: {fileID: 0}
+    threshold: 0
+  pages:
+  - image: {fileID: 21300000, guid: 4a7fe7a839e94774b70612509a787f2b, type: 3}
+    imageNote: "会社のオフィスで、辞令（昇進の通知書）を受け取っている親のドット絵。"
+    heading: "昇進"
+    body: "必要な仕事経験値と勤続年数を満たすと、4/1と10/1に昇進イベントが発生します！\n※昇進すると月給が上がりますが、仕事の負担も増えます。"
+    showConditions: []
