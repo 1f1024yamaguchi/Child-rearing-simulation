@@ -99,7 +99,7 @@ public class TuningCareerTab : ITuningTab
         const float wPaths = 110f;
         const float wPing = 36f;
 
-        using (var sv = new EditorGUILayout.ScrollViewScope(tableScroll, EditorStyles.helpBox, GUILayout.MinHeight(240f)))
+        using (var sv = new EditorGUILayout.ScrollViewScope(tableScroll, EditorStyles.helpBox, GUILayout.MinHeight(240f), GUILayout.MaxHeight(400f)))
         {
             tableScroll = sv.scrollPosition;
 
