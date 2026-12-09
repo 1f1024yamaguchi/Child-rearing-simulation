@@ -67,7 +67,7 @@ MonoBehaviour:
       asset: {fileID: 0}
     - kind: 0
       target: 0
-      value: -5000
+      value: -3000
       duration: 0
       days: 0
       asset: {fileID: 0}

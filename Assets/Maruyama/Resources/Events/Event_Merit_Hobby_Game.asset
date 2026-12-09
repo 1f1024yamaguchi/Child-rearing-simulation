@@ -45,17 +45,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.EventData
   id: merit_hobby_game
   category: 1
-  title: "\u304A\u7D75\u304B\u304D\u6559\u5BA4"
+  title: "\u521D\u3081\u3066\u306E\u30B2\u30FC\u30E0\u6A5F"
   description: 
   iconSprite: {fileID: 0}
   imageNote: 
   choices:
   - id: c1
-    label: "\u53C2\u52A0\u3059\u308B"
+    label: "\u8CB7\u3063\u3066\u3042\u3052\u308B"
     effects:
     - kind: 11
       target: 3
-      value: 3
+      value: 4
       duration: 0
       days: 0
       asset: {fileID: 0}
@@ -67,7 +67,7 @@ MonoBehaviour:
       asset: {fileID: 0}
     - kind: 0
       target: 0
-      value: -5000
+      value: -3000
       duration: 0
       days: 0
       asset: {fileID: 0}
@@ -75,8 +75,14 @@ MonoBehaviour:
     insuredMedicalExpense: 0
     showConditions: []
   - id: c2
-    label: "\u4ECA\u56DE\u306F\u3084\u3081\u3066\u304A\u304F"
-    effects: []
+    label: "\u307E\u3060\u65E9\u3044\u3068\u65AD\u308B"
+    effects:
+    - kind: 1
+      target: 3
+      value: 5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
     ledgerCategory: 8
     insuredMedicalExpense: 0
     showConditions: []
@@ -103,5 +109,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 987984338425b8940a85d19e08ec6ea8, type: 3}
   m_Name: Cond_AgeRange
   m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.AgeRangeCondition
-  minAgeYears: 4
-  maxAgeYears: 7
+  minAgeYears: 6
+  maxAgeYears: 9
