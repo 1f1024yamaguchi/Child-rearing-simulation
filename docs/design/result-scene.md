@@ -1,6 +1,6 @@
 ---
 title: リザルト画面を end シーンで出す（巣立ち・家出・家計破綻）と育成記録への保存
-updated: 2026-11-18
+updated: 2026-12-08
 status: 実装済み（2026-11-18。振り返りのグラフ・家計・親の20年・できごとは LifeRecorder 待ちで隠している）
 related: [docs/design/ending.md, docs/team/antigravity-result-scene.md, docs/design/title-screen.md, docs/decisions/0020-ending-on-leaving-home.md, docs/decisions/0024-bankruptcy-and-game-end-reasons.md]
 ---
@@ -29,8 +29,7 @@ related: [docs/design/ending.md, docs/team/antigravity-result-scene.md, docs/des
 
 ### 巣立ちのきっかけ（暫定）
 
-進路・巣立ちの判定（ending.md 依頼5 の `GraduationWatcher`）はまだ無い。今は `GameState` が `GoalAgeDays`（7300日＝20歳）で `EndGame(GoalReached)` を呼ぶので、それを **仮の巣立ち** として扱う。
-依頼5 で `GraduationWatcher` が巣立ちの日に `EndGame(GoalReached)` を呼ぶようにすれば、EndingFlow は変えずに済む（職業の値を足すだけ）。
+2026-12-08 更新：`GraduationWatcher` は作らず、`PathSystem` が進路に合わせて `GameState.SetGoal` で巣立ちの日を決め、その日に `GameState` が `EndGame(GoalReached)` を呼ぶ形で実装済み。**`GraduationWatcher` を新しく作らないこと。**
 
 ### 同じ日に2つ来たら
 

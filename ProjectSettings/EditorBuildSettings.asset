@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Yamaguchi/scenes/end.unity
     guid: 9594b7e06984fee4893155ff4e378fc1
+  - enabled: 1
+    path: Assets/Yamaguchi/scenes/name_scene.unity
+    guid: fabbebaef179192459f0301c6d902eb6
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

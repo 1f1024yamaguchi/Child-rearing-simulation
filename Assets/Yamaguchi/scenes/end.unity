@@ -6308,6 +6308,7 @@ GameObject:
   - component: {fileID: 62889907}
   - component: {fileID: 62889906}
   - component: {fileID: 62889910}
+  - component: {fileID: 62889911}
   m_Layer: 5
   m_Name: ResultCanvas
   m_TagString: Untagged
@@ -6419,6 +6420,60 @@ MonoBehaviour:
   headingBankrupt: "\u5BB6\u8A08\u7834\u7DBB"
   stepSeconds: 0.6
   titleSceneName: Start_scene
+  reviewScreen: {fileID: 62889911}
+  ledgerPanel: {fileID: 1666443006}
+--- !u!114 &62889911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 62889905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ce564300db6d3f4cb22d483f188426d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReviewScreenUI
+  scrollRect: {fileID: 1814735057}
+  content: {fileID: 643992049}
+  reviewDivider: {fileID: 595490673}
+  growthSectionRoot: {fileID: 1938696057}
+  moneyGraphRoot: {fileID: 320918203}
+  ledgerSummaryRoot: {fileID: 2013843706}
+  motherSectionRoot: {fileID: 1533626143}
+  fatherSectionRoot: {fileID: 1210662257}
+  logSectionRoot: {fileID: 457446923}
+  ledgerPanel: {fileID: 1666443006}
+  extraLedgerButton: {fileID: 0}
+  closeButton: {fileID: 0}
+  childGraphSeries:
+  - key: grade
+    label: "\u6210\u7E3E"
+    color: {r: 0.33, g: 0.55, b: 0.85, a: 1}
+  - key: childStress
+    label: "\u30B9\u30C8\u30EC\u30B9"
+    color: {r: 0.86, g: 0.38, b: 0.34, a: 1}
+  - key: health
+    label: "\u4F53\u8ABF"
+    color: {r: 0.36, g: 0.66, b: 0.42, a: 1}
+  moneyGraphSeries:
+  - key: money
+    label: "\u6240\u6301\u91D1"
+    color: {r: 0.95, g: 0.62, b: 0.25, a: 1}
+  motherGraphSeries:
+  - key: motherStress
+    label: "\u30B9\u30C8\u30EC\u30B9"
+    color: {r: 0.85, g: 0.4, b: 0.6, a: 1}
+  - key: motherBalance
+    label: "\u50CD\u304D\u65B9\uFF08\u4E0A\u307B\u3069\u30EF\u30FC\u30AF\uFF09"
+    color: {r: 0.55, g: 0.45, b: 0.3, a: 1}
+  fatherGraphSeries:
+  - key: fatherStress
+    label: "\u30B9\u30C8\u30EC\u30B9"
+    color: {r: 0.35, g: 0.5, b: 0.75, a: 1}
+  - key: fatherBalance
+    label: "\u50CD\u304D\u65B9\uFF08\u4E0A\u307B\u3069\u30EF\u30FC\u30AF\uFF09"
+    color: {r: 0.55, g: 0.45, b: 0.3, a: 1}
 --- !u!1 &63193738
 GameObject:
   m_ObjectHideFlags: 0
@@ -23744,7 +23799,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1449152289}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.17949519
+  m_Size: 0.17620069
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -90199,10 +90254,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1252471146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 156, y: -56}
-  m_SizeDelta: {x: 128, y: 96}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &955748743
 MonoBehaviour:
@@ -100218,10 +100273,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1252471146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 420, y: -56}
-  m_SizeDelta: {x: 128, y: 96}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1071131344
 MonoBehaviour:
@@ -142530,10 +142585,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1252471146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 288, y: -56}
-  m_SizeDelta: {x: 128, y: 96}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1557607670
 MonoBehaviour:

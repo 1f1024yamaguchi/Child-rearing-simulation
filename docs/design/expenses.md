@@ -1,6 +1,6 @@
 ---
 title: 支出の仕組み（家計簿）
-updated: 2026-12-02
+updated: 2026-12-08
 status: 設計中（たたき台）・担当：山口
 related: [docs/design/support-apply.md, docs/design/food-system.md, docs/design/events.md, docs/design/effects.md, docs/code/architecture.md, docs/decisions/0015-real-money-and-expenses.md, docs/decisions/0040-monthly-budget-living-expenses.md, docs/decisions/0041-ledger-flat-expenses-and-event-only-other.md, docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md, docs/decisions/0043-monthly-living-expense-random-variance.md]
 ---
@@ -197,7 +197,7 @@ public class LedgerLine
 |---|---|---|
 | 給料 | `HouseholdIncome.Payday` → `GameState.I.AddMoney(income)` | 山口が自分で `Ledger.Record` を足す（Core 内で完結） |
 | イベントの選択肢（丸山さん・実装済み） | `EventChoiceButtonUI` 56行目 → `EffectApplier.Apply(currentChoice.effects)` | 下の案A なら **この1行に「何のお金か」を足すだけ** |
-| 食事（有坂さん・未実装） | まだない | 作るときに最初から案A の書き方で呼んでもらう |
+| 食事（有坂さん・実装済み） | `MealSystemManager` → `EffectApplier.Apply(effects, new LedgerSource("食費（…）", ExpenseCategory.食費))` | 対応済み（2026-12-08 確認） |
 | 支出・支援制度（山口） | これから作る | 山口が案A の書き方で呼ぶ |
 
 **案A（提案）：`EffectApplier` に「何のお金か」を渡せる形を足す**

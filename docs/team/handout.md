@@ -5,6 +5,8 @@ status: 運用中
 related: [docs/code/architecture.md]
 ---
 
+> ⚠ **2026-12-08 追記：このハンドアウトは 9月の古い記録です。** サンプルコードの `GameState.Stress` / `AddStress` は旧仕様（ストレスは `PersonStatus` が人ごとに持つ）、`Effect` / `EffectApplier` などここで「これから作る」としているものは**すべて実装済み**。新しく作らず、[AGENTS.md](../../AGENTS.md) の「すでにあるもの」を見ること。
+
 > 📌 このハンドアウトは「まず1機能を動かす」ための最短手順です。
 > 土台の正確な API・時間の流れ・未実装の一覧は [../code/architecture.md](../code/architecture.md) を参照してください。
 > ハンドアウト中の `GameHUD` は現在 `MainTestHUD` ほかに分かれています。また親のストレスは `ParentStatus` 側にも存在するため、どちらを使うかは実装前に確認してください。

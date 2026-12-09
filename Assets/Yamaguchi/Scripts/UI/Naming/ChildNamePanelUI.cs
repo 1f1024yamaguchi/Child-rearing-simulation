@@ -321,8 +321,6 @@ public class ChildNamePanelUI : MonoBehaviour
             nameInputField.gameObject.SetActive(useFreeInput);
             if (useFreeInput)
             {
-                if (nameInputField.textComponent != null)
-                    nameInputField.textComponent.color = Color.black;
                 nameInputField.characterLimit = maxNameLength;
                 nameInputField.text = defaultName;
                 nameInputField.onValueChanged.RemoveAllListeners();
@@ -426,7 +424,6 @@ public class ChildNamePanelUI : MonoBehaviour
         {
             if (confirmMessageLabel != null)
             {
-                confirmMessageLabel.color = Color.black;
                 confirmMessageLabel.text = $"「{name}」でいいですか？";
             }
 

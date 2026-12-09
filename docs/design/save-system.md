@@ -1,7 +1,7 @@
 ---
 title: セーブ機能（続きから遊べるようにする）
-updated: 2026-10-31
-status: 設計中
+updated: 2026-12-08
+status: 実装済み（2枠・ISaveParticipant）
 related: [docs/team/antigravity-save-system.md, docs/design/title-screen.md, docs/decisions/0019-two-save-slots.md, docs/code/architecture.md, docs/design/support-apply.md, docs/design/calendar-system.md, docs/design/food-system.md, docs/team/agreements-needed.md]
 ---
 

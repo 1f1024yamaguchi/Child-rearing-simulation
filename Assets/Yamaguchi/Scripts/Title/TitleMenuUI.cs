@@ -40,6 +40,9 @@ public class TitleMenuUI : MonoBehaviour
     [Tooltip("本編のシーン名。Build Settings に登録されている必要がある（Start_scene を0番、本編を1番）。")]
     [SerializeField] private string gameSceneName = "Main_test2";
 
+    [Tooltip("「最初から」で最初に開く、子どもの名前を決めるシーン名。決めたあとに gameSceneName へ進む。Build Settings に登録されている必要がある。")]
+    [SerializeField] private string nameSceneName = "name_scene";
+
     private bool loading;
 
     private void Start()
@@ -157,7 +160,7 @@ public class TitleMenuUI : MonoBehaviour
         if (loading) return;
         loading = true;
         GameLaunchRequest.RequestNewGame();   // セーブは消さない
-        SceneManager.LoadScene(gameSceneName);
+        SceneManager.LoadScene(nameSceneName);
     }
 
     private void HandleSavePanelClosed()

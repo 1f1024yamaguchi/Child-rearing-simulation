@@ -1,7 +1,7 @@
 ---
 title: 子どものステータスと子どもカード
-updated: 2026-11-01
-status: 設計中（たたき台・要合意）
+updated: 2026-12-08
+status: 実装済み（ChildStatus・ChildGrowthSystem。数値はたたき台）
 related: [docs/design/rules-and-stats.md, docs/design/ending.md, docs/design/traits.md, docs/design/effects.md, docs/code/architecture.md]
 ---
 

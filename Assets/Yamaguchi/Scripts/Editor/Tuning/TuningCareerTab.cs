@@ -87,17 +87,17 @@ public class TuningCareerTab : ITuningTab
             return;
         }
 
-        const float wName = 115f;
-        const float wGrade = 42f;
-        const float wHealth = 42f;
-        const float wHobby = 72f;
-        const float wHobbyLv = 42f;
-        const float wFail = 42f;
-        const float wGWeight = 46f;
-        const float wHWeight = 46f;
-        const float wEpilogue = 180f;
-        const float wPaths = 110f;
-        const float wPing = 36f;
+        const float wName = 125f;
+        const float wGrade = 46f;
+        const float wHealth = 46f;
+        const float wHobby = 80f;
+        const float wHobbyLv = 52f;
+        const float wFail = 48f;
+        const float wGWeight = 58f;
+        const float wHWeight = 58f;
+        const float wEpilogue = 200f;
+        const float wPaths = 120f;
+        const float wPing = 40f;
 
         using (var sv = new EditorGUILayout.ScrollViewScope(tableScroll, EditorStyles.helpBox, GUILayout.MinHeight(240f), GUILayout.MaxHeight(400f)))
         {

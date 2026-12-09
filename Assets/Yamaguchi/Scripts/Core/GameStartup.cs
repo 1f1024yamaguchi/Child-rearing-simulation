@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 本編シーンの GameManager に付ける。タイトルから渡された GameLaunchRequest を見て、
-/// Continue なら指定の枠をロードし、NewGame なら名前決め画面を出す。
+/// Continue なら指定の枠をロードし、NewGame なら name_scene で決めた名前を子どもに入れる。
 ///
 /// なぜ1フレーム待つか：
 /// 参加者（ISaveParticipant）は OnEnable で Register するので、シーンが読み込まれた時点で全員そろっている。
@@ -13,13 +13,6 @@ using UnityEngine;
 /// </summary>
 public class GameStartup : MonoBehaviour
 {
-    [Header("名前決め")]
-    [Tooltip("子どもの名前を決める流れを管理するコンポーネント。NewGame 時に呼ぶ。未設定なら名前は「みらい」のまま始まる。")]
-    [SerializeField] private ChildNamingFlow childNamingFlow;
-
-    [Tooltip("エディタで本編を直接再生（Mode=None）したときも名前決め画面を出すか。開発用。")]
-    [SerializeField] private bool showInEditorPlay = false;
-
     private IEnumerator Start()
     {
         // GameLaunchRequest は1回だけ読む（Consume で None に戻るため、他で読まない）
@@ -28,6 +21,7 @@ public class GameStartup : MonoBehaviour
         if (mode == GameLaunchRequest.Mode.Continue)
         {
             // ─── 続きから：1フレーム待ってからロード ───
+            ChildNameCarrier.Clear();   // 名前画面で預かった名前が残っていても使わない
             bool paused = false;
             if (GameClock.I != null)
             {
@@ -49,27 +43,17 @@ public class GameStartup : MonoBehaviour
                 if (paused && GameClock.I != null) GameClock.I.PopPause();
             }
         }
-        else if (mode == GameLaunchRequest.Mode.NewGame ||
-                 (mode == GameLaunchRequest.Mode.None && showInEditorPlay))
+        else
         {
-            // ─── 最初から（またはエディタで直接再生 & showInEditorPlay=ON）：名前決め画面を出す ───
+            // ─── 最初から（またはエディタで本編を直接再生）：name_scene で決めた名前があれば子どもに入れる ───
             yield return null;   // 全員の Start が終わるのを待つ
 
-            if (childNamingFlow != null)
+            if (ChildNameCarrier.TryConsume(out var childName))
             {
-                childNamingFlow.EnsurePanelRuntime();
-                childNamingFlow.BeginAfterTutorial();
+                if (Household.I != null && Household.I.Child != null) Household.I.Child.SetDisplayName(childName);
+                else Debug.LogWarning("[GameStartup] Household / Child が見つからないので、名前を入れられませんでした。");
             }
-            else
-            {
-                childNamingFlow = FindFirstObjectByType<ChildNamingFlow>(FindObjectsInactive.Include);
-                if (childNamingFlow == null)
-                    childNamingFlow = gameObject.AddComponent<ChildNamingFlow>();
-
-                childNamingFlow.EnsurePanelRuntime();
-                childNamingFlow.BeginAfterTutorial();
-            }
+            // 名前が無い（本編を直接再生した）ときは、シーンの既定の名前のまま始める
         }
-        // mode == None かつ showInEditorPlay=false → 何もしない（今まで通り）
     }
 }

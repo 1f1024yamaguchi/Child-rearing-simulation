@@ -1,7 +1,7 @@
 ---
 title: 振り返り（成長グラフ・できごとの記録）と家庭の結末
-updated: 2026-11-25
-status: 設計中（たたき台・要合意）
+updated: 2026-12-08
+status: 一部実装済み（LifeRecorder・家庭の結末）。振り返り画面はシーン未配置
 related: [docs/design/ending.md, docs/design/result-scene.md, docs/design/title-screen.md, docs/decisions/0036-review-records-and-family-ending.md]
 ---
 
@@ -129,7 +129,7 @@ end シーン
 
 ## 3.5 end シーンの画面（仮組み・2026-11-09）
 
-`Assets/Yamaguchi/scenes/end.unity` の `ResultCanvas` に、仮の値で見た目を組んである（スクリプトで値を入れる部分はまだ無い）。
+`Assets/Yamaguchi/scenes/end.unity` の `ResultCanvas` に見た目を組んである。結果発表と家庭の結末は `ResultScreenUI` が値を入れる（実装済み）。振り返りの欄は `ReviewScreenUI` のスクリプトがあるが、2026-12-08 時点で end シーンに置かれていないので隠れている。
 
 ```
 ┌[生まれた日]───────────────────────[巣立ちの日]┐ ← 上の四隅：画像の枠（corner_top_left / right）

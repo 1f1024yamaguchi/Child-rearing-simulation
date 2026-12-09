@@ -7,6 +7,8 @@ related: [docs/code/architecture.md, docs/code/ui-scroll-patterns.md]
 
 # Main_test シーンの HUD 実装
 
+> ⚠ **2026-12-08 追記：9月時点の記録。** 本編は `Main_test2.unity` で、HUD・カード・サポート画面はこの後大きく作り替えている。ここの「未実装・今後」は古い。今の構成は [architecture.md](architecture.md) 6章と [AGENTS.md](../../AGENTS.md) の「すでにあるもの」を見ること。スクロールの作り方・TMP のハマりどころは今も有効。
+
 > シーン `Assets/Yamaguchi/scenes/Main_test.unity` に Desktop-3 のデザインを実装した記録。
 > テキスト・ボタンはすべて TextMeshPro。
 

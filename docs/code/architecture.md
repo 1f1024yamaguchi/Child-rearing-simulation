@@ -1,6 +1,6 @@
 ---
 title: アーキテクチャ（時間・お金・親ステータス）
-updated: 2026-12-02
+updated: 2026-12-08
 status: 実装済み（一部未実装）
 related: [docs/design/rules-and-stats.md, docs/code/ui-main-test-hud.md, docs/design/taxes.md]
 ---
@@ -59,15 +59,18 @@ GameClock （実時間 1秒 = ゲーム内 1日）
 
 `Core/GameState.cs`。シングルトン `GameState.I`（`DontDestroyOnLoad`）。
 
-- 読み取り：`Money`(int) / `Stress`(int 0-100) / `AgeDays`(float) / `AgeYears`(float = ageDays/365) / `WorkLifeBalance`(float 0-1) / `GoalAgeDays`(int = 20*365 = 7300) / `IsGameOver`(bool)
-- 書き込み窓口：`AddMoney(int)` / `AddStress(int)` / `AddAgeDays(float)` / `SetBalance(float)` / `LoadValues(...)`
-- イベント：`OnMoneyChanged` / `OnStressChanged` / `OnAgeChanged` / `OnBalanceChanged` / `OnGameOver`
-- 初期値：money=300000、stress=30、ageDays=0、workLifeBalance=0.5、goalAgeYears=20、daysPerYear=365
-- **クランプは窓口側でやってくれる**：お金は0未満にならず、ストレスは 0〜100 に収まる。呼ぶ側で気にしなくてよい。
-- `AddAgeDays` で `AgeDays >= GoalAgeDays`（20歳）になると `IsGameOver = true` ＋ `OnGameOver` 発火。
+> 2026-12-08 にコードと照らして直した。
+
+- 読み取り：`Money`(int) / `AgeDays`(float) / `AgeYears`(float = ageDays/365) / `WorkLifeBalance`(float 0-1) / `GoalAgeDays`(int) / `IsGameOver`(bool) / `Stress`（**旧仕様・使わない**）
+- 書き込み窓口：`AddMoney(int)` / `AddAgeDays(float)` / `SetBalance(float)` / `SetGoal(days, label)` / `EndGame(GameEndReason)` / `LoadValues(...)`
+- イベント：`OnMoneyChanged` / `OnAgeChanged` / `OnBalanceChanged` / `OnGoalChanged` / **`OnGameEnded(GameEndReason)`**（`OnGameOver` は移行期間用で、巣立ちのときだけ飛ぶ）
+- 初期値：money=300000、ageDays=0、workLifeBalance=0.5、goalAgeDays=6660（ラベル「高校卒業」）、daysPerYear=365
+- **お金はマイナスになる**（0円止めは外した。赤字2か月で `BankruptcyWatcher` が家計破綻にする）。
+- ゴールは固定ではない。進路が決まると `PathSystem` が `SetGoal` で巣立ちの日（18歳／20歳／22歳の3月末、浪人・留年でずれる）に変える。`AgeDays >= GoalAgeDays` で `EndGame(GoalReached)`。
+- 終わり方は `GameEndReason`（巣立ち・家出・家計破綻）。`EndGame` は最初の1回しか通らない。
 
 > ⚠ **ストレスは人ごとに持つ（決定済み）**：母親・父親・子どもがそれぞれ 0〜100 のストレスを持つ（[../decisions/0005-per-person-stress.md](../decisions/0005-per-person-stress.md)）。**`ParentStatus.stress` の形が正**で、日次で動かしているのも `ParentStressSystem` → `ParentStatus`。
-> 一方 `GameState.Stress`（世帯にひとつ）が旧仕様のまま残っている。チーム向けハンドアウトもこちらを使う前提で書かれているので、**どう整理するかは未決定**（子ども用の入れ物を作って `GameState.Stress` を廃止する、など）。子どものストレスを持つ入れ物はまだ無い。
+> 子どものストレスは `ChildStatus`（`PersonStatus` を継承）が持つ。`GameState.Stress`（世帯にひとつ）は**旧仕様の残りで、新しいコードでは使わない**。今も使っているのは `EffectApplier` の `EffectTarget.Household`、`MealSelectionDialogUI` のテスト用の逃げ道（`Household` が無いときだけ）、`Assets/Maruyama/StressUI.cs` の3か所。消すかどうかは未決定（消すならこの3か所を直してから）。ハンドアウトのサンプルコードは `GameState.Stress` を使っているが古い。
 
 ---
 
@@ -115,23 +118,30 @@ GameClock （実時間 1秒 = ゲーム内 1日）
 
 ## 6. 実装済みのシーン
 
+Build Settings に入っている順（2026-12-08 確認）：
+
 | シーン | 内容 | ドキュメント |
 |---|---|---|
-| `Assets/Scenes/test.unity` | 各メンバーが機能を組み込む共通の検証シーン | [../team/handout.md](../team/handout.md) |
-| `Assets/Yamaguchi/scenes/Main_test.unity` | HUD（お金・年齢・成長ゲージ・ステータス開閉・下部4ボタン） | [ui-main-test-hud.md](ui-main-test-hud.md) |
-| `Assets/Yamaguchi/scenes/Main_test2.unity` | 制度一覧のスクロール、母親カードのステータス欄 | [ui-scroll-patterns.md](ui-scroll-patterns.md) |
+| `Assets/Yamaguchi/scenes/Start_scene.unity` | タイトル（続きから／最初から／育成記録） | [ui-start-scene.md](ui-start-scene.md)・[../design/title-screen.md](../design/title-screen.md) |
+| `Assets/Yamaguchi/scenes/Main_test2.unity` | **本編**（HUD・親子カード・サポート・カレンダー・家計簿・部屋など全部） | — |
+| `Assets/Yamaguchi/scenes/end.unity` | リザルト（結果発表・家庭の結末・振り返り） | [../design/result-scene.md](../design/result-scene.md) |
+
+`Main_test.unity`（9月の HUD の試作。[ui-main-test-hud.md](ui-main-test-hud.md)）と `Assets/Scenes/test.unity`（ハンドアウトの検証用）は Build に入っていない古いシーン。
 
 ---
 
-## 7. まだ無いもの（仕様書にあるが未実装）
+## 7. まだ無いもの（2026-12-08 にコードと照らして書き直した）
 
-- **子どものステータス全般**：子のストレス／成績／趣味／体調を持つ入れ物がまだ無い。仕様上もっとも重要なのは子のストレス（家出の引き金）。
-- **家出によるゲームオーバー**：`IsGameOver` は20歳到達でしか立たない。家出カウンター（子ストレス限界の継続日数）は未実装。
-- **エンディングの分岐**：20歳で `OnGameOver` が飛ぶだけ。成績／趣味／体調による進路分岐は未実装。
-- **月次の食事選択・イベント抽選**：`MonthTicker.OnMonthChanged` は用意できているので、購読する側を作れば繋がる。
-- **昇進の条件**：`Assets/Arisaka/PromotionManager.cs` により実装済み（経験値100＋現職位での勤続期間を満たすと 4/1・10/1 に昇進イベントで `SetRank()` を呼ぶ。詳細は [../decisions/0045-parent-promotion-system.md](../decisions/0045-parent-promotion-system.md)）。
-- **効果（Effect）の共通モデル**：食事・イベント・制度が共通で使う `Effect` / `EffectApplier` がまだ無い。3機能の土台なので、各自が `GameState` を直接叩き始める前に用意したい。→ [../design/effects.md](../design/effects.md)
-- **ストレスの持ち方の整理**：`ParentStatus.stress`（正）と `GameState.Stress`（旧仕様）が並存している。子ども用の入れ物も要る。→ 3章
+以前ここにあった「子どものステータス・家出・エンディングの分岐・食事とイベントの月次処理・昇進・Effect」は**すべて実装済み**。作り直さないこと（どこにあるかは [AGENTS.md](../../AGENTS.md) の「すでにあるもの」）。
+
+本当にまだ無いもの：
+
+- **進路のお金**：大学・専門の授業料（半期払い）・入学金（高3の3月に先払い）・予備校代。`PathDefinition` に費用の欄も無い。→ [../team/path-money-handoff.md](../team/path-money-handoff.md)
+- **大学の国公立／私立の選択**：`ChildPath` には高校の `isPrivateHighSchool` だけ。→ [../design/school-ownership.md](../design/school-ownership.md)
+- **奨学金**（`ScholarshipManager` など）。→ [../design/scholarship.md](../design/scholarship.md)
+- **振り返り画面・タイトルの育成記録の配置**：`ReviewScreenUI` / `RecordListUI` のスクリプトはあるが、end シーン・Start シーンに置かれていない（作り直さず、置くだけで済むかをまず確かめる）。
+- **成長ゲージのゾーン表示**：`GrowthGaugeLabelUI` のスクリプトはあるが、どのシーンにも置かれていない。
+- **`GameState.Stress` の整理**：旧仕様の残り（3章）。
 
 ### 数値の扱い
 

@@ -1,6 +1,6 @@
 ---
 title: 会社の制度（育休・時短）の設計
-updated: 2026-10-28
+updated: 2026-12-08
 status: 実装済み（数値は調整前のたたき台）
 related: [docs/design/support-apply.md, docs/design/support-systems.md, docs/design/expenses.md, docs/design/rules-and-stats.md, docs/decisions/0017-company-support-work-mode.md, docs/decisions/0049-short-time-balance.md]
 ---
@@ -50,7 +50,7 @@ public enum WorkMode { Normal, MaternityLeave, ParentalLeave, ShortTime }   // �
 - 状態を Normal に戻したら、**休む前のバランスに戻す**（`ParentStatus` が覚えておく）。
 - 窓口：`SetWorkMode(WorkMode)` ／ `WorkMode`（読み取り）／ `OnWorkModeChanged`。`SetBalance` は Normal 以外では無視する。
 - スライダーの UI（親カード）は `OnWorkModeChanged` を見て、Normal 以外では触れないようにし、「育休中」「時短中」と表示する。
-- 昇進の仕組みはまだ無い。作るときは「育休中は昇進しない（止まる）」とする。**復帰後の不利は入れない**（決定）。
+- 昇進は `Assets/Arisaka/PromotionManager.cs` に実装済み（[../decisions/0045-parent-promotion-system.md](../decisions/0045-parent-promotion-system.md)）。産休・育休中は昇進の経験値が増えない（止まる）、時短中は既定で8割（`PromotionSettings.shortTimeExpMultiplier`）。**復帰後の不利は入れない**（決定）。
 
 ### 1.2 給料に連動する支給（WageLinkedTier）
 

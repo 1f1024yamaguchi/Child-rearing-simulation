@@ -20,7 +20,9 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 7. **設計判断をしたら `docs/decisions/` に 1 ファイル追加する。**（テンプレート：`docs/decisions/_template.md`）
 8. **判断画面を作るときは時間を止める。** 画面の `OnEnable` で `GameClock.I.PushPause()`、`OnDisable` で `PopPause()` を呼ぶ（`CalendarUI` と同じ形）。`GameClock.SetRunning` は画面の開閉に使わない。→ [docs/decisions/0004-pause-during-decisions.md](docs/decisions/0004-pause-during-decisions.md)
 9. **コーディング規約は `.agents/rules/` を読む。** 特に Unity / TextMeshPro 固有のハマりどころが書いてある。
-10. **「シュミレーション」は誤記。** 表記は「シミュレーション」に統一する（Figma のファイル名・タイトルロゴの文字も含む）。
+10. **新しいクラス・仕組みを作る前に、同じ役割のものがもう無いか探す。** 下の「すでにあるもの」の表と `Assets/` を検索し、あればそれを使う・足す。古い資料に「まだ無い」「未実装」と書いてあっても、コードにあればコードが正（資料の直し忘れ）。迷ったら作らずに人間に確認する。
+11. **`GameState.Stress`（世帯にひとつのストレス）は旧仕様の残り。新しいコードでは使わない。** ストレスは人ごとに `PersonStatus`（`ParentStatus` / `ChildStatus`）が持つ。
+12. **「シュミレーション」は誤記。** 表記は「シミュレーション」に統一する（Figma のファイル名・タイトルロゴの文字も含む）。
 
 ---
 
@@ -80,7 +82,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 
 | ファイル | 内容 | こんなときに読む |
 |---|---|---|
-| [architecture.md](docs/code/architecture.md) | 時間の流れ（GameClock→DayTicker/MonthTicker）、GameState の API、給与・親ストレスの計算、未実装の一覧 | **ゲームロジックに触る前に必ず** |
+| [architecture.md](docs/code/architecture.md) | 時間の流れ（GameClock→DayTicker/MonthTicker）、GameState の API、給与・親ストレスの計算、まだ無いものの一覧（2026-12-08 更新） | **ゲームロジックに触る前に必ず** |
 | [ui-main-test-hud.md](docs/code/ui-main-test-hud.md) | Main_test シーンの HUD 構成と `MainTestHUD` の動作方式 | HUD を触る |
 | [ui-scroll-patterns.md](docs/code/ui-scroll-patterns.md) | uGUI スクロールの作り方、ステータス行プレハブ、TMP のハマりどころ | 一覧・スクロール UI を作る |
 | [ui-support-card.md](docs/code/ui-support-card.md) | 制度カード（SupportCard）の階層・状態ごとの表示・使い方 | サポート画面やカレンダーで制度の情報を表示する |
@@ -113,6 +115,8 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 
 **新しい ADR の番号は、作る前に Pull して `docs/decisions/` の一番大きい番号＋1 にする。** 別の人と同じ番号になっていたら、数字だけ（「ADR 0038」など）で参照されていないほうを空いている番号に振り直す。
 
+全件の一覧は [docs/decisions/README.md](docs/decisions/README.md)。下は主なものだけ。
+
 - [0001-realtime-time-model.md](docs/decisions/0001-realtime-time-model.md) — ターン制ではなくリアルタイム進行にした理由
 - [0002-support-systems-have-drawbacks.md](docs/decisions/0002-support-systems-have-drawbacks.md) — 支援制度にデメリットを持たせる理由
 - [0004-pause-during-decisions.md](docs/decisions/0004-pause-during-decisions.md) — 判断画面で時間を止める方法（`OnEnable` / `OnDisable` で `PushPause` / `PopPause`）
@@ -144,21 +148,45 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 
 ---
 
+## すでにあるもの（作る前にここを見る・2026-12-08 時点）
+
+「まだ無い」と書いてある古い資料があっても、ここにあるものは**作り直さない**。
+
+| 役割 | クラス | 場所 |
+|---|---|---|
+| 効果のデータと適用 | `Effect` / `EffectKind` / `EffectApplier`（家計簿つき `Apply(effects, LedgerSource)`） | `Assets/Maruyama/Scripts/Core/`・`Core/EffectKind.cs` |
+| 人ごとのステータス・ストレス | `PersonStatus` → `ParentStatus` / `ChildStatus`、`Household` | `Core/` |
+| 子の成長（勉強⇔遊び） | `ChildGrowthSystem` | `Core/` |
+| 特性（永続）・状態（一時）・補正 | `TraitDefinition` / `TraitSet` / `ConditionDefinition` / `ConditionSet` / `ConditionSystem` / `StatModifier` | `Core/` |
+| 時間 | `GameClock`（`PushPause`/`PopPause`）/ `DayTicker` / `MonthTicker` / `GameDate` | `Core/` |
+| 終わり方 | `GameState.EndGame(GameEndReason)`・`OnGameEnded`、`RunawayWatcher`（家出）、`BankruptcyWatcher`（家計破綻） | `Core/` |
+| 学校・進路・職業 | `TermTestSystem` / `AcademicRecord`、`PathSystem` / `PathDefinition` / `AdmissionCalc`、`CareerDefinition` / `CareerJudge` / `DreamSystem` | `Core/School/`・`Core/Path/`・`Core/Career/` |
+| 結末・リザルト | `EndingFlow` / `EndingResultBuilder` / `FamilyEndingJudge` / `ResultTextTable`、`ResultScreenUI` | `Core/Ending/`・`UI/Result/` |
+| 記録 | `LifeRecorder`（毎月の表・できごと。項目は `IMonthlyMetric` / `ILifeLogSource` を足す） | `Core/Records/` |
+| お金 | `Ledger`（家計簿）/ `ExpenseManager` / `TaxManager` / `HouseholdIncome` / `WageAccrual`、昇進 `PromotionManager`・賞与 `BonusManager`・生活費 `MonthlyLivingExpenseManager`（有坂） | `Core/`・`Assets/Arisaka/` |
+| 支援制度 | `SupportScheme` / `SupportManager` / `SupportPanelController` | `Core/`・`UI/` |
+| イベント | `EventData` / `EventManager`（`OnEventResolved`）/ 条件 `EventConditionSO` 系、ストーリー `StoryState` / `StoryFlag` | `Assets/Maruyama/Scripts/Events/`・`Yamaguchi/Scripts/Story/` |
+| セーブ | `SaveSystem`（2枠）＋ 各機能の `ISaveParticipant` | `Core/` |
+| チュートリアル・ミニゲーム | `TutorialManager` / `TutorialScheduler`、`MiniGameManager` | `Core/Tutorial/`・`MiniGame/` |
+| 編集ウィンドウ | メニュー「子育て」：支援制度／イベント／ストーリー／チュートリアル／デバッグ／数値の調整 | `Scripts/Editor/` |
+
+`Core/` は `Assets/Yamaguchi/Scripts/Core/`。
+
+**旧仕様の残り（新しいコードで使わない）**：`GameState.Stress` / `AddStress` / `OnStressChanged`。今も `EffectApplier` の `EffectTarget.Household`、`MealSelectionDialogUI` のテスト用の逃げ道、`Assets/Maruyama/StressUI.cs` だけが使っている。`GameState.OnGameOver` も移行期間用（巣立ちのときだけ）。新しいコードは `OnGameEnded` を使う。
+
+---
+
 ## 未決定のまま残っている論点
 
 実装で判断に迷ったらここを見る。勝手に決めず、人間に確認すること。
 
-**まず土台側で決める・作るもの（3人が実装に入る前に）**
-
-- **Effect の土台を誰が作るか**：[docs/design/effects.md](docs/design/effects.md) の `Effect` / `EffectApplier` はまだ存在しない。名前の確定も含めて先に決めたい。
-- **ストレスの持ち方の整理**：仕様は人ごと（母親・父親・子ども）だが、コードには `GameState.Stress`（世帯にひとつ・旧仕様）が残っており、子ども用の入れ物も無い。設計案は [docs/design/child-status.md](docs/design/child-status.md) 1章（`PersonStatus` にまとめる）。→ [docs/code/architecture.md](docs/code/architecture.md) 3章
-- **特性・状態の土台を誰が作るか**：`StatModifier` / `ModifierOp` と、補正を集める仕組み。`Effect` の土台と同じ場所なので、同じ人が作るのが自然。→ [docs/design/traits.md](docs/design/traits.md)
+> 2026-12-08 更新：以前ここにあった「Effect の土台・ストレスの持ち方・特性の土台を誰が作るか」は、**どれも実装済み**なので消した（下の「すでにあるもの」）。
 
 **仕様として未決定**
 
-- **子どものステータス**：仕様は [docs/design/child-status.md](docs/design/child-status.md) にまとめた。テスト・受験の時期は決定済み（[docs/design/ending.md](docs/design/ending.md) 2.5章）。
-- **進路とエンディング**：方針は決定済み（[docs/decisions/0020-ending-on-leaving-home.md](docs/decisions/0020-ending-on-leaving-home.md)）。職業の候補と重み、浪人の上限、留年を入れるか、などは未定。→ [docs/design/ending.md](docs/design/ending.md) 10章
-- **家出までの日数**：子のストレスが限界のまま何日続いたらゲームオーバーか。仮で30日。→ [docs/design/child-status.md](docs/design/child-status.md) 4章
+- **子どものステータス**：`ChildStatus` に実装済み。数値（伸び方・ストレス量）はたたき台。→ [docs/design/child-status.md](docs/design/child-status.md)
+- **進路とエンディング**：仕組みは実装済み。職業の候補と重み・合格ラインは「たたき台のまま進める」と決定（2026-10-19）。学費・入学金・奨学金・大学の国公立／私立は**設計済み・未実装**。→ [docs/design/ending.md](docs/design/ending.md) 10章
+- **家出までの日数**：`RunawayWatcher.runawayDays`（既定30日・Inspector）で実装済み。値は仮。→ [docs/design/child-status.md](docs/design/child-status.md) 4章
 - **カレンダー機能の仕様**：主要な仕様は決定済み（[docs/decisions/0010-calendar-follows-reality.md](docs/decisions/0010-calendar-follows-reality.md)）。残りは状態の色と画面サイズ（たたき台）だけ。→ [docs/design/calendar-system.md](docs/design/calendar-system.md) 7章
-- **家族構成**：親2人＋子1人？ プレイヤー＋子2人？ → [docs/design/concept.md](docs/design/concept.md) 6章
+- **家族構成**：**父・母・子ども1人に決定。** ひとり親・子どもの人数は、基礎ができてから追加する。
 - **テンポ**：巣立ちまで高卒ルートで約1時間50分、大卒ルートで約2時間15分。判断画面で止まるぶんさらに長くなる。速度設定でどう調整するか。

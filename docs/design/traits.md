@@ -1,7 +1,7 @@
 ---
 title: 特性（Trait）と状態（Condition）
-updated: 2026-09-25
-status: 設計中（たたき台・要合意）
+updated: 2026-12-08
+status: 実装済み（TraitSet・ConditionSystem・StatModifier。数値はたたき台）
 related: [docs/design/effects.md, docs/design/child-status.md, docs/design/events.md, docs/code/architecture.md]
 ---
 

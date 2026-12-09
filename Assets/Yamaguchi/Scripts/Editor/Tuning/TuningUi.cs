@@ -90,7 +90,11 @@ public static class TuningUi
             EditorGUILayout.PropertyField(prop, new GUIContent(customLabel, prop.tooltip), true);
     }
 
-    /// <summary>SerializedObject から指定フィールドをラベルなしで PropertyField 描画する（表のセル用）。</summary>
+    /// <summary>
+    /// 表のセル用に SerializedProperty を1行で描画する。
+    /// PropertyField だとフィールドの [Header] や [TextArea] がセル内に描画されて見切れ・段ズレが起きるため、
+    /// SerializedProperty 経由の型別フィールド描画で Undo・dirty を保ったまま1行に収める。
+    /// </summary>
     public static void DrawCellProp(SerializedObject so, string propName, float width)
     {
         if (so == null) return;
@@ -100,6 +104,43 @@ public static class TuningUi
             EditorGUILayout.LabelField("—", GUILayout.Width(width));
             return;
         }
-        EditorGUILayout.PropertyField(prop, GUIContent.none, GUILayout.Width(width));
+
+        var opt = GUILayout.Width(width);
+        switch (prop.propertyType)
+        {
+            case SerializedPropertyType.Integer:
+                EditorGUI.BeginChangeCheck();
+                int iv = EditorGUILayout.IntField(prop.intValue, opt);
+                if (EditorGUI.EndChangeCheck()) prop.intValue = iv;
+                break;
+
+            case SerializedPropertyType.Float:
+                EditorGUI.BeginChangeCheck();
+                float fv = EditorGUILayout.FloatField(prop.floatValue, opt);
+                if (EditorGUI.EndChangeCheck()) prop.floatValue = fv;
+                break;
+
+            case SerializedPropertyType.String:
+                EditorGUI.BeginChangeCheck();
+                string sv = EditorGUILayout.TextField(prop.stringValue, opt);
+                if (EditorGUI.EndChangeCheck()) prop.stringValue = sv;
+                break;
+
+            case SerializedPropertyType.Boolean:
+                EditorGUI.BeginChangeCheck();
+                bool bv = EditorGUILayout.Toggle(prop.boolValue, opt);
+                if (EditorGUI.EndChangeCheck()) prop.boolValue = bv;
+                break;
+
+            case SerializedPropertyType.Enum:
+                EditorGUI.BeginChangeCheck();
+                int ev = EditorGUILayout.Popup(prop.enumValueIndex, prop.enumDisplayNames, opt);
+                if (EditorGUI.EndChangeCheck()) prop.enumValueIndex = ev;
+                break;
+
+            default:
+                EditorGUILayout.PropertyField(prop, GUIContent.none, opt);
+                break;
+        }
     }
 }

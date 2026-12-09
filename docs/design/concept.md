@@ -1,6 +1,6 @@
 ---
 title: コンセプト
-updated: 2026-10-14
+updated: 2026-12-08
 status: 設計中
 related: [docs/design/rules-and-stats.md, docs/design/events.md]
 ---
@@ -45,7 +45,7 @@ related: [docs/design/rules-and-stats.md, docs/design/events.md]
   - 体調
   - badステータス / goodステータス の判定
 
-実装状況は [../code/ui-scroll-patterns.md](../code/ui-scroll-patterns.md) を参照（母親カードのステータス欄まで実装済み）。
+母・父・子のカードは実装済み（`ParentCardUI` / `ChildCardUI`。2026-12-08 確認）。
 
 ---
 
@@ -95,11 +95,11 @@ related: [docs/design/rules-and-stats.md, docs/design/events.md]
 ## 6. 検討ポイント（次に決めたいこと）
 
 - **時間の流れ**：→ 決着済み。[../decisions/0001-realtime-time-model.md](../decisions/0001-realtime-time-model.md)
-- **勝敗・ゴール条件**：→ 決着済み。20歳でのエンディング／子の家出でゲームオーバー（[rules-and-stats.md](rules-and-stats.md) 1章）
+- **勝敗・ゴール条件**：→ 決着済み。子どもの巣立ち（進路で18〜22歳）でエンディング／子の家出・家計破綻でゲームオーバー（[rules-and-stats.md](rules-and-stats.md) 1章・[../decisions/0020-ending-on-leaving-home.md](../decisions/0020-ending-on-leaving-home.md)）
 - **イベントの発生方法**：ランダム？ ステータス（体調・お金・年齢）で確率が変わる？
 - **お金の使い道**：食事以外に何に使う？（制度・アプリ・医療費など）
 - **ストレスが高いとどうなる？**：→ 一部決着済み（家出・燃え尽き）。閾値の日数は未定。
-- **カード3枚の意味**：家族構成（親2人＋子？ プレイヤー＋子2人？）の確定 — **未決定**
+- **カード3枚の意味**：家族構成 — **父・母・子ども1人に決定**（母・父・子のカード）。ひとり親・子どもの人数は基礎ができてから追加する。
 
 ---
 

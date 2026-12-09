@@ -1,6 +1,6 @@
 ---
 title: ストーリーウィンドウ（ストーリーの管理ツール）
-updated: 2026-11-18
+updated: 2026-12-08
 status: 実装済み（4つのタブすべて）
 related: [event-editor.md, tutorial.md, ending.md]
 ---
@@ -151,4 +151,4 @@ related: [event-editor.md, tutorial.md, ending.md]
 
 - 流れ図の「全部」表示の上限（イベント何個まで出すか）。
 - 履歴の［取り消す］を入れるか（デバッグには便利だが、効果が戻らないので混乱しやすい）。
-- 職業（CareerDefinition）がまだ無いので、職業の箱は CareerDefinition ができてから出す。
+- 職業の箱：`CareerDefinition` は実装済み（`Resources/Careers/` に12個。2026-12-08 確認）。ストーリーウィンドウに職業の箱を出すかは未定。

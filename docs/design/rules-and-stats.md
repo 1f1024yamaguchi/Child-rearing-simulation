@@ -1,7 +1,7 @@
 ---
 title: 基本ルールとステータス設計
-updated: 2026-11-01
-status: 設計中
+updated: 2026-12-08
+status: 実装済み（数値はたたき台）
 related: [docs/design/concept.md, docs/design/food-system.md, docs/design/ending.md, docs/code/architecture.md]
 ---
 
@@ -19,7 +19,7 @@ related: [docs/design/concept.md, docs/design/food-system.md, docs/design/ending
 - **1秒 = ゲーム内1日**でリアルタイムに進む（ターン制ではない）。→ 経緯は [../decisions/0001-realtime-time-model.md](../decisions/0001-realtime-time-model.md)
 - **1ヶ月は実際の暦の日数（28〜31日、うるう年なし）、1年 = 365日**。→ [../decisions/0009-real-calendar-months.md](../decisions/0009-real-calendar-months.md)
 - **ゴールは「子どもが巣立った日」で、進路によって変わる**（高卒 18歳3月末／専門卒 20歳3月末／大卒 22歳3月末）。→ [ending.md](ending.md)・[../decisions/0020-ending-on-leaving-home.md](../decisions/0020-ending-on-leaving-home.md)
-  - 実装の `GoalAgeDays` は既定値 7300（＝20歳）のまま。進路決定で変わるようにする改修は未着手（[ending.md](ending.md) 6章）。
+  - 実装済み：`GoalAgeDays` の既定は 6660（高校卒業）で、進路が決まると `PathSystem` が `SetGoal` で巣立ちの日に変える（2026-12-08 確認）。
 - 画面下部の年齢バーは `AgeDays ÷ GoalAgeDays` の進捗。満タン＝巣立ち＝エンディング。
 - 意思決定のタイミング：
   - **バランススライダー（親＝ライフ⇔ワーク／子＝勉強⇔遊び）は、いつでもリアルタイムに調整**できる。
@@ -36,7 +36,7 @@ related: [docs/design/concept.md, docs/design/food-system.md, docs/design/ending
 
 ### 失敗条件：家出でゲームオーバー
 - **子ども自身のストレスが限界（最大）の状態が一定期間続くと、家出してしまい → ゲームオーバー**（巣立ちを待たずに終了）。
-  - ※「一定期間」が何日かは **未決定**。判定自体も未実装（`IsGameOver` は `GoalAgeDays` 到達でしか立たない）。
+  - 判定は `RunawayWatcher` に実装済み（子ストレス91以上が `runawayDays`＝既定30日続くと家出）。日数は仮の値。
 - **小学生まで（12歳3月31日まで）は家出しない**。ルールを覚える期間とし、中学入学（12歳4月1日）から判定する（2026-11-01 決定 → [decisions/0033](../decisions/0033-no-runaway-until-elementary-ends.md)）。
 - 巣立ち（エンディング）と家出（ゲームオーバー）が、成功と失敗の対になる。
 - → 子どものストレスを常に気にかける必要があり、子カードにも**ストレスメーター**を表示する。
@@ -64,7 +64,7 @@ related: [docs/design/concept.md, docs/design/food-system.md, docs/design/ending
 4. **ステータス更新**：各人のストレス・成績・趣味・体調・地位を計算。
 
 ※ バランススライダーは月をまたがずリアルタイムに調整でき、その設定値が毎月の計算に反映される。
-※ 月替わりの通知（`MonthTicker.OnMonthChanged`）と給料日の精算は**実装済み**。イベント抽選・食事選択・ステータス更新は未実装。→ [../code/architecture.md](../code/architecture.md)
+※ 月替わりの通知・給料日の精算・イベント抽選・食事選択・ステータス更新は、すべて**実装済み**（2026-12-08 確認）。→ [../code/architecture.md](../code/architecture.md)
 
 ---
 
@@ -87,7 +87,7 @@ related: [docs/design/concept.md, docs/design/food-system.md, docs/design/ending
 
 **ストレスは人ごとに持つ**（母親・父親・子ども）。ただし**食事のように全員が等しく受ける効果は、全員に同じ量を適用する**。→ [../decisions/0005-per-person-stress.md](../decisions/0005-per-person-stress.md)
 
-**実装との差分**：親側（月給・地位・ワークライフバランス・ストレス）は `ParentStatus` に実装済み。**子ども側（ストレス・成績・趣味・体調）はまだ存在しない。** → [../code/architecture.md](../code/architecture.md) 3章・7章
+**実装**：親側は `ParentStatus`、子ども側（ストレス・成績・趣味・体調）は `ChildStatus` に実装済み（2026-12-08 確認。どちらも `PersonStatus` を継承）。 → [../code/architecture.md](../code/architecture.md) 3章・7章
 
 ### ストレス値の段階（全員共通）
 - 0–30：良好　／　31–70：普通　／　71–90：危険（badリスク）　／　91–100：限界（子はこの状態が続くと家出カウント進行）

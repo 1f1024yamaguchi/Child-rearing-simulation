@@ -7,6 +7,8 @@ related: [docs/design/support-systems.md, docs/code/architecture.md]
 
 # uGUI スクロールとステータス行の実装パターン
 
+> ⚠ **2026-12-08 追記：9月時点の記録。** 本編は `Main_test2.unity` で、HUD・カード・サポート画面はこの後大きく作り替えている。ここの「未実装・今後」は古い。今の構成は [architecture.md](architecture.md) 6章と [AGENTS.md](../../AGENTS.md) の「すでにあるもの」を見ること。スクロールの作り方・TMP のハマりどころは今も有効。
+
 > シーン `Assets/Yamaguchi/scenes/Main_test2.unity` で実装したスクロール UI の記録。
 > **一覧やスクロールを作るときは、まずこのファイルの3階層構成に従うこと。自己流で組むとまず動かない。**
 > このシーンは手置き UI（`MainTestHUD` は不使用）。

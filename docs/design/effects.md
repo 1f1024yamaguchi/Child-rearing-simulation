@@ -1,7 +1,7 @@
 ---
 title: 効果（Effect）の共通モデル
-updated: 2026-11-11
-status: 設計中（たたき台・要合意）
+updated: 2026-12-08
+status: 実装済み（Effect・EffectApplier は Assets/Maruyama/Scripts/Core/。効果の種類は足していける）
 related: [docs/design/food-system.md, docs/design/events.md, docs/design/support-systems.md, docs/design/traits.md, docs/code/architecture.md]
 ---
 

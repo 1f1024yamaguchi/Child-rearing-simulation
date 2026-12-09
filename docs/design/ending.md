@@ -1,7 +1,7 @@
 ---
 title: 進路と巣立ちエンディング
-updated: 2026-11-25
-status: 設計中（たたき台・要合意）
+updated: 2026-12-08
+status: 一部実装済み（進路・合否・職業・将来の夢・リザルト）。学費・入学金・奨学金・大学の国公立／私立は未実装
 related: [docs/design/rules-and-stats.md, docs/design/child-status.md, docs/design/traits.md, docs/design/expenses.md, docs/design/support-apply.md, docs/code/architecture.md]
 ---
 
