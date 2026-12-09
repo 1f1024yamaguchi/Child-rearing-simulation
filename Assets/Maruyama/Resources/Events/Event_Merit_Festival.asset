@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3768356577267316876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 987984338425b8940a85d19e08ec6ea8, type: 3}
+  m_Name: Cond_AgeRange
+  m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.AgeRangeCondition
+  minAgeYears: 8
+  maxAgeYears: 11
+--- !u!114 &-3440377545106498905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15f34218f53a1344a9645cb3098fbe0b, type: 3}
+  m_Name: Cond_OnceInLifetime
+  m_EditorClassIdentifier: Assembly-CSharp::ChoiceHistoryCondition
+  targetEvent: {fileID: 11400000}
+  checkType: 1
+  choiceId: 
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463b3c7a53d14514babdcef341064d35, type: 3}
+  m_Name: Event_Merit_Festival
+  m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.EventData
+  id: merit_festival
+  category: 1
+  title: "\u5730\u57DF\u306E\u304A\u796D\u308A\u306E\u624B\u4F1D\u3044"
+  description: "{name}\u306F\u5730\u57DF\u306E\u304A\u796D\u308A\u3067\u304A\u624B\u4F1D\u3044\u3057\u3066\u3044\u308B\u3088\uFF01\u9811\u5F35\u3063\u3066\u3044\u308B\u306D\uFF01"
+  iconSprite: {fileID: 0}
+  imageNote: 
+  choices:
+  - id: c1
+    label: "\u5730\u57DF\u306E\u305F\u3081\u306B\u9811\u5F35\u3063\u3066\u304F\u308C\u3066\u3042\u308A\u304C\u3068\u3046"
+    effects:
+    - kind: 7
+      target: 3
+      value: 0
+      duration: 0
+      days: 0
+      asset: {fileID: 11400000, guid: c51b8239599e6044783e51bacb22c82b, type: 2}
+    - kind: 1
+      target: 3
+      value: -5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  - id: c2
+    label: "\u304A\u796D\u308A\u3092\u697D\u3057\u3081\u3066\u3088\u304B\u3063\u305F\u306D"
+    effects:
+    - kind: 1
+      target: 3
+      value: -3
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  conditions:
+  - {fileID: -3440377545106498905}
+  - {fileID: -3768356577267316876}
+  weight: 1
+  cooldownDays: 0
+  trigger: 0
+  fixedMonth: 1
+  fixedDay: 1
+  fixedMinAgeYears: 0
+  fixedMaxAgeYears: 0

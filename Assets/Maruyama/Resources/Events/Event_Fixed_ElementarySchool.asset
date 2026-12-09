@@ -28,6 +28,12 @@ MonoBehaviour:
       duration: 0
       days: 0
       asset: {fileID: 0}
+    - kind: 12
+      target: 0
+      value: 0
+      duration: 0
+      days: 1
+      asset: {fileID: 11400000, guid: 8af1b5be94872e441b9a7e46598a8dd2, type: 2}
     ledgerCategory: 5
     insuredMedicalExpense: 0
     showConditions: []

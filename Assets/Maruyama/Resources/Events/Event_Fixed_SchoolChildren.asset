@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463b3c7a53d14514babdcef341064d35, type: 3}
+  m_Name: Event_Fixed_SchoolChildren
+  m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.EventData
+  id: fixed_school_children
+  category: 1
+  title: "\u653E\u8AB2\u5F8C\u3069\u3053\u3067\u904E\u3054\u3059\uFF1F"
+  description: "\u5B50\u3069\u3082\u304C\u5C0F\u5B66\u6821\u306B\u5165\u5B66\u3057\u307E\u3057\u305F\u3002\n\u300C\u5B66\u6821\u304C\u7D42\u308F\u3063\u305F\u3042\u3068\u3001\u3072\u3068\u308A\u3067\u5BB6\u306B\u3044\u308B\u306E\u306F\u5C11\u3057\u5FC3\u914D\u3060\u306A\u2026\u300D\n\u4FDD\u8B77\u8005\u306F\u3001\u653E\u8AB2\u5F8C\u306E\u904E\u3054\u3057\u65B9\u306B\u3064\u3044\u3066\u8003\u3048\u3066\u3044\u307E\u3059\u3002"
+  iconSprite: {fileID: 0}
+  imageNote: 
+  choices:
+  - id: c1
+    label: "\u5B66\u7AE5\u306B\u5165\u308B"
+    effects:
+    - kind: 0
+      target: 0
+      value: -6500
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 1
+      target: 4
+      value: -10
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 1
+      target: 3
+      value: 5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    ledgerCategory: 5
+    insuredMedicalExpense: 0
+    showConditions: []
+  - id: c2
+    label: "\u4ECA\u56DE\u306F\u5165\u3089\u306A\u3044"
+    effects:
+    - kind: 1
+      target: 4
+      value: 5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 1
+      target: 3
+      value: -3
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 9
+      target: 0
+      value: 0
+      duration: 0
+      days: 0
+      asset: {fileID: 11400000, guid: c398059c258525440b7dfdc4feece692, type: 2}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  - id: c3
+    label: "\u52E4\u52D9\u6642\u9593\u3092\u8ABF\u6574\u3059\u308B"
+    effects:
+    - kind: 1
+      target: 4
+      value: 3
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 1
+      target: 3
+      value: -5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  conditions: []
+  weight: 1
+  cooldownDays: 0
+  trigger: 2
+  fixedMonth: 4
+  fixedDay: 1
+  fixedMinAgeYears: 6
+  fixedMaxAgeYears: 6
