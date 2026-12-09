@@ -51,7 +51,7 @@ related: [docs/code/architecture.md, docs/design/ending.md, docs/design/review-r
 
 現在 `Assets/Yamaguchi/Data/Expenses/` にある支出データは**高校まで**しか無く、**専門・大学に進学して20〜22歳までプレイが伸びても学費が0円で親の給料が貯まり続けるだけ**になる。後半のゲーム性を成立させるには以下の3つが必要。
 
-- [ ] **4. 進学・在学にかかるお金（12/09：高校の入学金・大学の学費は済み。専門学校と予備校代が残り）（入学金・授業料・予備校代）**
+- [ ] **4. 進学・在学にかかるお金（12/09：高校の入学金・大学・専門学校（平均）・予備校代は済み）（入学金・授業料・予備校代）**
   - 高校の入学金（中3・3月）、大学・専門の入学金（高3・3月先払い）と半期ごとの授業料・施設設備費、浪人中の予備校代。
   - 現在 `PathDefinition` には費用の項目がまだ無い。
   - 参照：[path-money-handoff.md](path-money-handoff.md)・[../design/school-ownership.md](../design/school-ownership.md)

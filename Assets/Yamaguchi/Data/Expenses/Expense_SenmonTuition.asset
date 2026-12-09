@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f01, type: 3}
+  m_Name: Expense_SenmonTuition
+  m_EditorClassIdentifier: Assembly-CSharp::ExpenseItem
+  id: senmon_tuition
+  title: "\u5C02\u9580\u5B66\u6821\u306E\u5B66\u8CBB"
+  description: "\u5C02\u9580\u5B66\u6821\uFF08\u663C\u9593\u90E8\uFF09\u306E\u5B66\u8CBB\uFF08\u6388\u696D\u6599\uFF0B\u5B9F\u7FD2\u8CBB\uFF0B\u8A2D\u5099\u8CBB\uFF0B\u305D\u306E\u4ED6\uFF09\u5E741,138,000\u5186\uFF08\u540C\u3058\u8ABF\u67FB\u306E19\u5B66\u79D1\u306E\u5358\u7D14\u5E73\u5747\u30FB\u305F\u305F\u304D\u53F0\uFF09\u3092\u524D\u671F\u30FB\u5F8C\u671F\u306B\u534A\u5206\u305A\u3064\u30021\u5E74\u76EE\u306E\u524D\u671F\u306F\u5408\u683C\u3057\u305F\u5E74\u306E3\u6708\u306B\u5148\u6255\u3044\u3002\u8077\u696D\u3054\u3068\u306B\u5909\u3048\u308B\u3068\u304D\u306F\u3001\u4E0A\u306B\u9032\u8DEF\u306E
+    id\uFF08pathIds\uFF09\u3064\u304D\u306E\u6BB5\u3092\u8DB3\u3059\u3002"
+  category: 5
+  mode: 0
+  tiers:
+  - label: "\u5165\u5B66\u524D\uFF08\u524D\u671F\u5206\uFF09\u30FB\u5168\u5206\u91CE\u306E\u5E73\u5747"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 569000
+    chargeMonths: 03000000
+    requirements:
+    - {fileID: 11400000, guid: 1303ba9de1fc0d14fbd8aa33ddf71224, type: 2}
+    monthlyEffects: []
+  - label: "1\u5E74\u76EE\uFF08\u5F8C\u671F\uFF09\u30FB\u5168\u5206\u91CE\u306E\u5E73\u5747"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 569000
+    chargeMonths: 0a000000
+    requirements:
+    - {fileID: 11400000, guid: 35fcd15ab7f5a7840a57ebc6b02ecbc5, type: 2}
+    monthlyEffects: []
+  - label: "2\u5E74\u76EE\u4EE5\u964D\uFF08\u524D\u671F\u30FB\u5F8C\u671F\uFF09\u30FB\u5168\u5206\u91CE\u306E\u5E73\u5747"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 569000
+    chargeMonths: 040000000a000000
+    requirements:
+    - {fileID: 11400000, guid: 22659fb2d7824b5499252e2a14a8bb52, type: 2}
+    monthlyEffects: []

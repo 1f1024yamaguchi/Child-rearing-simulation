@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f01, type: 3}
+  m_Name: Expense_YobikouTuition
+  m_EditorClassIdentifier: Assembly-CSharp::ExpenseItem
+  id: yobikou_tuition
+  title: "\u4E88\u5099\u6821\u306E\u6388\u696D\u6599"
+  description: "\u5927\u624B\u4E88\u5099\u6821\u306E\u6D6A\u4EBA\u751F\u30B3\u30FC\u30B9\u306E\u6388\u696D\u6599\u3068\u8B1B\u7FD2\u306E\u76EE\u5B89
+    \u5E741,000,000\u5186\uFF08\u5165\u5B66\u91D1\u3068\u5408\u308F\u305B\u3066\u7D04110\u4E07\u5186\u30FB\u305F\u305F\u304D\u53F0\uFF09\u30924\u6708\u30FB10\u6708\u306B\u534A\u5206\u305A\u3064\u3002"
+  category: 6
+  mode: 0
+  tiers:
+  - label: "\u6D6A\u4EBA\u4E2D\uFF084\u6708\u30FB10\u6708\uFF09"
+    fromAge:
+      year: 15
+      month: 1
+      day: 1
+    toAge:
+      year: 40
+      month: 12
+      day: 31
+    monthlyCost: 500000
+    chargeMonths: 040000000a000000
+    requirements:
+    - {fileID: 11400000, guid: e6a0e2d8795931f4d82b878556d6b9f7, type: 2}
+    monthlyEffects: []

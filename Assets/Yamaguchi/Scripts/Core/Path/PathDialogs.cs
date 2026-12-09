@@ -37,7 +37,10 @@ public static class PathDialogs
         // 大学は国公立と私立の2枚（FindAll）。ほかは1枚ずつ
         var list = new List<PathDefinition>();
         foreach (var k in new[] { PathKind.就職, PathKind.専門学校, PathKind.大学, PathKind.推薦 })
+        {
+            if (k == PathKind.推薦 && ps.IsRonin) continue;   // 浪人中は推薦を出さない（高3の11月まで）
             list.AddRange(ps.FindAll(k));
+        }
 
         foreach (var p in list)
         {
@@ -50,7 +53,7 @@ public static class PathDialogs
             {
                 case PathKind.就職:
                     o.sub = "卒業後すぐ働く";
-                    o.note = "高校を卒業したら巣立ち。";
+                    o.note = ps.IsRonin ? "次の4月に巣立ち。" : "高校を卒業したら巣立ち。";
                     break;
                 case PathKind.専門学校:
                     o.sub = $"{p.years}年通う";
@@ -69,10 +72,50 @@ public static class PathDialogs
             }
             if (kind != PathKind.就職 && child != null) o.rank = AdmissionCalc.MockRank(AdmissionCalc.PassRate(child.Grade, p));
             if (!o.enabled) o.rank = "";
+            if (ps.IsRonin && p == ps.TargetPath) o.sub = "今の志望・" + o.sub;   // 浪人中の見直しでは、同じ進路を選べばそのまま
             options.Add(o);
         }
 
-        PathScreens.Resolve(new[] { "path_decide" }, Tokens(null), out string title, out string desc, out Sprite image, out _);
+        // 浪人中の見直しは専用の文（path_decide の文を混ぜないよう、id は1つだけ渡す）
+        PathScreens.Resolve(new[] { ps.IsRonin ? "path_decide_ronin" : "path_decide" }, Tokens(null), out string title, out string desc, out Sprite image, out _);
+        PathPanelUI.Show(title, desc, options, image);
+    }
+
+    /// <summary>浪人が決まったときの「予備校に通う／自宅で勉強する」。金額は予備校代の支出アセットから出す。</summary>
+    public static void ShowYobikou(PathSystem ps)
+    {
+        int entrance = 0, perYear = 0;
+        if (ExpenseManager.I != null)
+        {
+            foreach (var it in ExpenseManager.I.Items)
+            {
+                if (it == null || it.tiers == null) continue;
+                foreach (var t in it.tiers)
+                {
+                    if (t == null) continue;
+                    int times = t.chargeMonths != null && t.chargeMonths.Count > 0 ? t.chargeMonths.Count : 12;
+                    if (it.id == "yobikou_entrance") entrance = Mathf.Max(entrance, t.monthlyCost * times);
+                    if (it.id == "yobikou_tuition") perYear = Mathf.Max(perYear, t.monthlyCost * times);
+                }
+            }
+        }
+        string money = perYear > 0 ? $"1年でおよそ{(perYear + (ps.State.roninCount <= 1 ? entrance : 0)) / 10000}万円。" : "";
+        var options = new List<PathPanelUI.Option>
+        {
+            new PathPanelUI.Option
+            {
+                title = "予備校に通う", sub = "4月・10月に払う",
+                note = money + "勉強の伸びが大きくなる。",
+                onSelect = () => ps.ChooseYobikou(true),
+            },
+            new PathPanelUI.Option
+            {
+                title = "自宅で勉強する", sub = "お金はかからない",
+                note = "勉強の伸びはいつもどおり。",
+                onSelect = () => ps.ChooseYobikou(false),
+            },
+        };
+        PathScreens.Resolve(new[] { "path_yobikou" }, Tokens(ps.TargetPath), out string title, out string desc, out Sprite image, out _);
         PathPanelUI.Show(title, desc, options, image);
     }
 

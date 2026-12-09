@@ -26,6 +26,8 @@ public static class PathScreens
     public static readonly Def[] All =
     {
         new Def("path_decide", "進路を決める", "{name}の進路を決める時期になった。\n★は本人の希望。希望と違う進路を選ぶと、ストレスがたまる。", "高3の子が机で進路の資料を見ている", true),
+        new Def("path_decide_ronin", "進路を見直す", "夏になった{ronin}。{name}の受験先を見直す？\n今の志望のままでもよい。★は本人の希望。希望と違う進路を選ぶと、ストレスがたまる。", "浪人中の子が予備校の自習室で資料を見ている", true),
+        new Def("path_yobikou", "浪人中の勉強のしかた", "{name}は来年もう一度受ける。予備校に通わせる？", "予備校のパンフレットを見る親子", true),
         new Def("path_retry", "{path}は不合格", "{name}は不合格だった。これからどうする？\n★は本人の希望。", "合格発表の掲示板の前で落ち込む子", true),
         new Def("path_auto_decided", "{name}が自分で進路を決めた", "決めてもらえなかったので、{name}は自分の希望で「{path}」に決めた。", "子が自分で書類を書いている"),
         new Def("path_hs_pass", "第一志望の高校に合格", "{name}は第一志望の高校に合格した。", "高校の合格発表で喜ぶ子"),

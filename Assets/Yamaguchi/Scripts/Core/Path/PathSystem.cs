@@ -23,6 +23,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
     [SerializeField] private int highSchoolFailStress = 10;
     [Tooltip("浪人を選んだとき（3.5）")]
     [SerializeField] private int roninStress = 5;
+    [Tooltip("浪人中に予備校へ通っているときの、勉強の伸びの倍率（ChildGrowthSystem の成績の伸びのうち勉強の分にかける）")]
+    [SerializeField] private float yobikouStudyMultiplier = 1.4f;
     [Tooltip("留年したとき（4章）")]
     [SerializeField] private int repeatStress = 10;
 
@@ -43,6 +45,20 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
 
     public ChildPath State => state;
     public bool IsEnrolled => state.enrolled;
+
+    /// <summary>浪人中か：浪人したことがあり、まだ入学しておらず、進路が大学・専門のまま（就職に切り替えていない）。</summary>
+    public bool IsRonin
+    {
+        get
+        {
+            if (state.enrolled || state.roninCount <= 0) return false;
+            var t = TargetPath;
+            return t != null && (t.kind == PathKind.大学 || t.kind == PathKind.専門学校);
+        }
+    }
+
+    /// <summary>勉強の伸びの倍率。浪人中に予備校へ通っていれば yobikouStudyMultiplier、それ以外は 1。</summary>
+    public float StudyMultiplier => IsRonin && state.yobikou ? yobikouStudyMultiplier : 1f;
     public PathDefinition CurrentPath => Find(state.currentPathId);
     public PathDefinition TargetPath => Find(state.targetPathId);
     /// <summary>巣立ちのときの職業判定に使う進路。決めていなければ就職。</summary>
@@ -153,6 +169,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
             if (month == examMonth) AutoDecideByChild();
             else if (InDecideWindow(month)) RequestDecision();
         }
+        // 浪人中は、その年の7月にもう一度進路の画面を出す（国公立⇔私立・専門・就職に変えられる。決めないと今の志望のまま受ける）
+        if (IsRonin && sy == 17 + state.roninCount && month == decideMonth && string.IsNullOrEmpty(state.pendingDialog)) RequestDecision();
         if (sy == 17 && month == recommendMonth && TargetPath != null && TargetPath.kind == PathKind.推薦 && !state.recommendationDone) Recommendation();
         if (month == examMonth && !state.enrolled && sy == 17 + state.roninCount)
         {
@@ -355,6 +373,21 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         OnExamResult?.Invoke(rec);
     }
 
+    /// <summary>浪人が決まったら、予備校に通うか自宅で勉強するかを選んでもらう（浪人するたびに選び直す）。</summary>
+    public void RequestYobikou()
+    {
+        state.pendingDialog = "yobikou";
+        PathDialogs.ShowYobikou(this);
+    }
+
+    /// <summary>予備校に通う／自宅で勉強する。予備校代は支出（Expense_Yobikou*・RoninRequirementSO）が4月・10月に引く。</summary>
+    public void ChooseYobikou(bool attend)
+    {
+        state.pendingDialog = "";
+        state.yobikou = attend;
+        SchoolNotice.Toast(attend ? "予備校に通って、来年の入試を目指す" : "自宅で勉強して、来年の入試を目指す");
+    }
+
     private void RequestRetry(PathDefinition failed)
     {
         state.pendingDialog = "retry";
@@ -378,6 +411,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
                 if (child != null) child.AddStress(roninStress);
                 GameState.I?.SetGoal(GameDate.SchoolYearStart(18 + state.roninCount), "巣立ち");
                 SchoolNotice.Toast($"浪人して、来年もう一度受ける（浪人{state.roninCount}年目）");
+                RequestYobikou();
                 break;
 
             case RetryChoice.就職:
@@ -414,6 +448,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         state.currentPathId = p.id;
         state.targetPathId = p.id;
         state.enrolled = true;
+        state.yobikou = false;
         state.enrolledSchoolYear = startSchoolYear;
         state.yearInSchool = 1;
         UpdateGoalForEnrolled();
@@ -483,6 +518,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         yield return null;
         if (state.pendingDialog == "decide") RequestDecision();
         else if (state.pendingDialog == "retry") RequestRetry(TargetPath);
+        else if (state.pendingDialog == "yobikou") RequestYobikou();
     }
 
     // ─── 確認用 ─────────────────────────────────
@@ -492,7 +528,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         float d = Today;
         var child = Child;
         var sb = new System.Text.StringBuilder($"[PathSystem] {GameDate.Format(d)}　{GameDate.Stage(d)} {GameDate.GradeInStage(d)}年（年度{GameDate.SchoolYear(d)}）　ゴール {GameDate.Format(GameState.I != null ? GameState.I.GoalAgeDays : 0)}「{GameState.I?.GoalLabel}」\n");
-        sb.AppendLine($"  希望：{Wish()?.DisplayNameOrName}　決めた進路：{TargetPath?.DisplayNameOrName}　在学：{(state.enrolled ? CurrentPath?.DisplayNameOrName + " " + state.yearInSchool + "年" : "なし")}　浪人{state.roninCount} 留年{state.repeatCount}");
+        sb.AppendLine($"  希望：{Wish()?.DisplayNameOrName}　決めた進路：{TargetPath?.DisplayNameOrName}　在学：{(state.enrolled ? CurrentPath?.DisplayNameOrName + " " + state.yearInSchool + "年" : "なし")}　浪人{state.roninCount}{(state.yobikou ? "（予備校）" : "")} 留年{state.repeatCount}");
         foreach (var p in AllPaths)
         {
             if (child == null) break;
@@ -514,6 +550,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
     [ContextMenu("Debug/今すぐ推薦の合否")] private void DebugRecExam() => Recommendation();
     [ContextMenu("Debug/今すぐ一般入試")] private void DebugExam() { var t = TargetPath; if (t != null) GeneralExam(t, GameDate.SchoolYear(Today)); }
     [ContextMenu("Debug/浪人")] private void DebugRonin() => Retry(RetryChoice.浪人);
+    [ContextMenu("Debug/予備校の選択を出す")] private void DebugYobikou() => RequestYobikou();
     [ContextMenu("Debug/就職（不合格のあと）")] private void DebugRetryJob() => Retry(RetryChoice.就職);
     [ContextMenu("Debug/専門（不合格のあと）")] private void DebugRetrySenmon() => Retry(RetryChoice.専門);
     [ContextMenu("Debug/今すぐ学年末判定")] private void DebugYearEnd() => YearEndCheck(GameDate.SchoolYear(Today));

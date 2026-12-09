@@ -11,6 +11,7 @@ public class ChildPath
     public int enrolledSchoolYear = -1;  // 入学した年度
     public int yearInSchool;             // 今何年生か
     public int roninCount;
+    public bool yobikou;                 // 浪人中に予備校に通っているか（浪人するたびに選び直す）
     public int repeatCount;              // 留年の回数
     public string wishPathId = "";       // 子どもの希望（決めたときの）
     public bool decidedByParent;         // 希望と違う進路を親が選んだか

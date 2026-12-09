@@ -108,7 +108,10 @@ public class ChildGrowthSystem : MonoBehaviour
         // 赤ちゃんの間（成績を扱う年齢になるまで）は成績を動かさない。
         if (child.IsGradeActive)
         {
-            float gradeDelta = (Mathf.Lerp(gradeAtStudy, gradePerMonthAtPlay, b)
+            // 勉強の伸び（プラスのとき）に倍率をかける。浪人中に予備校へ通うと ×1.4（PathSystem.StudyMultiplier）
+            float study = Mathf.Lerp(gradeAtStudy, gradePerMonthAtPlay, b);
+            if (study > 0f && PathSystem.I != null) study *= PathSystem.I.StudyMultiplier;
+            float gradeDelta = (study
                               + Mathf.Lerp(gradeParentLife, gradeParentWork, w))
                               / DaysPerMonth;
             if (gradeDelta > 0f)

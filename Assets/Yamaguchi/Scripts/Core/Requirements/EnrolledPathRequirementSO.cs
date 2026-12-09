@@ -15,6 +15,8 @@ public class EnrolledPathRequirementSO : RequirementSO
 
     [Tooltip("進路の種類（例：大学と推薦）。空ならどの進路でも")]
     public List<PathKind> kinds = new List<PathKind> { PathKind.大学, PathKind.推薦 };
+    [Tooltip("進路の id（例 senmon_game）。空なら kinds で判定。あとで専門学校を職業ごとの進路に分けたとき、その進路だけの学費の段を作るのに使う")]
+    public List<string> pathIds = new List<string>();
     [Tooltip("国公立／私立")]
     public OwnershipFilter ownership = OwnershipFilter.どちらでも;
     [Tooltip("入学前（合格したが4月1日より前）／在学中")]
@@ -34,6 +36,7 @@ public class EnrolledPathRequirementSO : RequirementSO
         var p = ps.CurrentPath;
         if (p == null) return false;
         if (kinds != null && kinds.Count > 0 && !kinds.Contains(p.kind)) return false;
+        if (pathIds != null && pathIds.Count > 0 && !pathIds.Contains(p.id)) return false;
         if (ownership == OwnershipFilter.公立 && p.ownership != SchoolOwnership.公立) return false;
         if (ownership == OwnershipFilter.私立 && p.ownership != SchoolOwnership.私立) return false;
 
@@ -49,7 +52,8 @@ public class EnrolledPathRequirementSO : RequirementSO
 
     public override string Describe()
     {
-        string what = kinds == null || kinds.Count == 0 ? "進路" : string.Join("・", kinds);
+        string what = pathIds != null && pathIds.Count > 0 ? string.Join("・", pathIds)
+                    : kinds == null || kinds.Count == 0 ? "進路" : string.Join("・", kinds);
         string own = ownership == OwnershipFilter.どちらでも ? "" : (ownership == OwnershipFilter.公立 ? "国公立の" : "私立の");
         string when;
         switch (stage)

@@ -83,6 +83,8 @@ related: [docs/design/ending.md, docs/design/scholarship.md, docs/design/expense
 
 ## 4. 専門学校（職業ごとの専門学校の平均の学費）
 
+> **2026-12-09：まずは全分野の平均で実装**（入学金 186,000円・学費 年1,138,000円。`Expense_SenmonEntrance`・`Expense_SenmonTuition`）。職業ごとに変える手順は [ADR 0056](../decisions/0056-ronin-yobikou-and-review.md) の「結果・影響」。下の 4.1〜4.3（分野を選ぶ画面・SenmonField）はまだ作っていない。
+
 専門学校は **分野（＝目指す職業）ごとに学費が違う** ので、職業ごとの専門学校の平均にする（2026-11-25 決定）。
 
 ### 4.1 分野を決めるタイミング
