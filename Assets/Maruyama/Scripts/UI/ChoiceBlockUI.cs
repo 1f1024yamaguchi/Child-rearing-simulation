@@ -84,6 +84,12 @@ namespace Maruyama.UI
                         string hobbyName = HobbyDisplayName.Get(hobby);
                         SetupCustomChip(chipInstance, $"趣味：{hobbyName}", false);
                     }
+                    else if (effect.kind == EffectKind.JoinLesson || effect.kind == EffectKind.LeaveLesson)
+                    {
+                        var lesson = effect.asset as LessonDefinition;
+                        string lessonName = lesson != null ? lesson.DisplayNameOrName : "通い事";
+                        SetupCustomChip(chipInstance, effect.kind == EffectKind.JoinLesson ? $"{lessonName}に通う" : $"{lessonName}をやめる", false);
+                    }
                     else if (effect.kind == EffectKind.AddTrait)
                     {
                         var traitDef = effect.asset as TraitDefinition;

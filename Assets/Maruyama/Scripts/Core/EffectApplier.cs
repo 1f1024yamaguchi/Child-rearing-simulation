@@ -187,6 +187,21 @@ namespace Maruyama.Core
                     }
                     break;
 
+                case EffectKind.JoinLesson:
+                case EffectKind.LeaveLesson:
+                    // 通い事（塾・予備校）を始める／やめる（lessons.md）。asset に LessonDefinition
+                    if (e.asset is LessonDefinition lesson)
+                    {
+                        if (LessonSystem.I == null) Debug.LogWarning("[EffectApplier] 通い事: LessonSystem.I が見つかりません");
+                        else if (e.kind == EffectKind.JoinLesson) LessonSystem.I.Join(lesson);
+                        else LessonSystem.I.Leave(lesson);
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[EffectApplier] {e.kind}: asset が LessonDefinition ではないか空です ({e.asset})");
+                    }
+                    break;
+
                 default:
                     Debug.LogWarning($"[EffectApplier] 未対応の EffectKind: {e.kind}");
                     break;

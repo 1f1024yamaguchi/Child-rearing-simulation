@@ -273,6 +273,7 @@ public static class EventDescriber
             var tut = ef.asset as TutorialData;
             return tut != null ? $"ストーリー「{tut.name}」" : "ストーリーを出す";
         }
+        if (ef.kind == EffectKind.JoinLesson || ef.kind == EffectKind.LeaveLesson) return LessonChip(ef);
         return ChipTarget(ef) + KindName(ef.kind) + ef.value.ToString("+0.##;−0.##;0");
     }
 
@@ -290,8 +291,17 @@ public static class EventDescriber
             var t = ef.asset as TraitDefinition;
             return $"特性：{(t != null ? t.displayName : "特性")}";
         }
+        if (ef.kind == EffectKind.JoinLesson || ef.kind == EffectKind.LeaveLesson) return LessonChip(ef);
         string sign = ef.value > 0 ? "+" : "";
         return $"{ChipTarget(ef)}{ChipKind(ef.kind)} {sign}{ef.value:0}";
+    }
+
+    // ChoiceBlockUI の通い事のチップと同じ規則（「塾に通う」「塾をやめる」）
+    private static string LessonChip(Effect ef)
+    {
+        var l = ef.asset as LessonDefinition;
+        string n = l != null ? l.DisplayNameOrName : "通い事";
+        return ef.kind == EffectKind.JoinLesson ? $"{n}に通う" : $"{n}をやめる";
     }
 
     // EffectChipUI.GetTargetName と同じ規則（あちらは private なのでここに写している。変えたら両方直す）

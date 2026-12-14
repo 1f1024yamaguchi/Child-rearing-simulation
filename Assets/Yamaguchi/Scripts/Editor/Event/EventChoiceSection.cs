@@ -142,7 +142,9 @@ public static class EventChoiceSection
                kind == EffectKind.SetHobby ||
                kind == EffectKind.AddTrait ||
                kind == EffectKind.ScheduleEvent ||
-               kind == EffectKind.ShowStory;
+               kind == EffectKind.ShowStory ||
+               kind == EffectKind.JoinLesson ||
+               kind == EffectKind.LeaveLesson;
     }
 
     // ─── 効果のリスト（通常の効果のみ） ─────────────────────────
@@ -226,7 +228,7 @@ public static class EventChoiceSection
     {
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
         {
-            EditorGUILayout.LabelField("ストーリー（フラグ・趣味・特性・続き）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("ストーリー（フラグ・趣味・特性・続き・通い事）", EditorStyles.boldLabel);
 
             DrawFlagField(effects, EffectKind.SetFlag, "フラグを立てる");
             DrawFlagField(effects, EffectKind.ClearFlag, "フラグを消す");
@@ -234,6 +236,30 @@ public static class EventChoiceSection
             DrawTraitField(effects);
             DrawScheduleField(effects);
             DrawShowStoryField(effects);
+            DrawLessonField(effects, EffectKind.JoinLesson, "通い事を始める");
+            DrawLessonField(effects, EffectKind.LeaveLesson, "通い事をやめる");
+        }
+    }
+
+    /// <summary>通い事（塾・予備校）を始める／やめる。作る・数値を変えるのは「子育て/通い事（塾・予備校）」。</summary>
+    private static void DrawLessonField(SerializedProperty effects, EffectKind kind, string label)
+    {
+        int idx = FindEffectIndex(effects, kind);
+        var cur = idx >= 0 ? effects.GetArrayElementAtIndex(idx).FindPropertyRelative("asset").objectReferenceValue as LessonDefinition : null;
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            var next = EditorGUILayout.ObjectField(label, cur, typeof(LessonDefinition), false) as LessonDefinition;
+            if (cur != null && GUILayout.Button("開く", EditorStyles.miniButton, GUILayout.Width(40)))
+                LessonEditorWindow.Open(cur);
+            if (next != cur)
+            {
+                if (next != null)
+                {
+                    if (idx < 0) idx = AppendEffectDirect(effects, kind, EffectTarget.Child);
+                    effects.GetArrayElementAtIndex(idx).FindPropertyRelative("asset").objectReferenceValue = next;
+                }
+                else if (idx >= 0) effects.DeleteArrayElementAtIndex(idx);
+            }
         }
     }
 

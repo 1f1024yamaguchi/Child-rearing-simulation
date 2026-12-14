@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d33fe87e1df65443a0b67e2522cc10f, type: 3}
+  m_Name: Req_Lesson_juku_jhs_Attending
+  m_EditorClassIdentifier: Assembly-CSharp::LessonRequirementSO
+  lesson: {fileID: 11400000, guid: 9a0f0ac32cd5c664794a11103a4a299e, type: 2}
+  kind: 0
+  mode: 0
+  minMonths: 0

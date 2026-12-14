@@ -45,7 +45,7 @@ public static class PathDialogs
         foreach (var p in list)
         {
             var kind = p.kind;
-            var o = new PathPanelUI.Option { title = p.DisplayNameOrName, wish = wish == p };
+            var o = new PathPanelUI.Option { title = p.DisplayNameOrName, wish = wish == p, debugKey = "decide:" + p.id };
             var target = p;
             o.onSelect = () => ps.Decide(target);
 
@@ -81,38 +81,33 @@ public static class PathDialogs
         PathPanelUI.Show(title, desc, options, image);
     }
 
-    /// <summary>浪人が決まったときの「予備校に通う／自宅で勉強する」。金額は予備校代の支出アセットから出す。</summary>
+    /// <summary>浪人が決まったときの「予備校に通う／自宅で勉強する」。金額は予備校の通い事アセット（Lesson_Yobikou）から出す。</summary>
     public static void ShowYobikou(PathSystem ps)
     {
+        var lesson = LessonSystem.I != null ? LessonSystem.I.YobikouLesson : null;
         int entrance = 0, perYear = 0;
-        if (ExpenseManager.I != null)
+        string sub = "";
+        if (lesson != null)
         {
-            foreach (var it in ExpenseManager.I.Items)
-            {
-                if (it == null || it.tiers == null) continue;
-                foreach (var t in it.tiers)
-                {
-                    if (t == null) continue;
-                    int times = t.chargeMonths != null && t.chargeMonths.Count > 0 ? t.chargeMonths.Count : 12;
-                    if (it.id == "yobikou_entrance") entrance = Mathf.Max(entrance, t.monthlyCost * times);
-                    if (it.id == "yobikou_tuition") perYear = Mathf.Max(perYear, t.monthlyCost * times);
-                }
-            }
+            // すでに通っている（2浪目以降も続ける）なら入学金はかからない
+            entrance = LessonSystem.I.IsAttending(lesson) ? 0 : lesson.entranceFee;
+            perYear = lesson.FeePerYear;
+            sub = lesson.ChargeText();
         }
-        string money = perYear > 0 ? $"1年でおよそ{(perYear + (ps.State.roninCount <= 1 ? entrance : 0)) / 10000}万円。" : "";
+        string money = perYear + entrance > 0 ? $"1年でおよそ{(perYear + entrance) / 10000}万円。" : "";
         var options = new List<PathPanelUI.Option>
         {
             new PathPanelUI.Option
             {
-                title = "予備校に通う", sub = "4月・10月に払う",
+                title = "予備校に通う", sub = sub,
                 note = money + "勉強の伸びが大きくなる。",
-                onSelect = () => ps.ChooseYobikou(true),
+                onSelect = () => ps.ChooseYobikou(true), debugKey = "yobikou:1",
             },
             new PathPanelUI.Option
             {
                 title = "自宅で勉強する", sub = "お金はかからない",
                 note = "勉強の伸びはいつもどおり。",
-                onSelect = () => ps.ChooseYobikou(false),
+                onSelect = () => ps.ChooseYobikou(false), debugKey = "yobikou:0",
             },
         };
         PathScreens.Resolve(new[] { "path_yobikou" }, Tokens(ps.TargetPath), out string title, out string desc, out Sprite image, out _);
@@ -131,13 +126,13 @@ public static class PathDialogs
             {
                 title = "浪人する", sub = "来年もう一度受ける", wish = wishUniv,
                 note = "巣立ちが1年のびる。ストレスも少したまる。",
-                onSelect = () => ps.Retry(RetryChoice.浪人),
+                onSelect = () => ps.Retry(RetryChoice.浪人), debugKey = "retry:浪人",
             },
             new PathPanelUI.Option
             {
                 title = "就職する", sub = "すぐ働く", wish = wish != null && wish.kind == PathKind.就職,
                 note = "今年の春に巣立ち。",
-                onSelect = () => ps.Retry(RetryChoice.就職),
+                onSelect = () => ps.Retry(RetryChoice.就職), debugKey = "retry:就職",
             },
         };
         var senmon = ps.Find(PathKind.専門学校);
@@ -147,7 +142,7 @@ public static class PathDialogs
             {
                 title = senmon.DisplayNameOrName, sub = $"{senmon.years}年通う", wish = wish == senmon,
                 note = "すぐ入試を受ける。",
-                onSelect = () => ps.Retry(RetryChoice.専門),
+                onSelect = () => ps.Retry(RetryChoice.専門), debugKey = "retry:専門",
             };
             if (child != null) o.rank = AdmissionCalc.MockRank(AdmissionCalc.PassRate(child.Grade, senmon));
             options.Add(o);

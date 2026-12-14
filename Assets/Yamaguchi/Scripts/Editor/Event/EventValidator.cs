@@ -167,6 +167,11 @@ public static class EventValidator
                         else if (!(ef.asset is TutorialData))
                             list.Add(Error($"選択肢{i + 1}の効果「ストーリーを出す」で参照しているアセットの型が TutorialData ではありません"));
                     }
+                    else if (ef.kind == EffectKind.JoinLesson || ef.kind == EffectKind.LeaveLesson)
+                    {
+                        if (!(ef.asset is LessonDefinition))
+                            list.Add(Error($"選択肢{i + 1}の効果「通い事」で参照している通い事が空か、型が LessonDefinition ではありません"));
+                    }
                 }
             }
         }

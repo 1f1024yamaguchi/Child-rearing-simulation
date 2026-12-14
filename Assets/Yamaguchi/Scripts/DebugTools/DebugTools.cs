@@ -18,6 +18,7 @@ public static class DebugTools
         else if (DebugTimeJump.I != null) go = DebugTimeJump.I.gameObject;
         else if (DebugStressCap.I != null) go = DebugStressCap.I.gameObject;
         else if (DebugStatusOverlay.I != null) go = DebugStatusOverlay.I.gameObject;
+        else if (DebugPathScenario.I != null) go = DebugPathScenario.I.gameObject;
 
         if (go == null)
         {
@@ -28,6 +29,7 @@ public static class DebugTools
         if (DebugTimeJump.I == null) go.AddComponent<DebugTimeJump>();
         if (DebugStressCap.I == null) go.AddComponent<DebugStressCap>();
         if (DebugStatusOverlay.I == null) go.AddComponent<DebugStatusOverlay>();
+        if (DebugPathScenario.I == null) go.AddComponent<DebugPathScenario>();
         return go;
     }
 
@@ -77,6 +79,18 @@ public static class DebugTools
     {
         if (Ensure() == null) return false;
         return DebugTimeJump.I.JumpTo(year, month, day);
+    }
+
+    /// 進路シナリオの組み合わせを入れて、その日まで進める。blockRunaway が true なら家出を止める（途中の中1で終わらないように）。
+    ///   例）DebugTools.JumpToPathPreset(DebugPathScenario.Preset.浪人1年目_予備校);
+    public static bool JumpToPathPreset(DebugPathScenario.Preset preset, bool blockRunaway = true)
+    {
+        if (Ensure() == null) return false;
+        int target = DebugPathScenario.I.ApplyPreset(preset);
+        if (blockRunaway) DebugEndGuard.BlockRunaway = true;
+        if (DebugAutoPilot.I.ManualPath) Debug.LogWarning("[DebugTools] 「進路の画面はオートにしない」が ON なので、進路の画面で止まります。");
+        Debug.Log($"[DebugTools] 進路シナリオ：{DebugPathScenario.PresetLabel(preset)}");
+        return DebugTimeJump.I.JumpToAgeDays(target);
     }
 
     /// ジャンプを止める。

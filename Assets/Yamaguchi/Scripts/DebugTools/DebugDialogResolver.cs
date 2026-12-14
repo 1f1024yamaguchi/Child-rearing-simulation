@@ -45,6 +45,8 @@ public class DebugDialogResolver
         any |= TryMiniGame();
         any |= TryTutorial();
         any |= TryPath();
+        any |= TryTutorialGuide();
+        any |= TryPromotion();
 
         // 閉じた画面の記録を消す（次に開いたときは待ち直す）
         toRemove.Clear();
@@ -59,13 +61,51 @@ public class DebugDialogResolver
     // ------------------------------------------------------------
 
     /// 進路の判断・お知らせ（専用パネル）：★の希望があればそれ、無ければ最初に選べるものを選ぶ。
+    /// 操作ガイド（草尾さんの TutorialGuideController。最初に時間を止める）：「スキップ」と同じ処理（CompleteTutorial）で閉じる。
+    private bool TryTutorialGuide()
+    {
+        if (!Kusao.TutorialGuide.TutorialGuideController.IsGuideRunning) return false;
+        bool any = false;
+        foreach (var g in Object.FindObjectsByType<Kusao.TutorialGuide.TutorialGuideController>(FindObjectsSortMode.None))
+        {
+            if (!Ready(g)) continue;
+            g.CompleteTutorial();
+            any = true;
+        }
+        return any;
+    }
+
+    /// 昇進の確認（有坂さんの PromotionDialogUI）：「昇進を受け入れる」を押す（ボタンは private なのでリフレクション）。
+    private bool TryPromotion()
+    {
+        if (!PromotionDialogUI.IsAnyOpen) return false;
+        bool any = false;
+        foreach (var d in Object.FindObjectsByType<PromotionDialogUI>(FindObjectsSortMode.None))
+        {
+            if (!d.isActiveAndEnabled || !Ready(d)) continue;
+            var f = typeof(PromotionDialogUI).GetField("acceptButton", BindingFlags.Instance | BindingFlags.NonPublic);
+            var btn = f != null ? f.GetValue(d) as Button : null;
+            if (btn == null || !btn.interactable)
+            {
+                if (btn == null && warnedMissing.Add("PromotionDialogUI.acceptButton"))
+                    Debug.LogWarning("[DebugTools] PromotionDialogUI.acceptButton が見つからないので、昇進の画面をオートで処理できません。");
+                continue;
+            }
+            btn.onClick.Invoke();
+            any = true;
+        }
+        return any;
+    }
+
     private bool TryPath()
     {
         if (DebugAutoPilot.I != null && DebugAutoPilot.I.ManualPath) return false;
         var panel = PathPanelUI.I;
         if (panel == null || !panel.IsOpen) return false;
         if (!Ready(panel)) return false;
-        return panel.AutoResolve();
+        // 進路シナリオが ON なら、その設定のカードを選ぶ（合うカードが無ければいつもの★の希望）
+        var scenario = DebugPathScenario.I;
+        return panel.AutoResolve(scenario != null && scenario.Enabled ? scenario.PreferKeys() : null);
     }
 
     /// 食事の選択：画面自身のオート選択（先月と同じ／初回は「普通」）をすぐに実行する。

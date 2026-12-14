@@ -16,5 +16,7 @@ public enum EffectKind
     SetHobby,       // 趣味を決める
     ScheduleEvent,  // 続きを予約
     ShowStory,      // ストーリーを出す
+    JoinLesson,     // 通い事（塾・予備校）を始める → lessons.md（asset に LessonDefinition）
+    LeaveLesson,    // 通い事をやめる
     // ここに足していく（例：Fatigue, Relationship, JobRankProgress …）
 }

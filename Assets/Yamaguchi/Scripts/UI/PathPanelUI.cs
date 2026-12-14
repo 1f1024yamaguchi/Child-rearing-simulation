@@ -26,6 +26,7 @@ public class PathPanelUI : MonoBehaviour
         public bool enabled = true;
         public string buttonLabel = "これにする";
         public Action onSelect;
+        public string debugKey = "";    // デバッグ用の印（decide:進路 id／retry:浪人／yobikou:1 など）。DebugPathScenario が選ぶのに使う
     }
 
     private class Request
@@ -73,12 +74,25 @@ public class PathPanelUI : MonoBehaviour
         I.Enqueue(new Request { title = title, description = description, isNotice = true, image = image, options = new List<Option> { new Option { buttonLabel = string.IsNullOrEmpty(button) ? "わかった" : button } } });
     }
 
-    /// <summary>デバッグ用：開いているパネルを、人の代わりに閉じる（★の希望があればそれ、無ければ最初に選べるもの）。</summary>
-    public bool AutoResolve()
+    /// <summary>
+    /// デバッグ用：開いているパネルを、人の代わりに閉じる。
+    /// preferKeys があれば、debugKey がその中にある選べるカードを選ぶ（前のキーほど優先）。
+    /// 無ければ ★の希望、それも無ければ最初に選べるもの。
+    /// </summary>
+    public bool AutoResolve(IList<string> preferKeys = null)
     {
         if (current == null) return false;
         Option pick = null;
-        foreach (var o in current.options) if (o.enabled && o.wish) { pick = o; break; }
+        if (preferKeys != null)
+        {
+            foreach (var key in preferKeys)
+            {
+                if (string.IsNullOrEmpty(key)) continue;
+                pick = current.options.Find(o => o.enabled && o.debugKey == key);
+                if (pick != null) break;
+            }
+        }
+        if (pick == null) foreach (var o in current.options) if (o.enabled && o.wish) { pick = o; break; }
         if (pick == null) foreach (var o in current.options) if (o.enabled) { pick = o; break; }
         if (pick == null) return false;
         Select(pick);
@@ -169,7 +183,9 @@ public class PathPanelUI : MonoBehaviour
         paused = false;
         try { o.onSelect?.Invoke(); }
         catch (Exception e) { Debug.LogException(e); }
-        ShowNext();   // 選んだ結果で新しい依頼が入っていれば、続けて出る
+        // 選んだ結果で新しい依頼が入っていれば、続けて出る。
+        // onSelect の中で Show されたものは Enqueue がもう出しているので、ここで ShowNext すると current が null に戻ってしまう（予備校の選択など）
+        if (current == null) ShowNext();
     }
 
     // ─── 画面を作る ─────────────────────────────────

@@ -18,7 +18,8 @@ public static class SupportEditorGUI
     /// <summary>イベント用（全14種類）。ストーリー関連（フラグ・趣味・予約・チュートリアル）を含む。</summary>
     public static readonly string[] EventKindNames = {
         "お金", "ストレス", "体調", "成績", "趣味", "いいイベント率(%)", "悪いイベント率(%)", "特性を付ける", "状態を付ける",
-        "フラグを立てる", "フラグを消す", "趣味を決める", "続きを予約", "ストーリーを出す"
+        "フラグを立てる", "フラグを消す", "趣味を決める", "続きを予約", "ストーリーを出す",
+        "通い事を始める", "通い事をやめる"
     };
     /// <summary>従来の参照用エイリアス（支援制度の9種類）。</summary>
     public static readonly string[] KindNames = SupportKindNames;

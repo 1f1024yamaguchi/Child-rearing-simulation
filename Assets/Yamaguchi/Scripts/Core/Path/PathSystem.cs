@@ -23,8 +23,6 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
     [SerializeField] private int highSchoolFailStress = 10;
     [Tooltip("浪人を選んだとき（3.5）")]
     [SerializeField] private int roninStress = 5;
-    [Tooltip("浪人中に予備校へ通っているときの、勉強の伸びの倍率（ChildGrowthSystem の成績の伸びのうち勉強の分にかける）")]
-    [SerializeField] private float yobikouStudyMultiplier = 1.4f;
     [Tooltip("留年したとき（4章）")]
     [SerializeField] private int repeatStress = 10;
 
@@ -57,8 +55,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         }
     }
 
-    /// <summary>勉強の伸びの倍率。浪人中に予備校へ通っていれば yobikouStudyMultiplier、それ以外は 1。</summary>
-    public float StudyMultiplier => IsRonin && state.yobikou ? yobikouStudyMultiplier : 1f;
+    /// <summary>勉強の伸びの倍率。予備校の倍率は通い事のアセット（Resources/Lessons/Lesson_Yobikou）に移した（ADR 0057）。</summary>
+    public float StudyMultiplier => LessonSystem.StudyMultiplier;
     public PathDefinition CurrentPath => Find(state.currentPathId);
     public PathDefinition TargetPath => Find(state.targetPathId);
     /// <summary>巣立ちのときの職業判定に使う進路。決めていなければ就職。</summary>
@@ -317,7 +315,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         var child = Child;
         if (p == null || child == null) return;
         float rate = AdmissionCalc.PassRate(child.Grade, p);
-        bool passed = UnityEngine.Random.value < rate;
+        bool passed = RollPass(ExamKind.高校受験, p, rate);
         var rec = AddExam(ExamKind.高校受験, p, rate, passed, true);
         // 高校は私立ベースで学費は同じ（school-ownership.md 1章）。落ちたときは子どものストレスだけ。isPrivateHighSchool は使わない
         if (!passed) child.AddStress(highSchoolFailStress);
@@ -341,7 +339,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         }
         int sy = GameDate.SchoolYear(Today);
         float rate = AdmissionCalc.PassRate(child.Grade, p);
-        bool passed = UnityEngine.Random.value < rate;
+        bool passed = RollPass(ExamKind.推薦, p, rate);
         var rec = AddExam(ExamKind.推薦, p, rate, passed, state.wishPathId == p.id);
         if (passed)
         {
@@ -362,7 +360,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         var child = Child;
         if (p == null || child == null) return;
         float rate = AdmissionCalc.PassRate(child.Grade, p);
-        bool passed = UnityEngine.Random.value < rate;
+        bool passed = RollPass(ExamKind.一般, p, rate);
         var rec = AddExam(ExamKind.一般, p, rate, passed, state.wishPathId == p.id);
         if (passed)
         {
@@ -380,11 +378,19 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
         PathDialogs.ShowYobikou(this);
     }
 
-    /// <summary>予備校に通う／自宅で勉強する。予備校代は支出（Expense_Yobikou*・RoninRequirementSO）が4月・10月に引く。</summary>
+    /// <summary>
+    /// 予備校に通う／自宅で勉強する。予備校は通い事（LessonSystem・Lesson_Yobikou）として通う：入学金はここで、授業料は4月・10月に引く。
+    /// 浪人が終わる（合格・就職）と、通い事の「通い続けられる条件（浪人中）」を満たさなくなり自動でやめる（ADR 0057）。
+    /// </summary>
     public void ChooseYobikou(bool attend)
     {
         state.pendingDialog = "";
         state.yobikou = attend;
+        var ls = LessonSystem.I;
+        var lesson = ls != null ? ls.YobikouLesson : null;
+        if (lesson == null) Debug.LogWarning("[PathSystem] 予備校の通い事（Resources/Lessons、kind 予備校）がありません。予備校代・勉強の伸びがかかりません。");
+        else if (attend) ls.Join(lesson, force: true);
+        else ls.Leave(lesson);
         SchoolNotice.Toast(attend ? "予備校に通って、来年の入試を目指す" : "自宅で勉強して、来年の入試を目指す");
     }
 
@@ -429,7 +435,7 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
                 if (wishedUniv) child.AddStress(wishMismatchStress);
                 state.targetPathId = senmon.id;
                 float rate = AdmissionCalc.PassRate(child.Grade, senmon);
-                bool passed = UnityEngine.Random.value < rate;
+                bool passed = RollPass(ExamKind.一般, senmon, rate);
                 var rec = AddExam(ExamKind.一般, senmon, rate, passed, state.wishPathId == senmon.id);
                 if (passed)
                 {
@@ -467,6 +473,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
     private void HandleTermTest(TermTestRecord r)
     {
         if (r == null || r.stage != SchoolStage.高校卒業後 || r.month != 3 || !state.enrolled) return;
+        // 浪人中の2月に合格すると、入学前（浪人の年）の3月のテストもここに来る。入学した年度より前は判定しない
+        if (r.schoolYear < state.enrolledSchoolYear) return;
         YearEndCheck(r.schoolYear);
     }
 
@@ -484,6 +492,21 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
             OnRepeatYear?.Invoke();
         }
         else state.yearInSchool++;
+    }
+
+    /// <summary>デバッグ用：合否を外から決める差し込み口（DebugPathScenario が入れる）。null を返すといつもどおり乱数で決める。本番では誰も入れない。</summary>
+    public static Func<ExamKind, PathDefinition, bool?> DebugExamOverride;
+
+    /// <summary>合否を決める（合格率 rate の乱数）。受験は全部ここを通る。</summary>
+    private static bool RollPass(ExamKind kind, PathDefinition p, float rate)
+    {
+        var forced = DebugExamOverride?.Invoke(kind, p);
+        if (forced.HasValue)
+        {
+            Debug.Log($"[PathSystem] デバッグ：{kind} {p?.DisplayNameOrName} の合否を「{(forced.Value ? "合格" : "不合格")}」に固定");
+            return forced.Value;
+        }
+        return UnityEngine.Random.value < rate;
     }
 
     private ExamRecord AddExam(ExamKind kind, PathDefinition p, float rate, bool passed, bool wished)
@@ -508,6 +531,8 @@ public class PathSystem : MonoBehaviour, ISaveParticipant
     public void Restore(string json)
     {
         state = string.IsNullOrEmpty(json) ? new ChildPath() : (JsonUtility.FromJson<ChildPath>(json) ?? new ChildPath());
+        // 通い事（lesson）が無い古いセーブの「予備校に通う」を引き継ぐ。lesson があるセーブでは、あとの LessonSystem.Restore（65）が上書きする
+        LessonSystem.I?.AdoptLegacyYobikou();
         // 選んでもらう途中でセーブしていたら、ロードが全部終わった次のフレームで出し直す
         // （EventManager の復元（110）が出番待ちを捨てるので、ここでは出さない）
         if (!string.IsNullOrEmpty(state.pendingDialog) && isActiveAndEnabled) StartCoroutine(ReshowNextFrame());

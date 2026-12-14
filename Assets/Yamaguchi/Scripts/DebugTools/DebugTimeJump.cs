@@ -142,7 +142,10 @@ public class DebugTimeJump : MonoBehaviour
         }
 
         int now = Mathf.FloorToInt(gs.AgeDays);
-        target = Mathf.Min(target, gs.GoalAgeDays);
+        // 巣立ちの日では切らない：途中で進路が決まると巣立ちの日が延びる（大学・専門・浪人）。
+        // 延びなければ、巣立ちの日にゲームが終わってそこで止まる。
+        if (target > gs.GoalAgeDays)
+            Debug.Log($"[DebugTimeJump] 行き先は今の巣立ちの日（{GameDate.Format(gs.GoalAgeDays)}）より後です。進路で巣立ちが延びなければ、巣立ちで止まります。");
         if (target <= now)
         {
             Debug.LogWarning($"[DebugTimeJump] {GameDate.Format(target)} はいま（{GameDate.Format(now)}）より前です。戻ることはできません。");

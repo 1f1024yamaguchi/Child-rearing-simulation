@@ -59,6 +59,8 @@ public class DebugToolsWindow : EditorWindow
             EditorGUILayout.Space(8);
             DrawAuto(pilot);
             EditorGUILayout.Space(8);
+            DrawPathScenario(gs, jump, pilot);
+            EditorGUILayout.Space(8);
             DrawJump(gs, jump);
         }
     }
@@ -318,6 +320,14 @@ public class DebugToolsWindow : EditorWindow
             DrawDestinationButton("巣立ち", DebugTimeJump.GetGoalAgeDays(), now);
         }
 
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            // 高校卒業後1年目（浪人1年目・入学1年目）。巣立ちより後でも押せる（進路で延びれば着く）
+            DrawDestinationButton("卒業後の4月2日", DebugPathScenario.RoninDay(1, 4, 2), now);
+            DrawDestinationButton("卒業後の7月1日", DebugPathScenario.RoninDay(1, 7, 1), now);
+            DrawDestinationButton("卒業後の2月1日", DebugPathScenario.RoninDay(1, 2, 1), now);
+        }
+
         jump.DaysPerFrame = EditorGUILayout.IntSlider("1フレームの日数", jump.DaysPerFrame, 1, 60);
         jump.AutoDuringJump = EditorGUILayout.Toggle(new GUIContent("ジャンプ中はオート", "OFF にすると判断画面のたびに止まって待つ"), jump.AutoDuringJump);
 
@@ -357,6 +367,78 @@ public class DebugToolsWindow : EditorWindow
             {
                 GameDate.FromAgeDays(targetDays, out targetYear, out targetMonth, out targetDay);
             }
+        }
+    }
+
+
+    // ─── 進路シナリオ ─────────────────────────────────────────────
+    private bool pathScenarioFold = true;
+    private bool presetBlockRunaway = true;
+
+    private void DrawPathScenario(GameState gs, DebugTimeJump jump, DebugAutoPilot pilot)
+    {
+        var sc = DebugPathScenario.I;
+        if (sc == null) return;
+
+        pathScenarioFold = EditorGUILayout.Foldout(pathScenarioFold, "進路シナリオ（浪人・入学の状態まで飛ぶ）", true, EditorStyles.foldoutHeader);
+        if (!pathScenarioFold) return;
+
+        using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            sc.Enabled = EditorGUILayout.Toggle(new GUIContent("シナリオ ON", "ON の間、オート・ジャンプ中の進路の画面と受験の合否を、下の設定どおりにする"), sc.Enabled);
+            using (new EditorGUI.DisabledScope(!sc.Enabled))
+            using (new EditorGUI.IndentLevelScope())
+            {
+                sc.Path = (DebugPathScenario.PathChoice)EditorGUILayout.EnumPopup(new GUIContent("決める進路", "高3の7月と、浪人中の7月の見直しで選ぶ進路。希望と違うと子ストレスが上がるのは本番と同じ"), sc.Path);
+                sc.Exam = (DebugPathScenario.ExamMode)EditorGUILayout.EnumPopup(new GUIContent("受験の結果", "推薦・一般入試（浪人中も）。高校受験はいつもどおり乱数"), sc.Exam);
+                sc.AfterFail = (RetryChoice)EditorGUILayout.EnumPopup("落ちたあと", sc.AfterFail);
+                using (new EditorGUI.DisabledScope(sc.AfterFail != RetryChoice.浪人))
+                {
+                    sc.RoninYears = EditorGUILayout.IntSlider(new GUIContent("浪人する年数", "この年数だけ必ず落とし、そのあとは「受験の結果」に従う"), sc.RoninYears, 0, DebugPathScenario.MaxRoninYears);
+                    sc.Yobikou = EditorGUILayout.Toggle("予備校に通う", sc.Yobikou);
+                }
+            }
+            EditorGUILayout.LabelField("成績は変えず、合否だけを決めます。推薦の出願条件を満たさないときなど、合うカードが選べなければいつものオート（★の希望）になります。", EditorStyles.wordWrappedMiniLabel);
+            if (pilot != null && pilot.ManualPath)
+                EditorGUILayout.HelpBox("「進路の画面はオートにしない」が ON なので、進路の画面で止まります（合否の固定は効きます）。", MessageType.Warning);
+
+            EditorGUILayout.Space(4);
+            EditorGUILayout.LabelField("1クリックで設定してジャンプ", EditorStyles.miniBoldLabel);
+            presetBlockRunaway = EditorGUILayout.ToggleLeft(new GUIContent("家出を止めるも ON にする", "スライダーを動かさないと中1で家出するので、途中で終わらないようにする"), presetBlockRunaway);
+
+            int now = Mathf.FloorToInt(gs.AgeDays);
+            var presets = (DebugPathScenario.Preset[])System.Enum.GetValues(typeof(DebugPathScenario.Preset));
+            using (new EditorGUI.DisabledScope(jump.IsJumping || gs.IsGameOver))
+            {
+                for (int i = 0; i < presets.Length; i += 2)
+                {
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        for (int k = i; k < i + 2 && k < presets.Length; k++)
+                        {
+                            var p = presets[k];
+                            using (new EditorGUI.DisabledScope(PresetDay(p) <= now))
+                            {
+                                if (GUILayout.Button(DebugPathScenario.PresetLabel(p), EditorStyles.miniButton))
+                                    DebugTools.JumpToPathPreset(p, presetBlockRunaway);
+                            }
+                        }
+                    }
+                }
+            }
+            EditorGUILayout.LabelField("0歳からだと1分前後かかります。着いたら手動セーブしておくと、次からはロードで戻れます。", EditorStyles.wordWrappedMiniLabel);
+        }
+    }
+
+    /// <summary>組み合わせの行き先の日（押せるかの判定用。設定は変えない）。</summary>
+    private static int PresetDay(DebugPathScenario.Preset p)
+    {
+        switch (p)
+        {
+            case DebugPathScenario.Preset.浪人中の7月の見直し: return DebugPathScenario.RoninDay(1, 7, 1);
+            case DebugPathScenario.Preset.浪人中の2月の再受験: return DebugPathScenario.RoninDay(1, 2, 1);
+            case DebugPathScenario.Preset.浪人2年目_予備校: return DebugPathScenario.RoninDay(2, 4, 2);
+            default: return DebugPathScenario.RoninDay(1, 4, 2);
         }
     }
 }
