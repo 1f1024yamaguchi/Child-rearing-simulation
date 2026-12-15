@@ -51,6 +51,21 @@ public class AcademicRecord
         }
     }
 
+    /// <summary>
+    /// 評定平均（小数。奨学金の学力の基準に使う。scholarship.md 4章）。高校の平均点 / 20 + 1 を 1.0〜5.0 に収め、
+    /// 現実の評定平均値と同じく小数第1位まで（第2位を四捨五入）。高校のテストが無ければ 0。
+    /// </summary>
+    public float HyoteiAverage
+    {
+        get
+        {
+            float avg = HighSchoolAverage;
+            if (avg < 0) return 0f;
+            float v = UnityEngine.Mathf.Clamp(avg / 20f + 1f, 1f, 5f);
+            return (float)System.Math.Round(v, 1, System.MidpointRounding.AwayFromZero);
+        }
+    }
+
     /// <summary>その年度のテストの平均（在学中の留年判定用）。無ければ -1。</summary>
     public float AverageOfYear(int schoolYear, SchoolStage stage = SchoolStage.高校卒業後)
     {

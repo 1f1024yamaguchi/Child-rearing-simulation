@@ -190,6 +190,24 @@ public class TaxManager : MonoBehaviour, ISaveParticipant
         return annual;
     }
 
+    /// <summary>
+    /// baseYear の所得で決まる住民税の課税標準額（奨学金の算定基準額用。ADR 0058）。ResidentAnnual と同じ材料で出す。
+    /// 記録があればその年の額面・社会保険料・申請した控除、ゲーム開始前の年は今の月給 × 12 の見込み（基礎控除だけ）、給料が無かった年は 0。
+    /// </summary>
+    public int ResidentTaxableBase(ParentRole role, int baseYear)
+    {
+        var rec = Record(role, baseYear, false);
+        if (rec != null && rec.gross > 0)
+            return TaxCalculator.ResidentTaxableBase(table, rec.gross, rec.socialInsurance, ClaimedAmount(role, baseYear, true, null));
+        if (baseYear < 0)
+        {
+            var parent = Household.I != null ? Household.I.Get(role) : null;
+            int g = parent != null ? parent.MonthlySalary * 12 : 0;
+            return TaxCalculator.ResidentTaxableBase(table, g, TaxCalculator.SocialInsurance(table, g), 0);
+        }
+        return 0;
+    }
+
     // ------------------------------------------------------------
     // 控除の候補
     // ------------------------------------------------------------

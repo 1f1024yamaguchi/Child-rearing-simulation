@@ -75,3 +75,4 @@ status: 運用中
 | [0053](0053-month-end-settlement-for-ledger.md) | 家計簿の収支・支出を月末締めで当月に記録する設計への変更 | 採用 |
 | [0056](0056-ronin-yobikou-and-review.md) | 浪人したら予備校に通うかを選ばせ（予備校代・勉強の伸び×1.4）、浪人中の7月に進路を見直せるようにする。専門学校の学費は全分野の平均 | 採用 |
 | [0055](0055-charge-months-and-enrolled-path-condition.md) | 入学金・半期払いを「払う月」つきの支出の段で表し、進路の条件で入学前／在学中を見分ける | 採用 |
+| [0058](0058-scholarship-kijun-from-tax-records.md) | 奨学金の家計の基準を、年収ではなく税金の記録から出す算定基準額（JASSO と同じ式・公表値の基準）で判定する | 採用 |

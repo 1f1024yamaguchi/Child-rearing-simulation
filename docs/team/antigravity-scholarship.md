@@ -1,7 +1,7 @@
 ---
 title: Antigravity 用プロンプト（奨学金：大学の学費／予約採用のイベント／入学後の判定／返済のリザルト）
-updated: 2026-12-09
-status: 依頼前
+updated: 2026-12-14
+status: S1・S2 済み（Claude が実装）。S3 から依頼前
 related: [docs/design/scholarship.md, docs/design/ending.md, docs/design/expenses.md, docs/team/antigravity-ending.md, docs/team/antigravity-life-recorder.md, docs/decisions/0046-scholarship-by-event-with-interest.md]
 ---
 
@@ -71,6 +71,14 @@ docs/design/scholarship.md の 7章、docs/design/school-ownership.md の 2.2、
 
 ### 依頼S2：データ・設定・判定のルール（画面なし）
 
+> **12/14：済み（Claude が実装）。** 下の依頼文から変えたところ：
+> - 家計は年収ではなく **算定基準額**（ADR 0058）。`ScholarshipRules.Screen(kind, kijunGaku, hyoteiAverage, config)`・`TierByKijun`・`CanChooseDaiisshuMax`・`ScreenHeiyo` を足した。算定基準額は `ScholarshipIncome.KijunGaku(今の年 − 1, config)`（中で `TaxManager.ResidentTaxableBase` を使う）。
+> - 第一種の最高月額は「併用の基準を満たす家」だけ（別の年収の値は持たない）。`SnapDaiisshu(wanted, school, canChooseMax, config)` で学校の額に合わせる。
+> - 確かめは ScholarshipManager の右クリックではなく、メニュー **「子育て/奨学金/確認ツール」**（別ウィンドウ。返済・家計の判定・JASSO の返還例との照合の3タブ。再生しなくても使える）（ScholarshipManager は S3 で作るため）。
+> - 第一種の毎月は円未満切り捨て（JASSO と同じ）なので、192万円は **12,307円**（依頼文の 12,308円は誤り）。240万円の第二種は 15年・16,573円・返す合計 2,983,241円。
+> - ファイル：`Core/Scholarship/`（ScholarshipKind・ScholarshipConfig・ScholarshipState・ScholarshipRules・ScholarshipIncome）、`Editor/Scholarship/ScholarshipMenu.cs`・`ScholarshipToolWindow.cs`、`Resources/ScholarshipConfig.asset`。`AcademicRecord.HyoteiAverage`、`TaxCalculator.ResidentTaxableBase`、`TaxManager.ResidentTaxableBase` を足した。
+
+
 ```
 docs/design/scholarship.md の 1・4・5・6章を読んでから作業してください。置き場所は Assets/Yamaguchi/Scripts/Core/Scholarship/。
 
@@ -108,22 +116,22 @@ docs/design/scholarship.md の 2〜4章を読んでから作業してくださ�
    - 置き方は SchoolBootstrap と同じく自動で作る（シーンに置かなくてよい）。
    - MonthTicker.OnMonthChanged で日付を見る：
      ・高3（または高校卒業後2年以内の浪人中）の5月1日 → ScholarshipDialogs.ShowReservation()
-     ・同じ年の9月1日 → 申し込んだ制度ごとに選考（ScholarshipRules.Screen）→ お知らせ（採用候補／不採用と理由）
+     ・同じ年の9月1日 → 申し込んだ制度ごとに選考（ScholarshipRules.Screen。家計は ScholarshipIncome.KijunGaku(今の年 − 1)、評定は AcademicRecord.HyoteiAverage）→ お知らせ（採用候補／不採用と理由）。KijunGaku が -1（TaxManager が無い）ならエラーを出して不採用にしない
      ・3月の終わりに、入学が決まっていなければ予約を「使わなかった」にしてお知らせ
 2. ScholarshipDialogs：scholarship.md 3章の画面0〜4 を順に出す（PathPanelUI.ShowNotice / Show。前の onSelect の中で次を出す）。
    - 組み合わせは 3.1 のとおり自由に選べる。画面3・4の note に、それまでの選択を合わせた「毎月入る合計」「卒業までに借りる合計」を出す。
    - 最後に確認の画面（［申し込む］［最初から選び直す］）。選び直すと画面1からやり直し、それまでの選択は捨てる。
    - 1つだけ申し込む・どれも申し込まない、も選べること（全部「申し込まない」なら確認の画面で「奨学金を使わない」と出す）。
-   - 9月の選考で第一種＋第二種の併用は併用の年収の境目も見る（4章）。超えていて、それぞれ単独なら通るときは、第一種／第二種のどちらか1つを選ぶ画面を出す（決めなかったら第一種）。
-   - 各選択肢の note に、年収・評定から見た「通らないかも」の理由、第二種は額ごとの返す合計の目安（ScholarshipRules.Preview）を出す。
-   - 条件を満たしていなくても申し込める。押せなくするのは「第一種の最高月額で年収が条件より高いとき」だけ（理由を note に）。
+   - 9月の選考で第一種＋第二種の併用は ScholarshipRules.ScreenHeiyo で併用の基準も見る（4章）。超えていて、それぞれ単独なら通るときは、第一種／第二種のどちらか1つを選ぶ画面を出す（決めなかったら第一種）。
+   - 各選択肢の note に、算定基準額（前の年の所得）・評定から見た「通らないかも」の理由、第二種は額ごとの返す合計の目安（ScholarshipRules.Preview）を出す。
+   - 条件を満たしていなくても申し込める。押せなくするのは「第一種の最高月額で ScholarshipRules.CanChooseDaiisshuMax が false のとき」だけ（理由を note に）。
    - 文と画像の EventData の id：scholar_intro / scholar_kyufu / scholar_daiisshu / scholar_dainishu / scholar_zogaku /
      scholar_result_pass / scholar_result_fail / scholar_unused（無いときはコードの既定の文）。
 3. デバッグ：右クリック「Debug/今すぐ予約の案内」「Debug/今すぐ選考」。
 4. セーブ・ロードで、申し込み内容・選考結果が残ること。
 ```
 
-**確認（S3）**：高3の5月にパネルが順に出る → 年収が高いと給付型の note に「通らない可能性が高い」→ 9月に結果が出る（評定が低いと第一種が不採用・理由つき）→ 就職を選ぶと3月に「使わなかった」。
+**確認（S3）**：高3の5月にパネルが順に出る → 収入が高いと給付型の note に「通らない可能性が高い」→ 9月に結果が出る（評定が低いと第一種が不採用・理由つき）→ 就職を選ぶと3月に「使わなかった」。
 
 ### 依頼S4：入学後（振り込み・併給調整・減免・在学採用・判定）
 
@@ -137,7 +145,7 @@ docs/design/scholarship.md の 5章を読んでから作業してください。
 4. 授業料等減免：給付型の区分に応じて、S1 の授業料・入学金・施設設備費を covers で肩代わりする（既存の支援制度の covers と同じ仕組み）。
    1年目に3月で払った入学金と前期分は、5月1日に区分の割合で戻す（家計簿は 支援制度「授業料等減免（還付）」）。
 5. 在学採用：1年生の4月1日に、予約していない・不採用だった制度があれば、3章と同じ画面をもう一度出す（その年の9月に選考せず、すぐ判定して翌月から）。
-6. 毎年10月1日：給付型の区分を年収で見直し、変わったらお知らせ。対象外になったら止める。
+6. 毎年10月1日：給付型の区分を算定基準額（ScholarshipIncome.KijunGaku(今の年 − 1)・TierByKijun）で見直し、変わったらお知らせ。対象外になったら止める。
 7. 毎年3月の終わり：給付型の判定（YearEndReview）。警告・停止・廃止のお知らせ。廃止（返還あり）はその年度にもらった給付型を引く（家計簿は 奨学金「給付型の返還」）。
    PathSystem.OnRepeatYear で給付型を廃止。
 8. 巣立ち・家出・家計破綻で止める（それ以降は振り込まない）。
@@ -164,8 +172,8 @@ docs/design/scholarship.md の 6章、docs/design/result-scene.md を読んで�
 
 | 依頼 | 内容 | 状態 |
 |---|---|---|
-| S1 | 大学の学費（国公立・私立） | 未依頼（P1 のあと） |
-| S2 | データ・設定・ルール | 未依頼 |
+| S1 | 大学の学費（国公立・私立） | 済み（12/09・Claude） |
+| S2 | データ・設定・ルール | 済み（12/14・Claude。算定基準額で判定＝ADR 0058） |
 | S3 | 予約採用のイベントと選考 | 未依頼（S2 のあと） |
 | S4 | 入学後 | 未依頼（S1・S3 のあと） |
 | S5 | リザルト・できごと | 未依頼（S4 のあと。できごとは L1 のあと） |

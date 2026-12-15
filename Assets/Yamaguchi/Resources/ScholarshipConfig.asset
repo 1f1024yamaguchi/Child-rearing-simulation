@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8176d8529e26364c92577807a4376dc, type: 3}
+  m_Name: ScholarshipConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ScholarshipConfig
+  kijunRate: 0.06
+  adjustmentDeductionPerPerson: 1500
+  kijunRoundUnit: 100
+  kyufuTierLimits: 640000000064000064c80000
+  daiisshuKijunLimit: 189400
+  dainishuKijunLimit: 381500
+  heiyoKijunLimit: 164600
+  daiisshuHyoteiLine: 3.5
+  dainishuHyoteiLine: 3
+  schools:
+  - school: 0
+    kyufuMonthly: 107200002c4c000048260000
+    tuitionReductionCap: 535800
+    entranceReductionCap: 282000
+    daiisshuMonthlyOptions: 204e000030750000c8af0000
+    daiisshuAdjustedByTier: 00000000000000004c4f0000
+  - school: 1
+    kyufuMonthly: 9c9500000064000000320000
+    tuitionReductionCap: 700000
+    entranceReductionCap: 260000
+    daiisshuMonthlyOptions: 204e000030750000409c0000f0d20000
+    daiisshuAdjustedByTier: 0000000000000000c4540000
+  - school: 2
+    kyufuMonthly: 9c9500000064000000320000
+    tuitionReductionCap: 590000
+    entranceReductionCap: 160000
+    daiisshuMonthlyOptions: 204e000030750000409c000008cf0000
+    daiisshuAdjustedByTier: 0000000000000000c4540000
+  reductionRates:
+  - 1
+  - 0.6666667
+  - 0.33333334
+  dainishuMonthlyOptions: 3075000050c3000080380100a0860100c0d40100
+  dainishuAnnualRate: 0.03
+  zogakuRateExtra: 0.001
+  zogakuOptions: a0860100e093040020a10700
+  repaymentTable:
+  - totalUpTo: 200000
+    baseAmount: 30000
+  - totalUpTo: 400000
+    baseAmount: 40000
+  - totalUpTo: 500000
+    baseAmount: 50000
+  - totalUpTo: 600000
+    baseAmount: 60000
+  - totalUpTo: 700000
+    baseAmount: 70000
+  - totalUpTo: 900000
+    baseAmount: 80000
+  - totalUpTo: 1100000
+    baseAmount: 90000
+  - totalUpTo: 1300000
+    baseAmount: 100000
+  - totalUpTo: 1500000
+    baseAmount: 110000
+  - totalUpTo: 1700000
+    baseAmount: 120000
+  - totalUpTo: 1900000
+    baseAmount: 130000
+  - totalUpTo: 2100000
+    baseAmount: 140000
+  - totalUpTo: 2300000
+    baseAmount: 150000
+  - totalUpTo: 2500000
+    baseAmount: 160000
+  - totalUpTo: 3400000
+    baseAmount: 170000
+  repaymentOverDivisor: 20
+  repaymentStartMonthsAfter: 7
+  kyufuWarningGradeLine: 40
+  kyufuAbolishGradeLine: 20
+  warningsToSuspend: 2
+  warningsToAbolish: 3
+  reservationDate:
+    month: 5
+    day: 1
+  screeningDate:
+    month: 9
+    day: 1
+  tierReviewDate:
+    month: 10
+    day: 1
+  yearEndReviewMonth: 3
+  reservationYearsAfterGraduation: 2

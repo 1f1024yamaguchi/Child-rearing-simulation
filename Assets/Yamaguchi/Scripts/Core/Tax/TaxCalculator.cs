@@ -83,10 +83,27 @@ public static class TaxCalculator
         int income = SalaryIncome(t, annualGross);
         if (income <= t.residentNonTaxableIncome) return 0;
 
-        long taxable = (long)income - annualSocialInsurance - t.residentBasicDeduction - extraDeductions;
-        taxable = System.Math.Max(0L, taxable / 1000 * 1000);
+        long taxable = ResidentTaxable(t, income, annualSocialInsurance, extraDeductions);
         long tax = (long)(taxable * (double)t.residentRate) / 100 * 100 + t.residentPerCapita;
         return (int)System.Math.Min(tax, int.MaxValue);
+    }
+
+    /// <summary>
+    /// 住民税の課税標準額（所得 − 社会保険料 − 基礎控除 − 申請した控除。1000円未満切り捨て）。
+    /// 非課税（所得が residentNonTaxableIncome 以下）なら 0。奨学金の算定基準額に使う（ADR 0058）。
+    /// </summary>
+    public static int ResidentTaxableBase(TaxTable t, int annualGross, int annualSocialInsurance, int extraDeductions)
+    {
+        if (t == null || annualGross <= 0) return 0;
+        int income = SalaryIncome(t, annualGross);
+        if (income <= t.residentNonTaxableIncome) return 0;
+        return (int)System.Math.Min(ResidentTaxable(t, income, annualSocialInsurance, extraDeductions), int.MaxValue);
+    }
+
+    private static long ResidentTaxable(TaxTable t, int income, int annualSocialInsurance, int extraDeductions)
+    {
+        long taxable = (long)income - annualSocialInsurance - t.residentBasicDeduction - extraDeductions;
+        return System.Math.Max(0L, taxable / 1000 * 1000);
     }
 
     /// <summary>医療費控除の額。医療費 −（floor か 所得 × 率 の少ない方）、上限あり。</summary>
