@@ -47,7 +47,7 @@ public class TitleMenuUI : MonoBehaviour
 
     private void Start()
     {
-        bool hasSave = SaveSystem.HasAnySave();
+        bool hasSave = SaveSystem.HasAnyLoadable();   // 読めないセーブ（古い・新しすぎる）だけなら「続きから」は押せない
 
         if (continueButton != null) continueButton.interactable = hasSave;
         RefreshRecordsButton();
@@ -177,7 +177,7 @@ public class TitleMenuUI : MonoBehaviour
         }
         else
         {
-            Select(SaveSystem.HasAnySave() ? continueButton : newGameButton);
+            Select(SaveSystem.HasAnyLoadable() ? continueButton : newGameButton);
         }
     }
 

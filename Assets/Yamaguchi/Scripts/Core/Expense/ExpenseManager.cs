@@ -132,27 +132,41 @@ public class ExpenseManager : MonoBehaviour, ISaveParticipant
     {
         covered = 0;
         if (tier == null) return 0;
-        int baseCost = Mathf.Max(0, tier.monthlyCost);
+        int baseCost = Mathf.Max(0, BaseCostOf(item, tier));
         if (baseCost == 0 || item == null) return baseCost;
 
         covered = Mathf.Min(baseCost, CalcCovered(item, baseCost, ctx));
         return baseCost - covered;
     }
 
+    /// <summary>
+    /// 段の額（肩代わりの前）。専門学校の入学金・学費は、子どもの夢ごとの学費表（SenmonFeeTable）に値があればそれを使う（ADR 0062）。
+    /// </summary>
+    public static int BaseCostOf(ExpenseItem item, CostTier tier)
+    {
+        if (tier == null) return 0;
+        if (SenmonFeeTable.TryOverride(item, out int amount)) return amount;
+        return tier.monthlyCost;
+    }
+
     /// <summary>受給中の制度の covers のうち、この支出・今日に当てはまるものの肩代わり額の合計。</summary>
     private static int CalcCovered(ExpenseItem item, int baseCost, GameContext ctx)
     {
-        if (SupportManager.I == null) return 0;
         int today = ctx != null ? ctx.ChildAgeDays : 0;
         int sum = 0;
-        foreach (var scheme in SupportManager.I.CoveringSchemes())
+        if (SupportManager.I != null)
         {
-            foreach (var cover in scheme.covers)
+            foreach (var scheme in SupportManager.I.CoveringSchemes())
             {
-                if (cover == null || !cover.Targets(item) || !cover.Contains(today)) continue;
-                sum += cover.CoveredAmount(baseCost);
+                foreach (var cover in scheme.covers)
+                {
+                    if (cover == null || !cover.Targets(item) || !cover.Contains(today)) continue;
+                    sum += cover.CoveredAmount(baseCost);
+                }
             }
         }
+        // 給付型奨学金の授業料等減免（scholarship.md 5.1）。制度アセットではなく区分で額が決まるので、ScholarshipManager に聞く
+        if (ScholarshipManager.I != null) sum += ScholarshipManager.I.CoveredAmount(item, baseCost);
         return sum;
     }
 

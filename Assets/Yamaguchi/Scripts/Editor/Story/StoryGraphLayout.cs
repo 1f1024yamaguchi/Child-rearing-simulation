@@ -10,9 +10,9 @@ using UnityEngine;
 /// </summary>
 public static class StoryGraphLayout
 {
-    public enum NodeKind { Event, Flag, Career, AnyDream, Tutorial }
-    public enum EdgeKind { Schedule, History, SetFlag, ClearFlag, LookFlag, Dream, ShowStory }
-    public enum Mode { All, Flag, Event, Career }
+    public enum NodeKind { Event, Flag, Career, AnyDream, Tutorial, Trait, Lesson }
+    public enum EdgeKind { Schedule, History, SetFlag, ClearFlag, LookFlag, Dream, ShowStory, AddTrait, LookTrait, TraitBonus, JoinLesson, LeaveLesson, LookLesson }
+    public enum Mode { All, Flag, Event, Career, Trait, Lesson }
 
     public class Node
     {
@@ -106,6 +106,8 @@ public static class StoryGraphLayout
         Node FlagNode(StoryFlag f) => f == null ? null : Get(f, NodeKind.Flag, string.IsNullOrEmpty(f.displayName) ? f.id : f.displayName);
         Node CareerNode(CareerDefinition c) => c == null ? null : Get(c, NodeKind.Career, "夢：" + c.DisplayNameOrName);
         Node TutNode(TutorialData t) => t == null ? null : Get(t, NodeKind.Tutorial, t.name);
+        Node TraitNode(TraitDefinition t) => t == null ? null : Get(t, NodeKind.Trait, string.IsNullOrEmpty(t.displayName) ? t.name : t.displayName);
+        Node LessonNode(LessonDefinition l) => l == null ? null : Get(l, NodeKind.Lesson, l.DisplayNameOrName);
 
         var events = EventRegistry.All();
         foreach (var ev in events)
@@ -137,6 +139,9 @@ public static class StoryGraphLayout
                                     Link(en, tn, EdgeKind.Schedule, $"{cl}・{ef.days}日後");
                                 break;
                             case EffectKind.ShowStory: Link(en, TutNode(ef.asset as TutorialData), EdgeKind.ShowStory, cl); break;
+                            case EffectKind.AddTrait: Link(en, TraitNode(ef.asset as TraitDefinition), EdgeKind.AddTrait, cl); break;
+                            case EffectKind.JoinLesson: Link(en, LessonNode(ef.asset as LessonDefinition), EdgeKind.JoinLesson, cl); break;
+                            case EffectKind.LeaveLesson: Link(en, LessonNode(ef.asset as LessonDefinition), EdgeKind.LeaveLesson, cl + "（やめる）"); break;
                         }
                     }
                 }
@@ -150,6 +155,11 @@ public static class StoryGraphLayout
                         Link(FlagNode(FlagOf(sfc.flag)), en, EdgeKind.LookFlag, sfc.isSet ? "" : "立っていない");
                     else if (c is ChoiceHistoryCondition h && h.targetEvent != null && h.targetEvent != ev && map.TryGetValue(h.targetEvent, out var src))
                         Link(src, en, EdgeKind.History, HistoryLabel(h));
+                    else if (c is TraitCondition tc && tc.trait != null)
+                        Link(TraitNode(tc.trait), en, EdgeKind.LookTrait, tc.mustHave ? "" : "持っていない")
+                    ;
+                    else if (c is RequirementCondition rc && rc.requirement is LessonRequirementSO lrq && lrq.lesson != null)
+                        Link(LessonNode(lrq.lesson), en, EdgeKind.LookLesson, lrq.mode == LessonRequirementSO.Mode.通っていない ? "通っていない" : (lrq.minMonths > 0 ? lrq.minMonths + "か月以上" : ""));
                     else if (c is DreamCondition dc)
                     {
                         Node from;
@@ -184,7 +194,16 @@ public static class StoryGraphLayout
 
         foreach (var c in StoryIndex.Careers())
         {
-            if (c == null || c.requirements == null) continue;
+            if (c == null) continue;
+            if (c.traitBonuses != null)
+                foreach (var tb in c.traitBonuses)
+                    if (tb != null && tb.trait != null)
+                        Link(TraitNode(tb.trait), Get(c, NodeKind.Career, "職業：" + c.DisplayNameOrName), EdgeKind.TraitBonus, "+" + tb.bonus.ToString("0.#"));
+            if (c.requirements != null)
+                foreach (var r0 in c.requirements)
+                    if (r0 is LessonRequirementSO lr0 && lr0.lesson != null)
+                        Link(LessonNode(lr0.lesson), Get(c, NodeKind.Career, "職業：" + c.DisplayNameOrName), EdgeKind.LookLesson, "職業の条件");
+            if (c.requirements == null) continue;
             foreach (var r in c.requirements)
                 if (r is StoryFlagRequirementSO fr && fr.flag != null)
                     Link(FlagNode(FlagOf(fr.flag)), Get(c, NodeKind.Career, "職業：" + c.DisplayNameOrName), EdgeKind.LookFlag, fr.mustBeSet ? "職業の条件" : "立っていない");
@@ -229,6 +248,8 @@ public static class StoryGraphLayout
             while (queue.Count > 0)
             {
                 var n = queue.Dequeue();
+                // 職業・「夢が決まった」は、多くのイベントが共有する出入口。起点でなければ、ここから先へは広げない
+                if (n != seed && (n.kind == NodeKind.Career || n.kind == NodeKind.AnyDream)) continue;
                 foreach (var e in n.outEdges) if (keep.Add(e.to)) queue.Enqueue(e.to);
                 foreach (var e in n.inEdges) if (keep.Add(e.from)) queue.Enqueue(e.from);
             }
@@ -282,14 +303,14 @@ public static class StoryGraphLayout
                     float a = e.from.age;
                     if (e.kind == EdgeKind.Schedule && e.from.asset is EventData && TryDays(e.label, out int days)) a += days / 365f;
                     // 続き・フラグ：一番早い元（どれか1つから来れば出る）。条件：一番遅い元（そろってから出る）
-                    bool earliest = e.kind == EdgeKind.Schedule || e.kind == EdgeKind.SetFlag || e.kind == EdgeKind.ClearFlag || n.kind == NodeKind.Flag;
+                    bool earliest = e.kind == EdgeKind.Schedule || e.kind == EdgeKind.SetFlag || e.kind == EdgeKind.ClearFlag || n.kind == NodeKind.Flag || n.kind == NodeKind.Trait || n.kind == NodeKind.Lesson;
                     if (float.IsNaN(best)) best = a;
                     else best = earliest ? Mathf.Min(best, a) : Mathf.Max(best, a);
                 }
                 if (float.IsNaN(best))
                 {
                     // 元が無い：フラグなら見ている先の少し前に置く
-                    if (n.kind == NodeKind.Flag && n.outEdges.Count > 0)
+                    if ((n.kind == NodeKind.Flag || n.kind == NodeKind.Trait || n.kind == NodeKind.Lesson) && n.outEdges.Count > 0)
                     {
                         float m = float.MaxValue;
                         foreach (var e in n.outEdges) m = Mathf.Min(m, e.to.age);

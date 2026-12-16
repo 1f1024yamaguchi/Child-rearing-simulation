@@ -16,7 +16,7 @@ using Mode = StoryGraphLayout.Mode;
 /// </summary>
 public class StoryGraphTab
 {
-    private static readonly string[] ModeNames = { "全部", "フラグから", "イベントから", "夢の職業から" };
+    private static readonly string[] ModeNames = { "全部", "フラグから", "イベントから", "夢の職業から", "特性から", "通い事から" };
 
     private readonly StoryGraphLayout.Filter filter = new StoryGraphLayout.Filter();
     private float pxPerYear = 120f;
@@ -35,6 +35,8 @@ public class StoryGraphTab
     private static readonly Color DreamColor = new Color(0.3f, 0.55f, 0.9f);
     private static readonly Color TutorialColor = new Color(0.6f, 0.4f, 0.8f);
     private static readonly Color LineColor = new Color(0.75f, 0.75f, 0.75f);
+    private static readonly Color TraitColor = new Color(0.2f, 0.7f, 0.7f);
+    private static readonly Color LessonColor = new Color(0.85f, 0.5f, 0.25f);
 
     public void Draw(Rect windowRect)
     {
@@ -96,6 +98,12 @@ public class StoryGraphTab
                     var cs = new List<CareerDefinition>(StoryIndex.Careers());
                     cs.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                     filter.seed = Pick(filter.seed, cs, c => c.DisplayNameOrName);
+                    break;
+                case Mode.Trait:
+                    filter.seed = Pick(filter.seed, StoryIndex.Traits(), t => string.IsNullOrEmpty(t.displayName) ? t.name : t.displayName);
+                    break;
+                case Mode.Lesson:
+                    filter.seed = Pick(filter.seed, StoryIndex.Lessons(), l => l.DisplayNameOrName);
                     break;
                 default:
                     filter.linkedOnly = EditorGUILayout.ToggleLeft("つながりのあるイベントだけ", filter.linkedOnly, GUILayout.Width(170));
@@ -180,6 +188,8 @@ public class StoryGraphTab
             case NodeKind.Event: accent = (n.asset as EventData) != null && ((EventData)n.asset).category == EventCategory.Merit ? MeritColor : DemeritColor; break;
             case NodeKind.Flag: accent = FlagColor; break;
             case NodeKind.Tutorial: accent = TutorialColor; break;
+            case NodeKind.Trait: accent = TraitColor; break;
+            case NodeKind.Lesson: accent = LessonColor; break;
             default: accent = DreamColor; break;
         }
 
@@ -204,7 +214,7 @@ public class StoryGraphTab
                 break;
             default:
                 EditorGUI.DrawRect(new Rect(r.x, r.y, r.width, 3), accent);
-                GUI.Label(new Rect(r.x + 4, r.y + 4, r.width - 8, 20), "[" + text + "]", CenteredMini);
+                GUI.Label(new Rect(r.x + 4, r.y + 4, r.width - 8, 20), Bracket(n.kind, text), CenteredMini);
                 break;
         }
     }
@@ -276,7 +286,7 @@ public class StoryGraphTab
                 if (GUILayout.Button("開く", EditorStyles.miniButton, GUILayout.Width(50))) Open(selected);
             if (GUILayout.Button("ここから辿る", EditorStyles.miniButton, GUILayout.Width(80)) && selected.asset != null)
             {
-                filter.mode = selected.kind == NodeKind.Flag ? Mode.Flag : selected.kind == NodeKind.Career ? Mode.Career : Mode.Event;
+                filter.mode = ModeOf(selected.kind);
                 filter.seed = selected.asset;
                 dirty = true;
             }
@@ -285,7 +295,7 @@ public class StoryGraphTab
 
     private static void DrawLegend()
     {
-        EditorGUILayout.LabelField("実線→ 続きの予約（○日後）／フラグを立てる・消す　点線→ 前の選択を条件・フラグや夢を見る　（ ）フラグ　[ ] 夢・職業・チュートリアル　◆ 決まった日　左の帯：緑＝メリット・赤＝デメリット", EditorStyles.wordWrappedMiniLabel);
+        EditorGUILayout.LabelField("実線→ 続きの予約（○日後）／フラグを立てる・消す　点線→ 前の選択を条件・フラグや夢を見る　（ ）フラグ　[ ] 夢・職業・チュートリアル　〈 〉特性（水色の線＝付ける・持っているを見る・職業の加点）　《 》通い事（オレンジの線）　◆ 決まった日　左の帯：緑＝メリット・赤＝デメリット", EditorStyles.wordWrappedMiniLabel);
     }
 
     // ─── 開く ─────────────────────────────────
@@ -303,6 +313,28 @@ public class StoryGraphTab
     // ─── 小物 ─────────────────────────────────
     private static Rect Offset(Rect r, Vector2 o) => new Rect(r.x + o.x, r.y + o.y, r.width, r.height);
 
+    private static string Bracket(NodeKind k, string text)
+    {
+        switch (k)
+        {
+            case NodeKind.Trait: return "〈" + text + "〉";
+            case NodeKind.Lesson: return "《" + text + "》";
+            default: return "[" + text + "]";
+        }
+    }
+
+    private static Mode ModeOf(NodeKind k)
+    {
+        switch (k)
+        {
+            case NodeKind.Flag: return Mode.Flag;
+            case NodeKind.Career: return Mode.Career;
+            case NodeKind.Trait: return Mode.Trait;
+            case NodeKind.Lesson: return Mode.Lesson;
+            default: return Mode.Event;
+        }
+    }
+
     private static bool IsNeighbor(Node a, Node b)
     {
         foreach (var e in a.outEdges) if (e.to == b) return true;
@@ -310,7 +342,7 @@ public class StoryGraphTab
         return false;
     }
 
-    private static bool IsDashed(EdgeKind k) => k == EdgeKind.History || k == EdgeKind.LookFlag || k == EdgeKind.Dream;
+    private static bool IsDashed(EdgeKind k) => k == EdgeKind.History || k == EdgeKind.LookFlag || k == EdgeKind.Dream || k == EdgeKind.LookTrait || k == EdgeKind.TraitBonus || k == EdgeKind.LookLesson;
 
     private static Color EdgeColor(EdgeKind k)
     {
@@ -321,6 +353,12 @@ public class StoryGraphTab
             case EdgeKind.ClearFlag: return DemeritColor;
             case EdgeKind.Dream: return DreamColor;
             case EdgeKind.ShowStory: return TutorialColor;
+            case EdgeKind.AddTrait:
+            case EdgeKind.LookTrait:
+            case EdgeKind.TraitBonus: return TraitColor;
+            case EdgeKind.JoinLesson:
+            case EdgeKind.LookLesson: return LessonColor;
+            case EdgeKind.LeaveLesson: return DemeritColor;
             default: return LineColor;
         }
     }

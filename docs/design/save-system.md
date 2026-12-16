@@ -1,6 +1,6 @@
 ---
 title: セーブ機能（続きから遊べるようにする）
-updated: 2026-12-08
+updated: 2026-12-16
 status: 実装済み（2枠・ISaveParticipant）
 related: [docs/team/antigravity-save-system.md, docs/design/title-screen.md, docs/decisions/0019-two-save-slots.md, docs/code/architecture.md, docs/design/support-apply.md, docs/design/calendar-system.md, docs/design/food-system.md, docs/team/agreements-needed.md]
 ---
@@ -138,3 +138,13 @@ public class SaveSection { public string key; public string json; }
 
 - ~~自動セーブ・続きからの画面・セーブ枠~~ → 3章で決定（2026-10-09）。
 - ~~タイトル画面の作り~~ → [title-screen.md](title-screen.md)（2026-10-14）。
+
+---
+
+## 6. 読めない古いセーブ（A9・2026-12-16）
+
+- `SaveData.CurrentVersion = 2`。新しく書くセーブの `version` は 2。
+- 読めないセーブ（`SaveSystem.IsLoadable`）：①版が今より大きい ②ゴールを記録していない古いセーブで18歳4月1日以上（読むと次の日に終わる）。ゴールを持つ版 1 のセーブは読める。
+- タイトル画面：読めない枠のカードは押せず、保存日時の欄に理由を出す。2枠とも読めなければ「続きから」を押せない（`SaveSystem.HasAnyLoadable`）。`Load()`（枠なし）は読める枠のうち新しいほうを選ぶ。
+- ファイルは消さない。理由と採らなかった案は [ADR 0061](../decisions/0061-unloadable-old-saves.md)。
+- 確認（プレイモード）：判定の6パターン、2枠の組み合わせ（古い枠が新しくても読める枠を選ぶ・両方古いと続きからが押せない）。タイトル画面の見た目は目で見ていない。

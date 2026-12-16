@@ -1,6 +1,6 @@
 ---
 title: 大学だけ「国公立／私立」で選ぶ（高校は私立ベース・入学金だけ）
-updated: 2026-12-09
+updated: 2026-12-16
 status: 大学の国公立／私立・高校の入学金・大学の学費は実装済み（2026-12-09）。専門学校の分野（4章）と奨学金の3組（2.3）は未実装。数値はたたき台
 related: [docs/design/ending.md, docs/design/scholarship.md, docs/design/expenses.md, docs/team/antigravity-school-ownership.md, docs/decisions/0047-public-private-schools.md]
 ---
@@ -83,7 +83,9 @@ related: [docs/design/ending.md, docs/design/scholarship.md, docs/design/expense
 
 ## 4. 専門学校（職業ごとの専門学校の平均の学費）
 
-> **2026-12-09：まずは全分野の平均で実装**（入学金 186,000円・学費 年1,138,000円。`Expense_SenmonEntrance`・`Expense_SenmonTuition`）。職業ごとに変える手順は [ADR 0056](../decisions/0056-ronin-yobikou-and-review.md) の「結果・影響」。下の 4.1〜4.3（分野を選ぶ画面・SenmonField）はまだ作っていない。
+> **2026-12-16：分野を選ぶ画面は作らないことにした（[ADR 0062](../decisions/0062-senmon-fee-by-dream.md)）。** 学費は子どもの夢（職業）ごとの学費表 `Resources/SenmonFeeTable` から決め、無い・0 なら全分野の平均。編集はメニュー「子育て/数値の調整」のタブ「専門学校の学費」。下の 4.1・4.3（分野を選ぶ画面・SenmonField）は採らない。4.2 の表は学費表の初期値に使った。調べる人向けの手順は [../team/senmon-fee-research.md](../team/senmon-fee-research.md)。
+>
+> 2026-12-09：まずは全分野の平均で実装（入学金 186,000円・学費 年1,138,000円。`Expense_SenmonEntrance`・`Expense_SenmonTuition`）。職業ごとに変える手順は [ADR 0056](../decisions/0056-ronin-yobikou-and-review.md) の「結果・影響」。下の 4.1〜4.3（分野を選ぶ画面・SenmonField）はまだ作っていない。
 
 専門学校は **分野（＝目指す職業）ごとに学費が違う** ので、職業ごとの専門学校の平均にする（2026-11-25 決定）。
 
@@ -127,7 +129,7 @@ related: [docs/design/ending.md, docs/design/scholarship.md, docs/design/expense
 | 就学支援金の上限（月 38,100円） | `Data/Supports/Support_HSTuitionSupport` の covers |
 | 国公立大学の合格ライン（今の大学＋15） | 国公立大学の `PathDefinition` の passLine |
 | 大学の学費 | 大学の学費の ExpenseItem（国公立・私立） |
-| 専門学校の分野ごとの学費・年数 | 各 `SenmonField` のアセット |
+| 専門学校の職業ごとの学費 | `Resources/SenmonFeeTable`（ADR 0062）。年数は専門学校の `PathDefinition.years` |
 | 奨学金の額・条件 | `ScholarshipConfig`（scholarship.md 8章） |
 
 ## 6. 決めないといけないこと

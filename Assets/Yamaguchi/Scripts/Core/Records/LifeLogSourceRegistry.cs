@@ -19,6 +19,7 @@ public static class LifeLogSourceRegistry
             new DeficitLogSource(),
             new DreamLogSource(),
             new PathLogSource(),
+            new ScholarshipLogSource(),
         };
     }
 }

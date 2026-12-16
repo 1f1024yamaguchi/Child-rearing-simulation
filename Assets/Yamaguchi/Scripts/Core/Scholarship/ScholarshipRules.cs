@@ -239,6 +239,8 @@ public static class ScholarshipRules
     /// 返済の計画（scholarship.md 6章）。給付型は返さないので null。
     /// 第一種：毎月 = 合計 ÷ 回数（円未満切り捨て。端数は最後の回で調整）。
     /// 第二種・入学時特別増額：元利均等（月利 = 年利/12）。毎月の利息は円未満切り捨て、最後の回で残りを払う。
+    /// 有利子は、借り終わってから返し始めるまで（graceInterestMonths）の単利の利息を元金に足してから割る（JASSO の返還例に合わせた近似）。
+    /// 返す年数は借りた合計（利息を足す前）で決める。
     /// </summary>
     public static RepaymentPlan Plan(ScholarshipKind kind, long totalBorrowed, ScholarshipConfig c)
     {
@@ -261,13 +263,16 @@ public static class ScholarshipRules
 
         float annual = c.dainishuAnnualRate + (kind == ScholarshipKind.NyugakuZogaku ? c.zogakuRateExtra : 0f);
         p.annualRate = annual;
-        double i = annual / 12.0;
+        double rate = Math.Round((double)annual, 6);   // float の誤差（0.03 が 0.0299999…）で1円ずれないように
+        double i = rate / 12.0;
+        long grace = (long)Math.Floor(totalBorrowed * rate * Math.Max(0, c.graceInterestMonths) / 12.0 + 1e-6);
+        long principal = totalBorrowed + grace;
         long pay = i <= 0
-            ? totalBorrowed / n
-            : (long)Math.Floor(totalBorrowed * i / (1.0 - Math.Pow(1.0 + i, -n)));
+            ? principal / n
+            : (long)Math.Floor(principal * i / (1.0 - Math.Pow(1.0 + i, -n)));
 
         // 1回ずつ返して、最後の回の額と利息の合計を出す
-        long balance = totalBorrowed, interestSum = 0, last = pay;
+        long balance = principal, interestSum = 0, last = pay;
         for (int k = 1; k <= n; k++)
         {
             long it = (long)Math.Floor(balance * i);
@@ -278,8 +283,9 @@ public static class ScholarshipRules
         }
         p.monthly = (int)pay;
         p.lastMonthly = (int)last;
-        p.interest = interestSum;
-        p.totalRepay = totalBorrowed + interestSum;
+        p.graceInterest = grace;
+        p.interest = interestSum + grace;
+        p.totalRepay = totalBorrowed + p.interest;
         return p;
     }
 

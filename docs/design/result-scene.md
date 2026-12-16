@@ -1,6 +1,6 @@
 ---
 title: リザルト画面を end シーンで出す（巣立ち・家出・家計破綻）と育成記録への保存
-updated: 2026-12-08
+updated: 2026-12-16
 status: 実装済み（2026-11-18。振り返りのグラフ・家計・親の20年・できごとは LifeRecorder 待ちで隠している）
 related: [docs/design/ending.md, docs/team/antigravity-result-scene.md, docs/design/title-screen.md, docs/decisions/0020-ending-on-leaving-home.md, docs/decisions/0024-bankruptcy-and-game-end-reasons.md]
 ---
@@ -81,11 +81,15 @@ end シーン
 | `totalSupport` | 受け取った支援の合計 | `Ledger.I.TotalSupport` |
 | `totalIncome` | 親が稼いだお金の合計 | `Ledger.I` の年ごとのまとめ（`YearSummary(age).income`）を0歳〜今の歳まで足す |
 | `finalMoney` | 最終の所持金（マイナスもありうる） | GameState.Money |
-| `totalScholarship` | 借りた奨学金の合計（今は 0。依頼7 で埋める） | — |
+| `totalScholarship` | 借りた奨学金の合計（第一種＋第二種＋入学時特別増額） | `ScholarshipManager.State.TotalBorrowed` |
+| `totalKyufu` | もらった給付型奨学金（返さなくてよい。廃止で返した分は引く） | `ScholarshipManager.State.TotalReceived` |
+| `loans` / `repaymentStartMonthsAfter` | 借りた種類ごとの返済の見込み（毎月・年数・返す合計・利息）／返し始めるのは卒業の何か月後か | `ScholarshipRules.Plan`（[scholarship.md](scholarship.md) 6章） |
 | `grade` / `health` / `childStress` | 最終の成績・体調・子ストレス | ChildStatus（子ストレスは今 RunawayWatcher が見ている値と同じもの） |
 | `hobby` / `hobbyLevel` | 趣味と熟練度 | ChildStatus |
 | `traits` | 特性の表示名のリスト | ChildStatus |
 | `epilogue` | エピローグの文（今は空） | — |
+
+> `totalIncome` は家計簿の入金の合計から奨学金（借りた分・給付型）を引いた値（2026-12-16。奨学金は「稼いだお金」ではない）。
 
 > 合計は Ledger に窓口がすでにある（`TotalChildCost`・`TotalSupport`）。`totalIncome` だけ足し算が要る。Ledger に窓口を足すのではなく、Builder の中で足す。
 

@@ -168,6 +168,8 @@ public class ResultScreenUI : MonoBehaviour
         SetRow("sec_money/row_deficit", $"{r.deficitMonths}か月", r.deficitMonths > 0);
         SetRow("sec_money/row_finalMoney", Man(r.finalMoney), true);
 
+        ShowScholarship(r);
+
         bool canOpenLedger = Ledger.I.HasData || (r.ledgerYears != null && r.ledgerYears.Count > 0);
         SetActive("sec_money/btn_open_ledger_row", canOpenLedger);
         BindMoneyLedgerButton();
@@ -192,6 +194,80 @@ public class ResultScreenUI : MonoBehaviour
         else
         {
             foreach (var path in ReviewFallbackHidden) SetActive(path, false);
+        }
+    }
+
+    // ─── 奨学金（借りたお金・もらったお金・返す見込み）。scholarship.md 6章 ─────────────
+    private const string LoanRowPrefix = "row_loan_";
+
+    /// <summary>
+    /// sec_money の下に奨学金の行を足す。行は row_support を複製して作る（end シーンの座標を触らない）。
+    /// 借りた奨学金ももらった奨学金も無ければ何も出さない。
+    /// </summary>
+    private void ShowScholarship(EndingResult r)
+    {
+        var sec = content.Find("sec_money");
+        var template = content.Find("sec_money/row_support");
+        if (sec == null || template == null) return;
+
+        // 作り直しのとき前の複製を消す
+        for (int i = sec.childCount - 1; i >= 0; i--)
+        {
+            var c = sec.GetChild(i);
+            if (c.name.StartsWith(LoanRowPrefix)) Destroy(c.gameObject);
+        }
+
+        bool hasLoan = r.totalScholarship > 0 && r.loans != null && r.loans.Count > 0;
+        bool hasKyufu = r.totalKyufu > 0;
+        if (!hasLoan && !hasKyufu) return;
+
+        // ボタンの行より前に入れる
+        var btnRow = sec.Find("btn_open_ledger_row");
+        int insertAt = btnRow != null ? btnRow.GetSiblingIndex() : sec.childCount;
+        int n = 0;
+
+        void Add(string label, string value)
+        {
+            var row = Instantiate(template.gameObject, sec).transform;
+            row.name = LoanRowPrefix + n++;
+            row.gameObject.SetActive(true);
+            row.SetSiblingIndex(insertAt++);
+            var l = row.Find("label");
+            if (l != null) SetTMP(l, label);
+            var v = row.Find("value");
+            if (v != null)
+            {
+                SetTMP(v, value);
+                v.gameObject.SetActive(!string.IsNullOrEmpty(value));
+            }
+        }
+
+        if (hasKyufu) Add("もらった奨学金（返さなくてよい）", Man(r.totalKyufu));
+        if (hasLoan)
+        {
+            Add("借りた奨学金（返すお金）", Man(r.totalScholarship));
+            foreach (var p in r.loans)
+            {
+                string kind = LoanKindName(p.Kind);
+                Add($"{kind}　借りた{Man(p.borrowed)}", $"毎月 {p.monthly:N0}円 × {p.years}年");
+                string interest = p.interest > 0
+                    ? $"返す合計 {Man(p.totalRepay)}（うち利息 {Man(p.interest)}）"
+                    : $"返す合計 {Man(p.totalRepay)}（利息なし）";
+                Add("　　" + interest, "");
+            }
+            string name = string.IsNullOrEmpty(r.childName) ? "子ども" : r.childName;
+            Add($"返し始めるのは卒業の{r.repaymentStartMonthsAfter}か月後。{name}が自分で返します", "");
+        }
+    }
+
+    private static string LoanKindName(ScholarshipKind k)
+    {
+        switch (k)
+        {
+            case ScholarshipKind.Daiisshu: return "第一種";
+            case ScholarshipKind.Dainishu: return "第二種";
+            case ScholarshipKind.NyugakuZogaku: return "入学時増額";
+            default: return k.ToString();
         }
     }
 

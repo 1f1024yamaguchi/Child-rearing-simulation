@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463b3c7a53d14514babdcef341064d35, type: 3}
+  m_Name: Event_FollowUp_Baseball_FirstGame
+  m_EditorClassIdentifier: Assembly-CSharp::Maruyama.Events.EventData
+  id: followup_baseball_first_game
+  category: 1
+  title: "{name}\u306E\u521D\u3081\u3066\u306E\u8A66\u5408"
+  description: "\u91CE\u7403\u30C1\u30FC\u30E0\u306B\u5165\u3063\u30662\u304B\u6708\u3002\n\u4ECA\u5EA6\u306E\u65E5\u66DC\u65E5\u3001{name}\u304C\u521D\u3081\u3066\u8A66\u5408\u306B\u51FA\u308B\u3053\u3068\u306B\u306A\u3063\u305F\uFF01"
+  iconSprite: {fileID: 0}
+  imageNote: "\u30B0\u30E9\u30A6\u30F3\u30C9\u3067\u30E6\u30CB\u30D5\u30A9\u30FC\u30E0\u59FF\u306E\u5B50\u3069\u3082\u304C\u30D0\u30C3\u30C8\u3092\u69CB\u3048\u3066\u3044\u308B"
+  choices:
+  - id: c1
+    label: "\u5FDC\u63F4\u306B\u884C\u304F"
+    effects:
+    - kind: 1
+      target: 3
+      value: -5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    - kind: 13
+      target: 0
+      value: 0
+      duration: 0
+      days: 0
+      asset: {fileID: 11400000, guid: fff5396b0045d3644b5e501c94022da9, type: 2}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  - id: c2
+    label: "\u4ED5\u4E8B\u3067\u884C\u3051\u306A\u3044\u2026"
+    effects:
+    - kind: 1
+      target: 3
+      value: 5
+      duration: 0
+      days: 0
+      asset: {fileID: 0}
+    ledgerCategory: 8
+    insuredMedicalExpense: 0
+    showConditions: []
+  conditions: []
+  weight: 1
+  cooldownDays: 0
+  trigger: 2
+  fixedMonth: 1
+  fixedDay: 1
+  fixedMinAgeYears: 0
+  fixedMaxAgeYears: 0

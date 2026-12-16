@@ -24,7 +24,10 @@ public class EndingResult
     public long totalSupport;
     public long totalIncome;
     public long finalMoney;             // マイナスもありうる
-    public long totalScholarship;       // 奨学金（未実装なので 0）
+    public long totalScholarship;       // 借りた奨学金の合計（第一種＋第二種＋入学時特別増額。返すお金）
+    public long totalKyufu;             // もらった給付型奨学金（返さなくてよい。廃止で返した分は引く）
+    public List<RepaymentPlan> loans = new List<RepaymentPlan>();   // 借りた種類ごとの返済の見込み
+    public int repaymentStartMonthsAfter;   // 卒業の何か月後から返し始めるか（loans があるときだけ）
 
     public int grade;
     public int health;

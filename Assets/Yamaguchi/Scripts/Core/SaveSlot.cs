@@ -16,4 +16,6 @@ public class SaveSlotInfo
     public string savedAt;   // "yyyy-MM-dd HH:mm:ss"（SaveData.savedAt そのまま）
     public float ageDays;
     public int money;
+    public bool loadable = true;      // false = 古い・新しすぎるなどで読めない（A9）
+    public string unloadableReason;   // 読めない理由（loadable が false のとき）
 }

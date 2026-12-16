@@ -36,6 +36,8 @@ public class DebugPathScenario : MonoBehaviour
     public ExamMode Exam = ExamMode.必ず合格;
     public RetryChoice AfterFail = RetryChoice.浪人;
     public bool Yobikou = true;
+    /// <summary>奨学金の申し込み画面で、選べる制度を全部申し込む（既定 ON。OFF なら、いつもの★の希望／最初のカード）。</summary>
+    public bool ScholarshipAll = true;
     private int roninYears = 1;
 
     /// <summary>何年浪人させるか（0〜3）。落ちたあとが「浪人」のときだけ効く。この年数だけ不合格にし、そのあとは Exam の設定に従う。</summary>
@@ -95,6 +97,18 @@ public class DebugPathScenario : MonoBehaviour
         if (p != null) keys.Add("decide:" + p.id);
         keys.Add("retry:" + AfterFail);
         keys.Add(Yobikou ? "yobikou:1" : "yobikou:0");
+        if (ScholarshipAll)
+        {
+            // 奨学金の申し込み画面：選べる制度を全部申し込む（開いている画面に合う印だけが効く）
+            keys.Add("scholar:consider");
+            keys.Add("kyufu:1");
+            keys.Add("d1:max");
+            keys.Add("d1:30000"); keys.Add("d1:20000");
+            keys.Add("d2:50000"); keys.Add("d2:30000");
+            keys.Add("zogaku:300000"); keys.Add("zogaku:100000");
+            keys.Add("confirm:1");
+            keys.Add("heiyo:1");
+        }
         return keys;
     }
 

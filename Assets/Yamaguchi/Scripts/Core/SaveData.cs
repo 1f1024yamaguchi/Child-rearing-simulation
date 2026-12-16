@@ -6,7 +6,10 @@ using System.Collections.Generic;
 [System.Serializable]
 public class SaveData
 {
-    public int    version = 1;     // データの形を変えたら上げる（古いセーブを読むとき用）
+    /// <summary>いまのゲームが書くセーブの版。データの形を変えたら上げる。2 = 12/16（A9）。それより大きい版は読まない。</summary>
+    public const int CurrentVersion = 2;
+
+    public int    version = CurrentVersion;   // 保存した版（古いファイルは書かれた値のまま読まれる）
     public string savedAt;         // 保存した現実の日時（表示用）
     public float  ageDays;         // 先に戻す必要がある（ロードの順番）
     public int    money;

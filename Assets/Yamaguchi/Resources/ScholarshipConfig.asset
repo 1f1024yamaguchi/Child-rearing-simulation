@@ -44,6 +44,16 @@ MonoBehaviour:
   - 1
   - 0.6666667
   - 0.33333334
+  tuitionExpenseIds:
+  - univ_public_tuition
+  - univ_private_tuition
+  - senmon_tuition
+  entranceExpenseIds:
+  - univ_public_entrance
+  - univ_private_entrance
+  - senmon_entrance
+  tuitionPaymentsPerYear: 2
+  refundMonth: 5
   dainishuMonthlyOptions: 3075000050c3000080380100a0860100c0d40100
   dainishuAnnualRate: 0.03
   zogakuRateExtra: 0.001
@@ -81,18 +91,16 @@ MonoBehaviour:
     baseAmount: 170000
   repaymentOverDivisor: 20
   repaymentStartMonthsAfter: 7
+  graceInterestMonths: 6
+  previewMonths: 48
   kyufuWarningGradeLine: 40
   kyufuAbolishGradeLine: 20
   warningsToSuspend: 2
   warningsToAbolish: 3
-  reservationDate:
-    month: 5
-    day: 1
-  screeningDate:
-    month: 9
-    day: 1
-  tierReviewDate:
-    month: 10
-    day: 1
+  reservationMonth: 5
+  screeningMonth: 9
+  reservationEndMonth: 3
+  tierReviewMonth: 10
   yearEndReviewMonth: 3
+  inSchoolMonth: 4
   reservationYearsAfterGraduation: 2

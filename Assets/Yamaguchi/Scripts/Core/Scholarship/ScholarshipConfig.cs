@@ -51,15 +51,6 @@ public class ScholarshipConfig : ScriptableObject
         public int baseAmount;
     }
 
-    /// <summary>月と日（予約の案内・選考などの日付）。</summary>
-    [Serializable]
-    public struct MonthDay
-    {
-        [Range(1, 12)] public int month;
-        [Range(1, 31)] public int day;
-        public MonthDay(int m, int d) { month = m; day = d; }
-    }
-
     // ------------------------------------------------------------
     // 家計の基準（算定基準額）
     // ------------------------------------------------------------
@@ -124,6 +115,15 @@ public class ScholarshipConfig : ScriptableObject
     [Header("授業料等減免の割合（第Ⅰ／Ⅱ／Ⅲ区分）")]
     public float[] reductionRates = { 1f, 2f / 3f, 1f / 3f };
 
+    [Header("授業料等減免で減らす支出（ExpenseItem の id）")]
+    [Tooltip("授業料。1回（半期）あたり「年の上限 × 区分の割合 ÷ tuitionPaymentsPerYear」まで減らす")]
+    public string[] tuitionExpenseIds = { "univ_public_tuition", "univ_private_tuition", "senmon_tuition" };
+    [Tooltip("入学金。「上限 × 区分の割合」まで減らす。施設設備費は減免の対象外（現実どおり）")]
+    public string[] entranceExpenseIds = { "univ_public_entrance", "univ_private_entrance", "senmon_entrance" };
+    [Min(1)] public int tuitionPaymentsPerYear = 2;
+    [Tooltip("入学前（高3の3月）に払った入学金と前期の授業料を、減免のぶん戻す月（1年目）")]
+    [Range(1, 12)] public int refundMonth = 5;
+
     // ------------------------------------------------------------
     // 第二種・入学時特別増額
     // ------------------------------------------------------------
@@ -167,6 +167,12 @@ public class ScholarshipConfig : ScriptableObject
     [Min(1)] public int repaymentOverDivisor = 20;
     [Tooltip("返し始めるのは借り終わってから何か月後か（リザルトの文用）")]
     [Min(0)] public int repaymentStartMonthsAfter = 7;
+    [Tooltip("有利子（第二種・入学時特別増額）で、借り終わってから返し始めるまでに利息が付く月数（据置期間）。その利息を元金に足して返す（JASSO の返還例に合わせた近似）")]
+    [Min(0)] public int graceInterestMonths = 6;
+
+    [Header("画面の目安")]
+    [Tooltip("予約の画面で「卒業までに借りる合計」「返す合計」を出すときに、何か月借りる想定にするか（進路はまだ決まっていないので4年）")]
+    [Min(1)] public int previewMonths = 48;
 
     // ------------------------------------------------------------
     // 給付型の在学中の判定
@@ -186,11 +192,13 @@ public class ScholarshipConfig : ScriptableObject
     // 日付
     // ------------------------------------------------------------
 
-    [Header("日付")]
-    public MonthDay reservationDate = new MonthDay(5, 1);   // 予約採用の案内（高3）
-    public MonthDay screeningDate = new MonthDay(9, 1);     // 選考の結果
-    public MonthDay tierReviewDate = new MonthDay(10, 1);   // 給付型の区分の見直し
-    [Range(1, 12)] public int yearEndReviewMonth = 3;       // 給付型の成績の判定（月の終わり）
+    [Header("時期（月。月の初めに出す。成績の判定と予約の締めは月の終わり）")]
+    [Range(1, 12)] public int reservationMonth = 5;         // 予約採用の案内（高3・浪人中）
+    [Range(1, 12)] public int screeningMonth = 9;           // 選考の結果
+    [Range(1, 12)] public int reservationEndMonth = 3;      // 入学しなかったら予約を「使わずに終わる」にする（月の終わり）
+    [Range(1, 12)] public int tierReviewMonth = 10;         // 給付型の区分の見直し（S4）
+    [Range(1, 12)] public int yearEndReviewMonth = 3;       // 給付型の成績の判定（月の終わり。S4）
+    [Range(1, 12)] public int inSchoolMonth = 4;            // 在学採用の案内（1年生のこの月の初め。S4）
     [Tooltip("高校卒業後、何年まで予約採用に申し込めるか")]
     [Min(0)] public int reservationYearsAfterGraduation = 2;
 

@@ -31,6 +31,7 @@ public class TuningWindow : EditorWindow
         tabs.Add(new TuningCareerTab());
         tabs.Add(new TuningEndingTab());
         tabs.Add(new TuningGrowthTab());
+        tabs.Add(new TuningSenmonFeeTab());
 
         tabTitles = new string[tabs.Count];
         for (int i = 0; i < tabs.Count; i++)

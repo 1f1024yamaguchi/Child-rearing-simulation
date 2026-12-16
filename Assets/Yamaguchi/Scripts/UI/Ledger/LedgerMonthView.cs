@@ -96,6 +96,7 @@ public class LedgerMonthView : MonoBehaviour
         int grossSalary = 0;
         int taxTotal = 0;
         int supportIncome = 0;
+        int loanIncome = 0;   // 奨学金（借りたお金。給付型の返還はマイナス）
         int expenseTotal = 0;
         int coveredTotal = 0;
         int childCostTotal = 0;
@@ -136,6 +137,15 @@ public class LedgerMonthView : MonoBehaviour
                     SpawnRow(incomeContent, l.source, $"+{l.amount:N0}", null, supColor, false);
                 }
             }
+
+            // 奨学金（借りたお金。卒業後に返す）。支出の側に出さないよう、ここで受け取る
+            foreach (var l in lines)
+            {
+                if (l.category != ExpenseCategory.奨学金 || l.amount == 0) continue;
+                loanIncome += l.amount;
+                string amt = l.amount > 0 ? $"+{l.amount:N0}" : $"−{-l.amount:N0}";
+                SpawnRow(incomeContent, l.source, amt, l.amount > 0 ? "（返すお金）" : null, l.amount > 0 ? LoanColor : expColor, false);
+            }
         }
 
         // ------------------------------------------------------------
@@ -151,7 +161,8 @@ public class LedgerMonthView : MonoBehaviour
                 // 収入系はスキップ
                 if (l.category == ExpenseCategory.給料 ||
                     l.category == ExpenseCategory.税金社会保険 ||
-                    l.category == ExpenseCategory.支援制度)
+                    l.category == ExpenseCategory.支援制度 ||
+                    l.category == ExpenseCategory.奨学金)
                 {
                     continue;
                 }
@@ -223,12 +234,13 @@ public class LedgerMonthView : MonoBehaviour
         // 下部サマリー
         // ------------------------------------------------------------
         int takeHome = grossSalary + taxTotal; // taxTotal は負数なので足し算で手取り
-        int balance = takeHome + supportIncome - expenseTotal;
+        int balance = takeHome + supportIncome + loanIncome - expenseTotal;
         string balanceSign = balance >= 0 ? $"+{balance:N0}" : $"−{-balance:N0}";
 
         if (balanceSummaryText != null)
         {
-            balanceSummaryText.text = $"手取り {takeHome:N0} ＋支援 {supportIncome:N0} − 支出 {expenseTotal:N0} ＝ 差し引き {balanceSign}";
+            string loan = loanIncome != 0 ? $" ＋奨学金 {loanIncome:N0}" : "";
+            balanceSummaryText.text = $"手取り {takeHome:N0} ＋支援 {supportIncome:N0}{loan} − 支出 {expenseTotal:N0} ＝ 差し引き {balanceSign}";
         }
 
         if (childCostSummaryText != null)
@@ -236,6 +248,9 @@ public class LedgerMonthView : MonoBehaviour
             childCostSummaryText.text = $"支援で助かった額 {coveredTotal:N0}   子育てにかかったお金 {childCostTotal:N0}";
         }
     }
+
+    /// <summary>奨学金（借りたお金）の行の色。支援（返さなくてよい）と見分けるため橙。</summary>
+    private static readonly Color LoanColor = new Color(0.85f, 0.45f, 0.05f, 1f);
 
     private void SpawnRow(Transform parent, string name, string amount, string note, Color color, bool isHeader)
     {

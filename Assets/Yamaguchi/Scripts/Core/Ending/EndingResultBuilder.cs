@@ -43,6 +43,28 @@ public static class EndingResultBuilder
             r.ledgerYears.Add(ys);
         }
 
+        // 奨学金（借りたお金・もらったお金）。「稼いだお金」には入れない（家計簿には入金として載っているので引く）
+        var sch = ScholarshipManager.I;
+        if (sch != null && sch.State != null)
+        {
+            var st = sch.State;
+            r.totalScholarship = st.TotalBorrowed;
+            r.totalKyufu = st.TotalReceived;
+            r.totalIncome = System.Math.Max(0, r.totalIncome - st.TotalInflow);
+            var cfg = sch.Config;
+            if (cfg != null)
+            {
+                r.repaymentStartMonthsAfter = cfg.repaymentStartMonthsAfter;
+                foreach (var kind in new[] { ScholarshipKind.Daiisshu, ScholarshipKind.Dainishu, ScholarshipKind.NyugakuZogaku })
+                {
+                    var e = st.Get(kind, false);
+                    if (e == null || e.borrowedTotal <= 0) continue;
+                    var plan = ScholarshipRules.Plan(kind, e.borrowedTotal, cfg);
+                    if (plan != null) r.loans.Add(plan);
+                }
+            }
+        }
+
         // 子ども
         var child = Household.I != null ? Household.I.Child : null;
         r.childName = StoryTextFormatter.ChildName;

@@ -1,6 +1,6 @@
 ---
 title: 支出の仕組み（家計簿）
-updated: 2026-12-09
+updated: 2026-12-16
 status: 設計中（たたき台）・担当：山口
 related: [docs/design/support-apply.md, docs/design/food-system.md, docs/design/events.md, docs/design/effects.md, docs/code/architecture.md, docs/decisions/0015-real-money-and-expenses.md, docs/decisions/0040-monthly-budget-living-expenses.md, docs/decisions/0041-ledger-flat-expenses-and-event-only-other.md, docs/decisions/0042-event-medical-to-other-and-remove-education-budget.md, docs/decisions/0043-monthly-living-expense-random-variance.md]
 ---
@@ -61,7 +61,8 @@ public enum ExpenseCategory
 {
     住居, 光熱費, 通信, 食費, 保育, 学校, 塾習い事, 医療, その他,
     給料, 税金社会保険, 支援制度,
-    家具家事用品, 被服履物, 交通, 教養娯楽, 諸雑費
+    家具家事用品, 被服履物, 交通, 教養娯楽, 諸雑費,
+    奨学金   // 2026-12-16：借りた奨学金（第一種・第二種・入学時特別増額）と給付型の返還。家計簿では左（収入側）に橙色で「（返すお金）」と出す
 }
 public enum ExpenseMode     { Auto, Optional }   // 自動でかかる／プレイヤーが申し込んだらかかる
 

@@ -34,7 +34,8 @@ public class SaveSlotCardUI : MonoBehaviour
 
         if (content != null) content.SetActive(exists);
         if (emptyLabel != null) emptyLabel.SetActive(!exists);
-        if (button != null) button.interactable = exists;
+        bool loadable = exists && info.loadable;
+        if (button != null) button.interactable = loadable;   // 読めないセーブは押せない（A9）
         if (!exists) return;
 
         if (ageText != null) ageText.text = GameDate.Format(info.ageDays);
@@ -42,7 +43,8 @@ public class SaveSlotCardUI : MonoBehaviour
         if (savedAtText != null)
         {
             var t = SaveSystem.ParseSavedAt(info.savedAt);
-            savedAtText.text = t == System.DateTime.MinValue ? "" : t.ToString("yyyy/MM/dd HH:mm") + " に保存";
+            savedAtText.text = !loadable ? info.unloadableReason
+                : t == System.DateTime.MinValue ? "" : t.ToString("yyyy/MM/dd HH:mm") + " に保存";
         }
     }
 }

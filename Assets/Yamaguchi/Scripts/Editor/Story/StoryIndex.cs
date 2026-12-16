@@ -32,6 +32,8 @@ public static class StoryIndex
     private static List<TutorialData> tutorials;
     private static List<StoryFlagRequirementSO> flagRequirements;
     private static List<CareerDefinition> careers;
+    private static List<TraitDefinition> traits;
+    private static List<LessonDefinition> lessons;
 
     public static void Invalidate()
     {
@@ -39,6 +41,8 @@ public static class StoryIndex
         tutorials = null;
         flagRequirements = null;
         careers = null;
+        traits = null;
+        lessons = null;
         Version++;
         EventRegistry.Invalidate();
     }
@@ -129,6 +133,18 @@ public static class StoryIndex
     {
         if (careers == null) careers = LoadAll<CareerDefinition>("t:CareerDefinition");
         return careers;
+    }
+
+    public static List<TraitDefinition> Traits()
+    {
+        if (traits == null) traits = LoadAll<TraitDefinition>("t:TraitDefinition");
+        return traits;
+    }
+
+    public static List<LessonDefinition> Lessons()
+    {
+        if (lessons == null) lessons = LoadAll<LessonDefinition>("t:LessonDefinition");
+        return lessons;
     }
 
     private static List<T> LoadAll<T>(string filter) where T : UnityEngine.Object

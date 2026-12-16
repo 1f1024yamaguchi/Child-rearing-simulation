@@ -7,6 +7,7 @@ using UnityEngine;
 /// ・返済：借りる額から「何年・毎月いくら・利息いくら」を出す
 /// ・家計の判定：年収ごとの算定基準額と、給付型・第一種・第二種・併用が通るか
 /// ・照合：JASSO が公表している返還例と、この計算が合っているか
+/// ・いまのゲーム（再生中）：予約・選考の状態と、予約の案内・選考・締めをその場で起こすボタン
 /// ScholarshipConfig.asset の値を Inspector で変えると、このウィンドウの数字も変わる。
 /// 計算そのものは ScholarshipRules が持つ。このウィンドウは入力と表示だけ。
 /// </summary>
@@ -14,8 +15,8 @@ public class ScholarshipToolWindow : EditorWindow
 {
     private const string ConfigPath = "Assets/Yamaguchi/Resources/ScholarshipConfig.asset";
 
-    private enum Tab { 返済, 家計の判定, 照合 }
-    private static readonly string[] TabNames = { "返済", "家計の判定", "照合（JASSOの例）" };
+    private enum Tab { 返済, 家計の判定, 照合, いまのゲーム }
+    private static readonly string[] TabNames = { "返済", "家計の判定", "照合（JASSOの例）", "いまのゲーム" };
 
     private Tab tab;
     private Vector2 scroll;
@@ -85,6 +86,7 @@ public class ScholarshipToolWindow : EditorWindow
                 case Tab.返済: DrawRepayment(); break;
                 case Tab.家計の判定: DrawScreening(); break;
                 case Tab.照合: DrawVerification(); break;
+                case Tab.いまのゲーム: DrawGame(); break;
             }
         }
     }
@@ -155,7 +157,7 @@ public class ScholarshipToolWindow : EditorWindow
             Row("毎月", $"{p.monthly:N0} 円（最後の回 {p.lastMonthly:N0} 円）");
             Row("利率", p.annualRate > 0f ? $"年 {p.annualRate * 100f:0.0##} %" : "無利子");
             Row("返す合計", $"{p.totalRepay:N0} 円");
-            Row("うち利息", $"{p.interest:N0} 円");
+            Row("うち利息", p.graceInterest > 0 ? $"{p.interest:N0} 円（返し始めるまでの {config.graceInterestMonths}か月分 {p.graceInterest:N0} 円を含む）" : $"{p.interest:N0} 円");
         }
     }
 
@@ -204,8 +206,6 @@ public class ScholarshipToolWindow : EditorWindow
         incomeTo = Mathf.Max(incomeFrom, EditorGUILayout.IntField("表の年収 おわり", incomeTo));
         incomeStep = Mathf.Max(100000, EditorGUILayout.IntField("表の年収 刻み", incomeStep));
         EditorGUILayout.HelpBox("扶養控除を 0 にすると「年末調整で申請し忘れた家」の見え方になります。母の割合 0 は片働きです。", MessageType.None);
-
-        DrawNowInGame();
 
         // 表の見出し
         EditorGUILayout.Space(4);
@@ -256,27 +256,87 @@ public class ScholarshipToolWindow : EditorWindow
         }
     }
 
-    /// <summary>再生中だけ、いまのゲームの家の算定基準額を出す（前の年の所得）。</summary>
-    private void DrawNowInGame()
+    // ------------------------------------------------------------
+    // いまのゲーム（再生中）
+    // ------------------------------------------------------------
+
+    private void DrawGame()
     {
-        if (!Application.isPlaying) return;
-        EditorGUILayout.Space(4);
+        if (!Application.isPlaying)
+        {
+            EditorGUILayout.HelpBox("本編シーンを再生すると、いまの家の判定と予約・選考の状態が出ます。ボタンで予約の案内・選考をその場で起こせます。", MessageType.Info);
+            return;
+        }
+        var m = ScholarshipManager.I;
+        if (m == null) { EditorGUILayout.HelpBox("ScholarshipManager が見つかりません（本編シーンを再生してください）。", MessageType.Warning); return; }
+        var gs = GameState.I;
+        float today = gs != null ? gs.AgeDays : 0f;
+        int sy = GameDate.SchoolYear(today);
+
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
         {
-            EditorGUILayout.LabelField("いまのゲームの家（再生中）", EditorStyles.boldLabel);
-            nowBaseYear = EditorGUILayout.IntField("見る年（子の年齢。前の年の所得）", nowBaseYear);
-            var bases = ScholarshipIncome.TaxableBases(nowBaseYear);
-            if (bases == null) { EditorGUILayout.LabelField("TaxManager が見つかりません（本編シーンを再生してください）"); return; }
-            int kijun = ScholarshipRules.KijunGaku(bases, config);
-            int tier = ScholarshipRules.TierByKijun(kijun, config);
-            Row("課税標準額（母／父）", $"{bases[0]:N0} 円 ／ {bases[1]:N0} 円");
-            Row("算定基準額", $"{kijun:N0} 円");
-            Row("給付型", tier >= 0 ? $"第{"ⅠⅡⅢ"[tier]}区分" : "対象外");
-            Row("第一種／第二種／併用",
-                $"{Yes(ScholarshipRules.Screen(ScholarshipKind.Daiisshu, kijun, hyotei, config).passed)} ／ " +
-                $"{Yes(ScholarshipRules.Screen(ScholarshipKind.Dainishu, kijun, hyotei, config).passed)} ／ " +
-                $"{Yes(ScholarshipRules.ScreenHeiyo(kijun, hyotei, config).passed)}（評定平均 {hyotei:0.0} として）");
+            EditorGUILayout.LabelField("いまの家", EditorStyles.boldLabel);
+            Row("日付", $"{GameDate.Format(today)}（{GameDate.SchoolLabel(today)}・学年度 {sy}）");
+            int kijun = m.KijunGakuNow();
+            float hy = m.HyoteiNow();
+            if (kijun < 0) Row("算定基準額（前の年の所得）", "TaxManager が無いので出せない");
+            else
+            {
+                int tier = ScholarshipRules.TierByKijun(kijun, config);
+                Row("算定基準額（前の年の所得）", $"{kijun:N0} 円");
+                Row("給付型", tier >= 0 ? $"第{ScholarshipDialogs.Roman(tier)}区分の見込み" : "対象外");
+                Row("第一種／第二種／併用",
+                    $"{Yes(ScholarshipRules.Screen(ScholarshipKind.Daiisshu, kijun, hy, config).passed)} ／ " +
+                    $"{Yes(ScholarshipRules.Screen(ScholarshipKind.Dainishu, kijun, hy, config).passed)} ／ " +
+                    $"{Yes(ScholarshipRules.ScreenHeiyo(kijun, hy, config).passed)}");
+            }
+            Row("評定平均", hy > 0f ? hy.ToString("0.0") : "まだ出ていない");
+            Row("この学年度に予約できるか", m.CanReserve(sy) ? "できる（5月に案内が出る）" : "できない");
         }
+
+        var s = m.State;
+        using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            EditorGUILayout.LabelField("予約・選考の状態", EditorStyles.boldLabel);
+            Row("予約した学年度", s.reservedSchoolYear >= 0 ? s.reservedSchoolYear.ToString() : "まだ");
+            Row("途中の画面", string.IsNullOrEmpty(s.pendingDialog) ? "なし" : s.pendingDialog);
+            Row("選考／締め", $"{(s.screened ? "済み" : "まだ")} ／ {(s.closed ? "済み" : "まだ")}{(s.reservationUnused ? "（使わずに終わった）" : "")}");
+            Row("入学した学校", s.school >= 0 ? ((ScholarshipSchool)s.school).ToString() : "まだ");
+            if (s.entries.Count == 0) Row("申し込み", "なし");
+            foreach (var e in s.entries)
+            {
+                if (e == null) continue;
+                string amount = e.Kind == ScholarshipKind.Kyufu ? "" : e.requestedMax ? "最高月額" : e.requestedBelowMax ? "最高月額の1つ下" : $"{e.requestedMonthly:N0}円";
+                string result = !e.screened ? "選考まだ" : e.candidate ? "採用候補" + (e.tier >= 0 ? $"（第{ScholarshipDialogs.Roman(e.tier)}区分）" : "") : "不採用：" + e.rejectReason.Replace("\n", "／");
+                Row(ScholarshipDialogs.KindName(e.Kind), $"{amount}　{result}");
+                if (e.active || e.abolished)
+                {
+                    string st = e.abolished ? "廃止" : e.suspended ? "停止中" : e.Kind == ScholarshipKind.Kyufu && e.tier < 0 ? "対象外（止まっている）" : "振り込み中";
+                    string money = e.Kind == ScholarshipKind.Kyufu
+                        ? $"もらった合計 {e.receivedTotal:N0}円（今年度 {e.receivedThisYear:N0}円）・警告 {e.warningCount}回"
+                        : $"毎月 {e.currentMonthly:N0}円（学校の額 {e.baseMonthly:N0}円）・借りた合計 {e.borrowedTotal:N0}円";
+                    Row("　└ " + st, money);
+                }
+            }
+        }
+
+        EditorGUILayout.LabelField("その場で起こす", EditorStyles.boldLabel);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("予約の案内を出す")) m.DebugReserve();
+            if (GUILayout.Button("選考する")) m.DebugScreen();
+            if (GUILayout.Button("予約を締める（3月末）")) m.DebugClose();
+        }
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("在学採用の案内")) m.DebugInSchool();
+            if (GUILayout.Button("区分の見直し（10月）")) m.DebugTierReview();
+            if (GUILayout.Button("成績の判定（3月末）")) m.DebugYearEndReview();
+        }
+        Row("在学中", m.IsInSchoolNow ? $"はい（給付型の区分 {(m.EffectiveKyufuTier >= 0 ? "第" + ScholarshipDialogs.Roman(m.EffectiveKyufuTier) + "区分" : "なし")}）" : "いいえ");
+        Row("借りた合計／もらった合計", $"{s.TotalBorrowed:N0}円 ／ {s.TotalReceived:N0}円");
+        if (GUILayout.Button("奨学金の状態をリセット")) m.DebugReset();
+        EditorGUILayout.HelpBox("「予約の案内を出す」は学年に関係なく出します。本番どおりの時期で試すときは、デバッグツールで高3の5月にジャンプしてください。", MessageType.None);
     }
 
     // ------------------------------------------------------------
@@ -300,7 +360,7 @@ public class ScholarshipToolWindow : EditorWindow
     private void DrawVerification()
     {
         EditorGUILayout.LabelField("JASSO が公表している返還例と、この計算が合っているか", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("第二種は、JASSO では借り終わってから返し始めるまでの約半年にも利息が付きます。この計算はまだ入れていないので、毎月が約0.2%少なく出ます（下の第二種の行）。", MessageType.Info);
+        EditorGUILayout.HelpBox($"第二種は、借り終わってから返し始めるまでの利息（設定：{config.graceInterestMonths}か月）を元金に足して計算します。JASSO の正確な計算方法は公表されていないので近似です（差が 0.1% 以内なら「ほぼ一致」）。", MessageType.Info);
 
         foreach (var c in Cases)
         {
@@ -316,7 +376,7 @@ public class ScholarshipToolWindow : EditorWindow
             if (temp != null) DestroyImmediate(temp);
 
             bool yearsOk = p != null && p.years == c.years;
-            bool monthlyOk = p != null && p.monthly == c.monthly;
+            bool monthlyOk = p != null && Near(p.monthly, c.monthly);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 EditorGUILayout.LabelField(c.name, EditorStyles.boldLabel);
@@ -326,7 +386,7 @@ public class ScholarshipToolWindow : EditorWindow
                 if (c.totalRepay > 0 && p != null)
                 {
                     double diff = (p.totalRepay - c.totalRepay) / (double)c.totalRepay * 100.0;
-                    CompareRow("返す合計", c.totalRepay, p.totalRepay, p.totalRepay == c.totalRepay, $"（差 {diff:+0.00;-0.00} %）");
+                    CompareRow("返す合計", c.totalRepay, p.totalRepay, Near(p.totalRepay, c.totalRepay), $"（差 {diff:+0.00;-0.00} %）");
                 }
             }
         }
@@ -341,11 +401,15 @@ public class ScholarshipToolWindow : EditorWindow
         EditorGUILayout.LabelField(label, value);
     }
 
+    /// <summary>差が 0.1% 以内なら合っているとみなす。</summary>
+    private static bool Near(long actual, long expected) => expected != 0 && System.Math.Abs(actual - expected) <= System.Math.Abs(expected) * 0.001;
+
     private static void CompareRow(string label, long expected, long actual, bool ok, string extra = "")
     {
         var old = GUI.color;
         GUI.color = ok ? new Color(0.55f, 0.95f, 0.55f) : new Color(1f, 0.6f, 0.5f);
-        EditorGUILayout.LabelField(label, $"{(ok ? "一致" : "ずれ")}　JASSO {expected:N0}　／　この計算 {actual:N0} {extra}");
+        string word = !ok ? "ずれ" : actual == expected ? "一致" : "ほぼ一致";
+        EditorGUILayout.LabelField(label, $"{word}　JASSO {expected:N0}　／　この計算 {actual:N0} {extra}");
         GUI.color = old;
     }
 

@@ -1,7 +1,7 @@
 ---
 title: Antigravity 用プロンプト（奨学金：大学の学費／予約採用のイベント／入学後の判定／返済のリザルト）
-updated: 2026-12-14
-status: S1・S2 済み（Claude が実装）。S3 から依頼前
+updated: 2026-12-16
+status: S1〜S5 済み（Claude が実装）
 related: [docs/design/scholarship.md, docs/design/ending.md, docs/design/expenses.md, docs/team/antigravity-ending.md, docs/team/antigravity-life-recorder.md, docs/decisions/0046-scholarship-by-event-with-interest.md]
 ---
 
@@ -109,6 +109,16 @@ docs/design/scholarship.md の 1・4・5・6章を読んでから作業してく
 
 ### 依頼S3：予約採用のイベントと選考（高3）
 
+> **12/16：済み（Claude が実装）。** 下の依頼文から変えたところ：
+> - 画面0は「申し込みを考える／使わない」の2枚（scholarship.md 3章）。9月の結果は横長のカード1枚に制度ごとの1行。
+> - 文と画像の id は scholarship.md 3章の一覧（`scholar_result`・`scholar_heiyo`・`scholar_unused_job`／`_ronin` など）。
+> - 時期は月だけ（`reservationMonth` 5・`screeningMonth` 9・`reservationEndMonth` 3）。RestoreOrder は 55（45 は BankruptcyWatcher が使っていた）。
+> - 3月の締めで入学していれば `state.school` に学校の組を入れる（S4 が使う）。
+> - デバッグ：ScholarshipManager の右クリック「Debug/今すぐ予約の案内」「今すぐ選考」「今すぐ予約を締める」「状態をリセット」。確認ツールの「いまのゲーム」タブにも同じボタンと、いまの家の判定・申し込みの状態を出す。
+> - ファイル：`Core/Scholarship/` に ScholarshipManager・ScholarshipBootstrap・ScholarshipDialogs・ScholarshipScreens を追加。
+> - 確認したこと：高3の5月1日に自動で出る（ジャンプ→通常の時間で）／画面0〜確認まで（カードが枠に収まる）／9月に自動で選考／併用の基準だけ超えたときの選択／3月に国公立大学で締め／就職で「使わずに終わった」／セーブ・ロード（途中の画面は次のフレームで出し直す）。
+
+
 ```
 docs/design/scholarship.md の 2〜4章を読んでから作業してください。
 
@@ -134,6 +144,15 @@ docs/design/scholarship.md の 2〜4章を読んでから作業してくださ�
 **確認（S3）**：高3の5月にパネルが順に出る → 収入が高いと給付型の note に「通らない可能性が高い」→ 9月に結果が出る（評定が低いと第一種が不採用・理由つき）→ 就職を選ぶと3月に「使わなかった」。
 
 ### 依頼S4：入学後（振り込み・併給調整・減免・在学採用・判定）
+
+> **12/16：済み（Claude が実装）。** 下の依頼文から変えたところ（詳しくは scholarship.md 5.1.1）：
+> - 減免は `covers` ではなく、`ExpenseManager.CalcCovered` から `ScholarshipManager.CoveredAmount` を呼ぶ。施設設備費は減らさない（現実どおり）。
+> - 5月の還付は家計簿の3月の行から実際に払った額を読む。
+> - 家計簿の画面（LedgerMonthView・LedgerYearView）に「奨学金」の行を足した（左の収入側・橙色・「（返すお金）」。下の合計に「＋奨学金」）。足さないと支出の側に出ていた。
+> - ファイル：`Core/Scholarship/ScholarshipManager.InSchool.cs`（partial）。`ExpenseCategory.奨学金 = 17`。
+> - デバッグ：右クリック「Debug/今すぐ区分の見直し」「今すぐ成績の判定」「今すぐ在学採用の案内」。確認ツール「いまのゲーム」にも同じボタンと、振り込み中の額・借りた合計・もらった合計。
+> - 確認したこと：国公立大学・第Ⅲ区分で 4月に 給付型 9,800／第一種 3万→20,300（併給調整）／第二種 5万／増額 30万（1回）、5月に還付 183,300、10月の授業料 267,900 のうち 89,300 が減免、10月の見直しで対象外→第一種が 3万に戻る、廃止（返還あり）で今年度の 78,400 を返す、在学採用で採用済みの制度を飛ばす、家計簿の画面の見え方、セーブ・ロード。
+
 
 ```
 docs/design/scholarship.md の 5章を読んでから作業してください。
@@ -166,6 +185,8 @@ docs/design/scholarship.md の 6章、docs/design/result-scene.md を読んで�
    予約に申し込んだ／採用候補・不採用／借り始めた／給付型の警告・停止・廃止（kind "scholarship"、who "child"）。
 ```
 
+> **S5 は Claude が実装済み（2026-12-16）**。変えた点：入学時特別増額は第二種と分けて別行／「親が稼いだお金」から奨学金を引く／給付型の返還分を「もらった」から引く（`returnedTotal`）。下の依頼文は当初のもの。
+
 **確認（S5）**：第二種を月5万で4年 → 巣立ちのリザルトに「15年・毎月 約16,574円」と利息が出る。借りていない人には欄が出ない。
 
 ## 4. 進み具合
@@ -174,6 +195,6 @@ docs/design/scholarship.md の 6章、docs/design/result-scene.md を読んで�
 |---|---|---|
 | S1 | 大学の学費（国公立・私立） | 済み（12/09・Claude） |
 | S2 | データ・設定・ルール | 済み（12/14・Claude。算定基準額で判定＝ADR 0058） |
-| S3 | 予約採用のイベントと選考 | 未依頼（S2 のあと） |
-| S4 | 入学後 | 未依頼（S1・S3 のあと） |
-| S5 | リザルト・できごと | 未依頼（S4 のあと。できごとは L1 のあと） |
+| S3 | 予約採用のイベントと選考 | 済み（12/16・Claude） |
+| S4 | 入学後 | 済み（12/16・Claude） |
+| S5 | リザルト・できごと | 済み（12/16・Claude。リザルトに行を複製して追加、`ScholarshipLogSource`、「稼いだお金」から奨学金を除く＝ADR 0060） |

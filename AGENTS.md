@@ -106,6 +106,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 | [antigravity-life-recorder.md](docs/team/antigravity-life-recorder.md) | 毎月の記録とできごとの記録（LifeRecorder）・親の平均・家庭の結末・振り返り画面・タイトルの育成記録を AI に実装依頼するための段階別プロンプト |
 | [antigravity-school-ownership.md](docs/team/antigravity-school-ownership.md) | 大学の国公立／私立の選択と、高校の学費を私立ベースにする実装を AI に依頼するための段階別プロンプト |
 | [antigravity-scholarship.md](docs/team/antigravity-scholarship.md) | 大学・専門の学費と奨学金（予約採用のイベント・入学後の判定・返済のリザルト）を AI に実装依頼するための段階別プロンプト |
+| [senmon-fee-research.md](docs/team/senmon-fee-research.md) | 専門学校の職業ごとの入学金・学費を調べて学費表（SenmonFeeTable）に入れる手順（調べる人・AI 向け） |
 | [antigravity-child-name.md](docs/team/antigravity-child-name.md) | 開始直後に子どもの名前を決める画面と、名前の保存・画面への反映を AI に実装依頼するための段階別プロンプト |
 | [antigravity-debug-and-tuning.md](docs/team/antigravity-debug-and-tuning.md) | 年齢ジャンプの修正（家出・破綻を止める・進路で止まる・行き先ボタン）、リザルトの文言のアセット化、数値の調整ウィンドウを AI に実装依頼するための段階別プロンプト |
 

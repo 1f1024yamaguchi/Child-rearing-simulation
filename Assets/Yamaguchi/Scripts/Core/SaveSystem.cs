@@ -153,6 +153,39 @@ public static class SaveSystem
         if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
     }
 
+    // ---- 読めるセーブか（A9） ----
+
+    /// <summary>ゴール（巣立ちの日）を記録していない古いセーブが使うゴール＝18歳4月1日（ADR 0038）。GameState の既定と同じ。</summary>
+    private const int LegacyGoalAgeDays = 6660;
+
+    /// <summary>
+    /// 読めないセーブかを調べる。読めないなら false と理由を返す。
+    /// ・新しいゲームが書いた版（version が今より大きい）… データの形が分からない。
+    /// ・ゴールを記録していない古いセーブで、18歳4月を過ぎている … 読むと次の日にゲームが終わる（ADR 0038）。
+    /// </summary>
+    public static bool IsLoadable(SaveData data, out string reason)
+    {
+        reason = null;
+        if (data == null) { reason = "セーブが壊れています"; return false; }
+        if (data.version > SaveData.CurrentVersion) { reason = "新しい版のセーブです"; return false; }
+        if (data.goalAgeDays <= 0 && data.ageDays >= LegacyGoalAgeDays)
+        {
+            reason = "古いセーブのため読めません（18歳を過ぎています）";
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>枠のセーブが「あって、読める」か。</summary>
+    public static bool HasLoadable(SaveSlot slot)
+    {
+        var info = GetSlotInfo(slot);
+        return info.exists && info.loadable;
+    }
+
+    /// <summary>どちらかの枠に、読めるセーブがあるか。「続きから」を押せるかの判定に使う。</summary>
+    public static bool HasAnyLoadable() => HasLoadable(SaveSlot.Auto) || HasLoadable(SaveSlot.Manual);
+
     // ---- 有無・削除 ----
 
     public static bool HasSave(SaveSlot slot) => ExistsRaw(slot);
@@ -205,6 +238,7 @@ public static class SaveSystem
             if (data == null) return info;
 
             info.exists = true;
+            info.loadable = IsLoadable(data, out info.unloadableReason);
             info.savedAt = data.savedAt;
             info.ageDays = data.ageDays;
             info.money = data.money;
@@ -228,6 +262,9 @@ public static class SaveSystem
     {
         var a = GetSlotInfo(SaveSlot.Auto);
         var m = GetSlotInfo(SaveSlot.Manual);
+        bool aOk = a.exists && a.loadable, mOk = m.exists && m.loadable;   // 読めるほうを優先
+        if (aOk && !mOk) return SaveSlot.Auto;
+        if (!aOk && mOk) return SaveSlot.Manual;
         if (a.exists && !m.exists) return SaveSlot.Auto;
         if (!a.exists && m.exists) return SaveSlot.Manual;
         return ParseSavedAt(m.savedAt) > ParseSavedAt(a.savedAt) ? SaveSlot.Manual : SaveSlot.Auto;
@@ -268,6 +305,11 @@ public static class SaveSystem
         if (data == null)
         {
             Debug.LogError("[SaveSystem] セーブファイルが空か壊れています。");
+            return false;
+        }
+        if (!IsLoadable(data, out var reason))
+        {
+            Debug.LogWarning($"[SaveSystem] {slot} 枠は読めません：{reason}（version={data.version}・年齢={data.ageDays}日）");
             return false;
         }
 
