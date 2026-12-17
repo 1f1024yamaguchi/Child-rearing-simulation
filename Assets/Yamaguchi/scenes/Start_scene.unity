@@ -9093,6 +9093,7 @@ GameObject:
   - component: {fileID: 1607263758}
   - component: {fileID: 1607263760}
   - component: {fileID: 1607263759}
+  - component: {fileID: 1607263761}
   m_Layer: 5
   m_Name: backImage
   m_TagString: Untagged
@@ -9157,6 +9158,66 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1607263757}
   m_CullTransparentMesh: 1
+--- !u!114 &1607263761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1607263757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 714d1cf87a9dfa6479141bf3d9c8551b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TitleBackdrop
+  looks:
+  - season: 0
+    town: {fileID: 21300000, guid: a11eae3001599f94db2492013e9d7d15, type: 3}
+    cloud: {fileID: 21300000, guid: e2727599a2400ac458efa690f7700697, type: 3}
+    particles:
+    - {fileID: 21300000, guid: 2d7e4ec237dcd464ca724df161b55204, type: 3}
+    particleCount: 24
+    fallSpeed: {x: 8, y: 16}
+    wind: 9
+    sway: 6
+  - season: 1
+    town: {fileID: 21300000, guid: 1cb01eab4dfd1fe4793913368de84ccb, type: 3}
+    cloud: {fileID: 21300000, guid: 7832ce7fbb145bb438533534f13b8e0d, type: 3}
+    particles: []
+    particleCount: 0
+    fallSpeed: {x: 10, y: 18}
+    wind: 6
+    sway: 4
+  - season: 2
+    town: {fileID: 21300000, guid: 3b6bb2c67845ab54b885a346e7e924c1, type: 3}
+    cloud: {fileID: 21300000, guid: 8ca7252987b4f6942856277a49910fd1, type: 3}
+    particles:
+    - {fileID: 21300000, guid: cc0d07445214510438af64cd2e8ee2c9, type: 3}
+    - {fileID: 21300000, guid: c8c12b491e138804fb3053aac01fa0c0, type: 3}
+    - {fileID: 21300000, guid: 8e8ee9be83dc08b4aa4b3e8d796c6e31, type: 3}
+    particleCount: 30
+    fallSpeed: {x: 14, y: 26}
+    wind: 12
+    sway: 5
+  - season: 3
+    town: {fileID: 21300000, guid: d8671b31550fde044adb50f22abbf87e, type: 3}
+    cloud: {fileID: 21300000, guid: 2637a32b8b0b4a044b65f75cb1479f7a, type: 3}
+    particles:
+    - {fileID: 21300000, guid: d31ef1c4b4b5ca14cb455bf7c9955b63, type: 3}
+    particleCount: 40
+    fallSpeed: {x: 9, y: 20}
+    wind: 5
+    sway: 4
+  trainSprite: {fileID: 21300000, guid: 8f2288edfa04614478c69bd2ca943012, type: 3}
+  railRowFromTop: 40
+  trainSpeed: {x: 45, y: 90}
+  trainInterval: {x: 5, y: 12}
+  firstTrainDelay: {x: 0.4, y: 1.5}
+  twoCarChance: 0.4
+  cloudCount: {x: 3, y: 5}
+  cloudSpeed: {x: 2, y: 6}
+  cloudTop: {x: 1, y: 15}
+  useBackImageTint: 1
 --- !u!1 &1636879562
 GameObject:
   m_ObjectHideFlags: 0
