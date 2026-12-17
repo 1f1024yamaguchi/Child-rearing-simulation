@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b99fbfe7b120c354fb8a87fde14aa905, type: 3}
+  m_Name: MiniGameSchedule
+  m_EditorClassIdentifier: Assembly-CSharp::MiniGameSchedule
+  firstMonth: 6
+  intervalMonths: 6
+  triggerDay: 1
+  repeatRule: 2
+  entries:
+  - kind: 0
+    enabled: 1
+    fromYears: 0
+    fromMonths: 0
+    toYears: 3
+    toMonths: 0
+    monthMask: 0
+    weight: 1
+    maxPlays: 0
+    priority: 0
+  - kind: 1
+    enabled: 1
+    fromYears: 0
+    fromMonths: 0
+    toYears: 3
+    toMonths: 0
+    monthMask: 0
+    weight: 1
+    maxPlays: 0
+    priority: 0
+  - kind: 2
+    enabled: 1
+    fromYears: 0
+    fromMonths: 0
+    toYears: 3
+    toMonths: 0
+    monthMask: 0
+    weight: 1
+    maxPlays: 0
+    priority: 0

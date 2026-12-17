@@ -76,6 +76,12 @@ public abstract class MiniGame
         Remaining = Mathf.Max(0f, Remaining - seconds);
     }
 
+    /// 確認ウィンドウ用：遊ばずに結果だけを決める。
+    public void DebugFinish(MiniGameRank rank)
+    {
+        Finish(rank);
+    }
+
     protected void Finish(MiniGameRank rank)
     {
         if (IsFinished) return;

@@ -6,6 +6,9 @@ using UnityEngine;
 public enum MiniGameRank { 失敗, 成功, 大成功 }
 
 /// どのミニゲームか。
+/// 新しいミニゲームを足すときは、① MiniGame を継承したクラスを作る ② ここの末尾に1つ足す ③ MiniGameManager.CreateGame に case を、1行足す。
+/// ②を足すと、出番表（MiniGameSchedule）にも OFF の行が自動で増える。あとは確認ウィンドウで「いつ出すか」を決める。
+/// 注意：並べ替え・途中への挿入をしない（セーブの履歴と出番表が番号で種類を持つため）。
 public enum MiniGameKind { ミルクの温度合わせ, 寝かしつけ, ミルクを飲ませる }
 
 /// 結果が家族のステータスに与える変化。プラスで増える／マイナスで減る。

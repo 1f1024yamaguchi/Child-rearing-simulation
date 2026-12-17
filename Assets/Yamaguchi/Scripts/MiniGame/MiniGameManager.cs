@@ -18,45 +18,17 @@ using UnityEngine.InputSystem.UI;
 /// 結果は家族のステータスの書き込み窓口（AddStress / AddHealth）を通して反映する。
 /// デバッグ：再生中に F8＝ミルクの温度合わせ、F9＝寝かしつけ、F10＝ミルクを飲ませる。
 /// </summary>
-public class MiniGameManager : MonoBehaviour
+public class MiniGameManager : MonoBehaviour, ISaveParticipant
 {
     private enum Phase { None, Intro, Countdown, Playing, Finished }
 
     public static MiniGameManager I { get; private set; }
 
     [Header("起動のタイミング")]
-    [Tooltip("最初にミニゲームを出す月。既定は6月（0歳6月1日が1回目）")]
-    [Range(1, 12)][SerializeField] private int firstMonth = 6;
-    [Tooltip("何か月ごとに出すか。既定は6か月（6月・12月）")]
-    [Range(1, 12)][SerializeField] private int intervalMonths = 6;
-    [Tooltip("その月の何日に出すか")]
-    [Range(1, 28)][SerializeField] private int triggerDay = 1;
     [Tooltip("出番が来てから、ほかの判断画面が開いていない状態がこの秒数（実時間）続いたら出す。食事の選択画面は1フレーム遅れて開くので、それを先に出すための待ち")]
     [SerializeField] private float settleSeconds = 0.3f;
-    [Tooltip("どの年齢でどのミニゲームを出すか。半年ごとに、いまの年齢に合うものの中からランダムに1つ選ぶ。合うものが無い年齢では出ない")]
-    [SerializeField] private List<ScheduleEntry> schedule = new List<ScheduleEntry>
-    {
-        new ScheduleEntry(MiniGameKind.ミルクの温度合わせ, 0f, 3f),
-        new ScheduleEntry(MiniGameKind.寝かしつけ, 0f, 3f),
-        new ScheduleEntry(MiniGameKind.ミルクを飲ませる, 0f, 3f),
-    };
-
-    /// 出番表の1行。minAge 歳以上、maxAge 歳未満のあいだだけ出る。
-    [Serializable]
-    public class ScheduleEntry
-    {
-        public MiniGameKind kind;
-        [Tooltip("この年齢（歳）以上で出る")] public float minAge;
-        [Tooltip("この年齢（歳）未満で出る")] public float maxAge = 3f;
-
-        public ScheduleEntry() { }
-        public ScheduleEntry(MiniGameKind kind, float minAge, float maxAge)
-        {
-            this.kind = kind;
-            this.minAge = minAge;
-            this.maxAge = maxAge;
-        }
-    }
+    [Tooltip("いつ・どのミニゲームを出すかの表。空なら Resources/MiniGameSchedule を使う。編集はメニュー「子育て → ミニゲーム → 確認ウィンドウ」から")]
+    [SerializeField] private MiniGameSchedule scheduleOverride;
 
     [Header("表示")]
     [Tooltip("3・2・1 の1つぶんの秒数")]
@@ -80,8 +52,9 @@ public class MiniGameManager : MonoBehaviour
     private DayTicker ticker;
     private bool subscribed;
 
-    private MiniGameKind? lastKind;                                  // 同じものが2回続かないように
-    private readonly List<MiniGameKind> candidates = new List<MiniGameKind>();
+    private readonly MiniGameHistory history = new MiniGameHistory();   // どれを何回出したか（セーブに入る）
+    private int pendingSlot;                    // 予約した出番（通算の月番号 = 歳×12 + 月 − 1）
+    private bool historyRestored;               // ロードで履歴を戻した直後（始め直しと見分けるため）
     private int lastFiredSlot = int.MinValue;   // 最後に予約した出番（通算の月番号 = 歳×12 + 月 − 1）
     private int lastSeenDay = -1;               // 最後に受け取った日（ロードなどで日付が飛んだかの判定用）
     private bool pending;                       // 出番が来たが、ほかの判断画面が開いていてまだ出せていない
@@ -115,6 +88,16 @@ public class MiniGameManager : MonoBehaviour
 
     public bool IsPlaying => current != null;
 
+    /// 確認ウィンドウから遊ぶときは true。結果の効果を家族のステータスに入れない。
+    /// 出番の日に自動で始まるときは false に戻す。
+    public bool PreviewMode { get; set; }
+    /// 出番表（いつ・どのミニゲームを出すか）。Inspector で差し替えていなければ Resources/MiniGameSchedule。
+    public MiniGameSchedule Table { get { return scheduleOverride != null ? scheduleOverride : MiniGameSchedule.Load(); } }
+    /// どれを何回出したか（確認ウィンドウの表示用）。
+    public MiniGameHistory History { get { return history; } }
+    /// 履歴を消す（確認ウィンドウから。通しで試し直すとき）。
+    public void ResetHistory() { history.Clear(); }
+
     // ------------------------------------------------------------
     // 自動生成・ライフサイクル
     // ------------------------------------------------------------
@@ -135,6 +118,20 @@ public class MiniGameManager : MonoBehaviour
         }
         I = this;
         if (transform.parent == null) DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnEnable() { SaveSystem.Register(this); }
+    private void OnDisable() { SaveSystem.Unregister(this); }
+
+    // ---- セーブ（ISaveParticipant）：どれを何回出したかだけを残す。出番の日付は残さない ----
+    public string SaveKey { get { return "minigame"; } }
+    public int RestoreOrder { get { return 70; } }
+    public string Capture() { return history.ToJson(); }
+    public void Restore(string json)
+    {
+        history.FromJson(json);
+        historyRestored = true;
+        lastSeenDay = -1;   // 次の日の通知を「ロードで日付が飛んだ」扱いにして、いまの出番は済んだことにする
     }
 
     private void OnDestroy()
@@ -180,19 +177,24 @@ public class MiniGameManager : MonoBehaviour
 
     private void OnDayPassed(int totalDays)
     {
-        if (intervalMonths <= 0) return;
-        int slot = CurrentSlot(totalDays);
+        var table = Table;
+        int interval = table.intervalMonths;
+        if (interval <= 0) return;
+        int slot = CurrentSlot(totalDays, table);
 
         // 初回・ロードで日付が大きく飛んだ・始め直して日付が戻った → 今の出番は「済んだ」扱いにする
         // （ロードした瞬間に過去の分が出ないように。ただし出番の日ちょうどなら出す）
         if (lastSeenDay < 0 || totalDays <= lastSeenDay || totalDays - lastSeenDay > 31)
         {
-            lastFiredSlot = IsSlotDay(totalDays) ? slot - intervalMonths : slot;
+            // 履歴はセーブに入っている。ロードで戻したときだけ残し、始め直しや履歴の無い古いセーブでは消す
+            if (!historyRestored) history.Clear();
+            historyRestored = false;
+            lastFiredSlot = IsSlotDay(totalDays, table) ? slot - interval : slot;
             if (pending) { pending = false; ReleasePause(); }
         }
         lastSeenDay = totalDays;
 
-        // 出番の月（6月・12月）の triggerDay 日を過ぎていて、まだ予約していなければ予約する。
+        // 出番の月の triggerDay 日を過ぎていて、まだ予約していなければ予約する。
         // 前の購読者のエラーなどでその日の通知を取りこぼしても、次の通知で予約される。
         // 予約した瞬間に時間を止め、実際に出すのは次のフレーム以降の Update。
         // （同じフレームで月の変わり目の食事の選択画面が開くので、それを先に済ませてもらうため）
@@ -200,14 +202,18 @@ public class MiniGameManager : MonoBehaviour
         {
             lastFiredSlot = slot;
             var gs = GameState.I;
-            if (gs != null && PickForAge(gs.AgeYears).HasValue)   // この年齢向けが無ければ予約しない
+            // この出番に出せるミニゲームが1つも無ければ予約しない（履歴は動かさない）
+            if (gs != null && MiniGamePicker.Pick(table, history, slot, RandomValue, false).HasValue)
             {
                 pending = true;
+                pendingSlot = slot;
                 settleTimer = 0f;
                 HoldPause();
             }
         }
     }
+
+    private static float RandomValue() { return UnityEngine.Random.value; }
 
     /// 予約したミニゲームを出せるなら出す（Update から毎フレーム呼ぶ）。
     /// 食事の選択などほかの判断画面が開いているあいだは待ち、閉じたらすぐ出す。
@@ -225,47 +231,37 @@ public class MiniGameManager : MonoBehaviour
         if (settleTimer < settleSeconds) return;
 
         pending = false;
-        var kind = PickForAge(gs.AgeYears);
-        if (!kind.HasValue) { ReleasePause(); return; }   // この年齢向けのミニゲームが無い
+        // ここで本当に選ぶ（履歴に記録する）。予約のあとに表を編集して候補が無くなったときは出さない
+        var kind = MiniGamePicker.Pick(Table, history, pendingSlot, RandomValue, true);
+        if (!kind.HasValue) { ReleasePause(); return; }
         Debug.Log($"[MiniGame] {GameDate.Format(gs.AgeDays)} に「{kind.Value}」を開始");
-        StartGame(kind.Value);
+        PreviewMode = false;
+        if (!StartGame(kind.Value)) ReleasePause();
     }
 
     /// totalDays の時点でいちばん新しい出番（通算の月番号）。まだ一度も来ていなければ int.MinValue。
-    private int CurrentSlot(int totalDays)
+    private static int CurrentSlot(int totalDays, MiniGameSchedule table)
     {
+        int interval = Mathf.Max(1, table.intervalMonths);
         int year, month, day;
         GameDate.FromAgeDays(totalDays, out year, out month, out day);
         int monthIndex = year * 12 + (month - 1);
-        int first = firstMonth - 1;
-        int offset = ((monthIndex - first) % intervalMonths + intervalMonths) % intervalMonths;
+        int first = table.firstMonth - 1;
+        int offset = ((monthIndex - first) % interval + interval) % interval;
         int slot = monthIndex - offset;
-        if (offset == 0 && day < triggerDay) slot -= intervalMonths;
+        if (offset == 0 && day < table.triggerDay) slot -= interval;
         return slot < first ? int.MinValue : slot;
     }
 
     /// totalDays が出番の日ちょうど（6月1日など）か。
-    private bool IsSlotDay(int totalDays)
+    private static bool IsSlotDay(int totalDays, MiniGameSchedule table)
     {
+        int interval = Mathf.Max(1, table.intervalMonths);
         int year, month, day;
         GameDate.FromAgeDays(totalDays, out year, out month, out day);
         int monthIndex = year * 12 + (month - 1);
-        int offset = ((monthIndex - (firstMonth - 1)) % intervalMonths + intervalMonths) % intervalMonths;
-        return offset == 0 && day == triggerDay;
-    }
-
-    /// 出番表から、age 歳で出せるミニゲームをランダムに1つ選ぶ。前回と同じものは、ほかに候補があれば避ける。
-    private MiniGameKind? PickForAge(float age)
-    {
-        candidates.Clear();
-        foreach (var e in schedule)
-        {
-            if (e != null && age >= e.minAge && age < e.maxAge && !candidates.Contains(e.kind))
-                candidates.Add(e.kind);
-        }
-        if (candidates.Count == 0) return null;
-        if (candidates.Count > 1 && lastKind.HasValue) candidates.Remove(lastKind.Value);
-        return candidates[UnityEngine.Random.Range(0, candidates.Count)];
+        int offset = ((monthIndex - (table.firstMonth - 1)) % interval + interval) % interval;
+        return offset == 0 && day == table.triggerDay;
     }
 
     /// 指定のミニゲームの説明画面を開く。すでに遊んでいる最中は開かない。
@@ -274,17 +270,51 @@ public class MiniGameManager : MonoBehaviour
         if (current != null) return false;
         EnsureUI();
 
-        var a = art != null ? art : MiniGameArt.Load();
-        MiniGame game;
-        if (kind == MiniGameKind.ミルクの温度合わせ) game = new MilkTemperatureGame(milk, a);
-        else if (kind == MiniGameKind.寝かしつけ)   game = new SleepRhythmGame(sleep, a);
-        else                                          game = new MilkFeedingGame(feeding, a);
+        var game = CreateGame(kind);
+        if (game == null)
+        {
+            Debug.LogError($"[MiniGame] 「{kind}」の作り方が CreateGame にありません。MiniGameManager.CreateGame に case を足してください。");
+            return false;
+        }
 
         current = game;
-        lastKind = kind;
         game.OnFinished += HandleFinished;
         OpenIntro();
         return true;
+    }
+
+    /// ミニゲーム1本を作る（UI はまだ作らない）。確認ウィンドウからも、説明文や効果を読むために使う。
+    /// 新しいミニゲームを足すときは、MiniGameKind に1つ足して、ここに1行足す。
+    public MiniGame CreateGame(MiniGameKind kind)
+    {
+        var a = art != null ? art : MiniGameArt.Load();
+        switch (kind)
+        {
+            case MiniGameKind.ミルクの温度合わせ: return new MilkTemperatureGame(milk, a);
+            case MiniGameKind.寝かしつけ:         return new SleepRhythmGame(sleep, a);
+            case MiniGameKind.ミルクを飲ませる:   return new MilkFeedingGame(feeding, a);
+            default:                               return null;   // 新しい種類は、ここに case を1行足す
+        }
+    }
+
+    /// 確認ウィンドウ用：遊ばずに、指定の結果の画面を出す。preview が true なら効果を入れない。
+    public bool ShowResultPreview(MiniGameKind kind, MiniGameRank rank)
+    {
+        if (!StartGame(kind)) return false;
+        introPanel.SetActive(false);
+        SetPlayUIVisible(true);
+        instructionText.text = current.Instruction;
+        current.Begin(playArea);
+        UpdateTimerUI();
+        phase = Phase.Playing;
+        current.DebugFinish(rank);   // HandleFinished → 少し待って結果の画面
+        return true;
+    }
+
+    /// 確認ウィンドウ用：いま開いているミニゲームを閉じる（結果の OK と同じ）。
+    public void ForceClose()
+    {
+        if (current != null || canvasObject != null) CloseGame();
     }
 
     private void OpenIntro()
@@ -427,12 +457,13 @@ public class MiniGameManager : MonoBehaviour
             default:                   rankText.color = new Color(0.45f, 0.5f, 0.65f); break;
         }
         messageText.text = current.ResultMessage(rank);
-        effectText.text = current.EffectFor(rank).Describe();
+        effectText.text = current.EffectFor(rank).Describe() + (PreviewMode ? "\n（確認用のため反映していません）" : "");
         resultPanel.SetActive(true);
     }
 
     private void ApplyEffect(MiniGameEffect e)
     {
+        if (PreviewMode) return;
         var hh = Household.I;
         if (hh == null) return;
         var child = hh.Child;
