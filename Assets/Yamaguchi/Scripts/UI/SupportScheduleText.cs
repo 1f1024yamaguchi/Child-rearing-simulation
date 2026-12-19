@@ -59,10 +59,16 @@ public static class SupportScheduleText
 
             case SupportState.Received:
             {
-                if (s.forgivableLoanOnExamPass)
+                if (s.isForgivableLoan)
                 {
-                    if (rt.loanForgiven) return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（受験合格により返済免除）";
-                    return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（返済免除前：{rt.loanOutstandingAmount:#,0}円）";
+                    if (rt.loanForgiven) return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（進学により返済免除）";
+                    if (rt.loanOutstandingAmount <= 0) return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（返済完了）";
+                    if (rt.loanRepaymentStartMonthIndex >= 0)
+                    {
+                        string repaymentStatus = rt.loanLastPaidMonthIndex < 0 ? "返済予定" : "返済中";
+                        return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（{repaymentStatus}：月{Mathf.Min(rt.loanOutstandingAmount, rt.loanRepaymentMonthlyAmount):#,0}円・残り{rt.loanRepaymentMonthsRemaining}回／残高{rt.loanOutstandingAmount:#,0}円）";
+                    }
+                    return $"{GameDate.Format(rt.appliedAgeDays)}に貸付を受け取りました（返済開始待ち・残高{rt.loanOutstandingAmount:#,0}円）";
                 }
                 if (rt.wageLinkedPendingAmount > 0f)
                     return $"{GameDate.Format(rt.appliedAgeDays)}に申請しました（翌月に{Mathf.RoundToInt(rt.wageLinkedPendingAmount):#,0}円）";

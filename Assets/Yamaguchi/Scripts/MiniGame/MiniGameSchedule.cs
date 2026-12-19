@@ -139,7 +139,7 @@ public class MiniGameSchedule : ScriptableObject
         return t;
     }
 
-    /// <summary>初期値に戻す。乳児期（0〜3歳）の3本だけ ON。</summary>
+    /// <summary>初期値に戻す。乳児期（0〜3歳）と幼児期（3〜6歳）のゲームを ON にする。</summary>
     public void ResetToDefault()
     {
         firstMonth = 6;
@@ -150,6 +150,7 @@ public class MiniGameSchedule : ScriptableObject
         entries.Add(new MiniGameScheduleEntry { kind = MiniGameKind.ミルクの温度合わせ, toYears = 3 });
         entries.Add(new MiniGameScheduleEntry { kind = MiniGameKind.寝かしつけ, toYears = 3 });
         entries.Add(new MiniGameScheduleEntry { kind = MiniGameKind.ミルクを飲ませる, toYears = 3 });
+        entries.Add(new MiniGameScheduleEntry { kind = MiniGameKind.おかたづけ, enabled = true, fromYears = 3, toYears = 6 });
         SyncWithKinds();
     }
 

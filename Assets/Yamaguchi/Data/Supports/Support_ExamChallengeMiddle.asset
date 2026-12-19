@@ -20,7 +20,7 @@ MonoBehaviour:
   merits:
   - "\u53D7\u9A13\u8CBB\u7528\u3092\u4E00\u6642\u7684\u306B\u88DC\u3048\u308B"
   demerits:
-  - "\u5408\u683C\u3057\u306A\u3044\u5834\u5408\u306F\u8FD4\u6E08\u514D\u9664\u306B\u306A\u3089\u306A\u3044"
+  - "\u9AD8\u6821\u53D7\u9A13\u306E\u7D50\u679C\u304C\u51FA\u308B\u307E\u3067\u8FD4\u6E08\u514D\u9664\u3055\u308C\u306A\u3044"
   effectTiming: 0
   effects:
   - kind: 0
@@ -28,7 +28,9 @@ MonoBehaviour:
     value: 300000
     duration: 0
     days: 0
-  forgivableLoanOnExamPass: 1
+  isForgivableLoan: 1
+  loanForgivenessCondition: 1
+  loanRepaymentMonths: 30
   applyRequirements:
   - {fileID: 11400000, guid: 78bb53ebee4d2d246a530f540b484a36, type: 2}
   monthlyTiers: []

@@ -15,8 +15,12 @@ public class SupportSchemeRuntime
     public int  lastPaidAmount = 0;      // 最後に払ったお金（カード表示用）
     public int  lastAccruedMonthIndex = -1; // 最後に一括支給用の月額を積み立てた月
     public int  pendingPaymentAmount;       // 次の指定支給月までの未支給額
-    public int  loanOutstandingAmount;      // 受験合格による免除前の貸付残高
+    public int  loanOutstandingAmount;
     public bool loanForgiven;
+    public int  loanRepaymentMonthlyAmount;
+    public int  loanRepaymentMonthsRemaining;
+    public int  loanRepaymentStartMonthIndex = -1;
+    public int  loanLastPaidMonthIndex = -1;
     public int  workStartedAgeDays = -1;
     public int  salaryBeforeLeave;
     public float wageLinkedPendingAmount;

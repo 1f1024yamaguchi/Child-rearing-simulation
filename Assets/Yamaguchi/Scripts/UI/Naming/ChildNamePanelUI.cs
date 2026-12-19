@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 「子どもの名前を決める」パネルの UI コンポーネント。
-/// 流れの制御（ChildNamingFlow）とは分離し、UI 表示・入力受付だけを担当する。
+/// 流れの制御（NameSceneController）とは分離し、UI 表示・入力受付だけを担当する。
 /// 時間の停止は OnEnable / OnDisable で自分自身が行う（AGENTS.md ルール8）。
 /// </summary>
 public class ChildNamePanelUI : MonoBehaviour

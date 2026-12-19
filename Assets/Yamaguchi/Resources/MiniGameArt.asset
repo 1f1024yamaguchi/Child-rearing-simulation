@@ -53,3 +53,6 @@ MonoBehaviour:
   crib: {fileID: 21300000, guid: bda50cb6fbfcc434783c0a2ab60aa68c, type: 3}
   ringTarget: {fileID: 21300000, guid: d0f8116ed48ce4e41b2b3b7c64b51314, type: 3}
   ringApproach: {fileID: 21300000, guid: 1ba93d10631e2c346bc6c111dd9e60e7, type: 3}
+  toddlerIdle:
+  - {fileID: -2239659490620383816, guid: 9154c62b4b39a6c4ebabaaefd1f4450c, type: 3}
+  - {fileID: -1840852516225643675, guid: 97f9f8642e6b333439fb74f553618a70, type: 3}

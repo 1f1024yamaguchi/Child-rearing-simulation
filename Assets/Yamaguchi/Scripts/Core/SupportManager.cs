@@ -7,7 +7,7 @@ using UnityEngine;
 /// 支援制度の状態を1か所で持つ（support-apply.md 6章）。画面（サポート画面・カレンダー）はこれを読むだけ。
 /// - DayTicker.OnDayPassed：日付と条件で変わる状態を判定（申請できる／期限切れ／支給停止…）
 /// - MonthTicker.OnMonthChanged：受給中の制度を毎月支給、または対象月分を積み立てて指定月に支給する
-/// - PathSystem.OnExamResult：合格したとき、対象貸付の残高を免除する
+/// - PathSystem：対象校への進学で貸付を免除し、就職を選んだら貸付の返済を始める
 /// 効果の適用は必ず EffectApplier.Apply(...)。GameState を直接触らない。
 /// </summary>
 public class SupportManager : MonoBehaviour, ISaveParticipant
@@ -79,6 +79,13 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
             }
             if (!seen.Add(s.id))
                 Debug.LogWarning($"SupportManager: 制度の id が重複しています：{s.id}（{s.name}）", s);
+            if (s.isForgivableLoan)
+            {
+                if (s.loanForgivenessCondition == LoanForgivenessCondition.None)
+                    Debug.LogError($"SupportManager: 貸付制度 {s.id} に免除条件が設定されていません", s);
+                if (MoneyOf(s.effects) <= 0)
+                    Debug.LogError($"SupportManager: 貸付制度 {s.id} に正の Money 効果がありません", s);
+            }
         }
     }
 
@@ -91,7 +98,11 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
 
         if (MonthTicker.I != null) MonthTicker.I.OnMonthEnding += HandleMonthChanged;
         else Debug.LogError("SupportManager: MonthTicker が見つかりません");
-        if (PathSystem.I != null) PathSystem.I.OnExamResult += HandleExamResult;
+        if (PathSystem.I != null)
+        {
+            PathSystem.I.OnExamResult += HandleExamResult;
+            PathSystem.I.OnPathChanged += HandlePathChanged;
+        }
 
         EnsurePostpartumLeave();
         EvaluateAll();   // 全制度の状態を今日で1回計算
@@ -101,7 +112,11 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
     {
         if (DayTicker.I != null) DayTicker.I.OnDayPassed -= HandleDayPassed;
         if (MonthTicker.I != null) MonthTicker.I.OnMonthEnding -= HandleMonthChanged;
-        if (PathSystem.I != null) PathSystem.I.OnExamResult -= HandleExamResult;
+        if (PathSystem.I != null)
+        {
+            PathSystem.I.OnExamResult -= HandleExamResult;
+            PathSystem.I.OnPathChanged -= HandlePathChanged;
+        }
         if (I == this) I = null;
     }
 
@@ -109,6 +124,7 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
     {
         EnsurePostpartumLeave();
         EvaluateAll();
+        StartLoanRepaymentIfEmploymentSelected();
     }
 
     // ------------------------------------------------------------
@@ -192,6 +208,7 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
             rt.state = ComputeAvailability(s, rt, Today(), GameContext.Current());
             if (rt.state == SupportState.Expired) rt.expiredNotified = true;   // 作った時点で過ぎていた期限は通知しない
         }
+        EnsureLoanRepaymentInitialized(s, rt);
         return rt;
     }
 
@@ -355,10 +372,13 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
         // 申請したときに1回だけ起きること（OnApply の本体／Monthly の手間のストレスなど）
         int money = MoneyOf(s.effects);
         EffectApplier.Apply(s.effects, new LedgerSource(s.title, ExpenseCategory.支援制度));
-        if (s.forgivableLoanOnExamPass && money > 0)
+        if (s.isForgivableLoan && money > 0)
         {
             rt.loanOutstandingAmount += money;
             rt.loanForgiven = false;
+            rt.loanRepaymentStartMonthIndex = -1;
+            rt.loanLastPaidMonthIndex = -1;
+            InitializeLoanRepayment(s, rt);
         }
 
         if (s.effectTiming == EffectTiming.OnApply)
@@ -377,6 +397,7 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
             Debug.Log($"[SupportManager] {s.title}：申請しました（受給中・{startMode}）");
         }
         if (s.changesWorkMode) EvaluateAll();
+        if (s.isForgivableLoan) StartLoanRepaymentIfEmploymentSelected();
         return true;
     }
 
@@ -500,19 +521,99 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
 
     private void HandleExamResult(ExamRecord result)
     {
-        if (result == null || !result.passed) return;
+        if (result == null) return;
 
         foreach (var s in schemes)
         {
-            if (!IsValid(s) || !s.forgivableLoanOnExamPass) continue;
+            if (!IsValid(s) || !s.isForgivableLoan) continue;
             var rt = GetRuntime(s);
-            if (rt.loanOutstandingAmount <= 0) continue;
+            if (rt.loanOutstandingAmount <= 0 || !QualifiesForLoanForgiveness(s, result)) continue;
 
             rt.loanOutstandingAmount = 0;
             rt.loanForgiven = true;
+            rt.loanRepaymentMonthsRemaining = 0;
             OnStateChanged?.Invoke(s, rt.state);
-            Debug.Log($"[SupportManager] {s.title}：受験合格・進学により貸付の返済が免除されました");
+            Debug.Log($"[SupportManager] {s.title}：対象校への進学により貸付の返済が免除されました");
         }
+    }
+
+    private static bool QualifiesForLoanForgiveness(SupportScheme scheme, ExamRecord result)
+    {
+        switch (scheme.loanForgivenessCondition)
+        {
+            case LoanForgivenessCondition.HighSchoolEnrollment:
+                // 高校は私立ベースで、受験の合否にかかわらず進学するゲームモデル。
+                return result.kind == ExamKind.高校受験;
+
+            case LoanForgivenessCondition.HigherEducationEnrollment:
+            {
+                var pathSystem = PathSystem.I;
+                var currentPath = pathSystem != null ? pathSystem.CurrentPath : null;
+                if (!result.passed || pathSystem == null || !pathSystem.IsEnrolled ||
+                    currentPath == null || currentPath.id != result.pathId)
+                    return false;
+
+                return currentPath.kind == PathKind.大学 ||
+                       currentPath.kind == PathKind.専門学校 ||
+                       currentPath.kind == PathKind.推薦;
+            }
+
+            default:
+                return false;
+        }
+    }
+
+    private void HandlePathChanged(PathDefinition path)
+    {
+        if (path == null || path.kind != PathKind.就職) return;
+        BeginLoanRepayments(MonthIndexOf(Today()) + 1);
+    }
+
+    private void StartLoanRepaymentIfEmploymentSelected()
+    {
+        var currentPath = PathSystem.I != null ? PathSystem.I.CurrentPath : null;
+        if (currentPath != null && currentPath.kind == PathKind.就職)
+            BeginLoanRepayments(MonthIndexOf(Today()) + 1);
+    }
+
+    private void BeginLoanRepayments(int startMonthIndex)
+    {
+        foreach (var s in schemes)
+        {
+            if (!IsValid(s) || !s.isForgivableLoan) continue;
+            var rt = GetRuntime(s);
+            if (rt.loanOutstandingAmount <= 0 || rt.loanForgiven ||
+                rt.loanRepaymentStartMonthIndex >= 0)
+                continue;
+            if (rt.loanRepaymentMonthlyAmount <= 0)
+            {
+                Debug.LogError($"SupportManager: {s.title} の返済額を計算できません");
+                continue;
+            }
+
+            rt.loanRepaymentStartMonthIndex = startMonthIndex;
+            OnStateChanged?.Invoke(s, rt.state);
+            Debug.Log($"[SupportManager] {s.title}：進路確定により返済開始を予約しました");
+        }
+    }
+
+    private static void InitializeLoanRepayment(SupportScheme scheme, SupportSchemeRuntime runtime)
+    {
+        int months = Mathf.Max(1, scheme.loanRepaymentMonths);
+        runtime.loanRepaymentMonthsRemaining = months;
+        runtime.loanRepaymentMonthlyAmount =
+            Mathf.CeilToInt(runtime.loanOutstandingAmount / (float)months);
+    }
+
+    private static void EnsureLoanRepaymentInitialized(SupportScheme scheme, SupportSchemeRuntime runtime)
+    {
+        if (!scheme.isForgivableLoan || runtime.loanOutstandingAmount <= 0 ||
+            (runtime.loanRepaymentMonthlyAmount > 0 && runtime.loanRepaymentMonthsRemaining > 0))
+            return;
+
+        InitializeLoanRepayment(scheme, runtime);
+        runtime.loanRepaymentStartMonthIndex = -1;
+        runtime.loanLastPaidMonthIndex = -1;
     }
 
     private void EvaluateAll()
@@ -620,6 +721,46 @@ public class SupportManager : MonoBehaviour, ISaveParticipant
                     if (idx >= 0) rt.owedTierIndexes.Add(idx);
                 }
             }
+        }
+
+        RepayLoans(monthIndex);
+    }
+
+    private void RepayLoans(int monthIndex)
+    {
+        foreach (var s in schemes)
+        {
+            if (!IsValid(s) || !s.isForgivableLoan) continue;
+            var rt = GetRuntime(s);
+            if (rt.loanOutstandingAmount <= 0 || rt.loanForgiven ||
+                rt.loanRepaymentStartMonthIndex < 0 ||
+                monthIndex < rt.loanRepaymentStartMonthIndex ||
+                monthIndex <= rt.loanLastPaidMonthIndex)
+                continue;
+
+            int amount = Mathf.Min(
+                rt.loanOutstandingAmount,
+                Mathf.CeilToInt(rt.loanOutstandingAmount / (float)rt.loanRepaymentMonthsRemaining));
+            if (amount <= 0)
+            {
+                Debug.LogError($"SupportManager: {s.title} の返済額が0円以下です");
+                continue;
+            }
+
+            EffectApplier.Apply(
+                new[] { new Effect { kind = EffectKind.Money, value = -amount } },
+                new LedgerSource(s.title + "（返済）", ExpenseCategory.貸付返済));
+            rt.loanOutstandingAmount -= amount;
+            rt.loanRepaymentMonthsRemaining = Mathf.Max(0, rt.loanRepaymentMonthsRemaining - 1);
+            rt.loanLastPaidMonthIndex = monthIndex;
+            if (rt.loanOutstandingAmount == 0)
+                rt.loanRepaymentMonthsRemaining = 0;
+            else
+                rt.loanRepaymentMonthlyAmount =
+                    Mathf.CeilToInt(rt.loanOutstandingAmount / (float)rt.loanRepaymentMonthsRemaining);
+
+            OnStateChanged?.Invoke(s, rt.state);
+            Debug.Log($"[SupportManager] {s.title}：貸付を返済 {FormatMoney(-amount)}（残高 {rt.loanOutstandingAmount:N0}円）");
         }
     }
 

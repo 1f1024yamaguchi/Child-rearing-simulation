@@ -47,6 +47,9 @@ public class MiniGameArt : ScriptableObject
     [Tooltip("止まっている的の輪")] public Sprite ringTarget;
     [Tooltip("縮んでくる輪")] public Sprite ringApproach;
 
+    [Header("おかたづけ")]
+    [Tooltip("幼児キャラクター（既存の child_toddler_idle）")] public Sprite[] toddlerIdle;
+
     private static MiniGameArt cached;
 
     /// Resources/MiniGameArt を読む。無ければ空のものを返す（絵は出ないが動く）。

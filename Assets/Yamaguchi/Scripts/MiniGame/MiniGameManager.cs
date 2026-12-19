@@ -16,7 +16,7 @@ using UnityEngine.InputSystem.UI;
 /// シーンに置かなくても、再生が始まると自動で1つ作られる（UI はコードで組み立てる）。
 /// Inspector で数値を変えたいときは、このコンポーネントをシーンに置けば、置いたほうが使われる。
 /// 結果は家族のステータスの書き込み窓口（AddStress / AddHealth）を通して反映する。
-/// デバッグ：再生中に F8＝ミルクの温度合わせ、F9＝寝かしつけ、F10＝ミルクを飲ませる。
+/// デバッグ：再生中に F8〜F11 で各ミニゲームを直接始められる。
 /// </summary>
 public class MiniGameManager : MonoBehaviour, ISaveParticipant
 {
@@ -35,7 +35,7 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
     [SerializeField] private float countdownStep = 0.7f;
     [Tooltip("結果が決まってから結果画面を出すまでの待ち（秒）")]
     [SerializeField] private float resultDelay = 0.8f;
-    [Tooltip("再生中に F8 / F9 で直接ミニゲームを始められるようにする")]
+    [Tooltip("再生中に F8〜F11 で直接ミニゲームを始められるようにする")]
     [SerializeField] private bool debugKeys = true;
 
     [Header("絵（空なら Resources/MiniGameArt を使う）")]
@@ -45,6 +45,7 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
     [SerializeField] private MilkTemperatureGame.Settings milk = new MilkTemperatureGame.Settings();
     [SerializeField] private SleepRhythmGame.Settings sleep = new SleepRhythmGame.Settings();
     [SerializeField] private MilkFeedingGame.Settings feeding = new MilkFeedingGame.Settings();
+    [SerializeField] private TidyingGame.Settings tidying = new TidyingGame.Settings();
 
     private static readonly Color Dark = new Color(0.25f, 0.2f, 0.18f);
     private static readonly Color Cream = new Color(0.99f, 0.96f, 0.88f);
@@ -293,6 +294,7 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
             case MiniGameKind.ミルクの温度合わせ: return new MilkTemperatureGame(milk, a);
             case MiniGameKind.寝かしつけ:         return new SleepRhythmGame(sleep, a);
             case MiniGameKind.ミルクを飲ませる:   return new MilkFeedingGame(feeding, a);
+            case MiniGameKind.おかたづけ:         return new TidyingGame(tidying, a);
             default:                               return null;   // 新しい種類は、ここに case を1行足す
         }
     }
@@ -421,6 +423,7 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
         if (kb.f8Key.wasPressedThisFrame) StartGame(MiniGameKind.ミルクの温度合わせ);
         if (kb.f9Key.wasPressedThisFrame) StartGame(MiniGameKind.寝かしつけ);
         if (kb.f10Key.wasPressedThisFrame) StartGame(MiniGameKind.ミルクを飲ませる);
+        if (kb.f11Key.wasPressedThisFrame) StartGame(MiniGameKind.おかたづけ);
 #endif
     }
 
@@ -432,6 +435,9 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
 
     [ContextMenu("テスト：ミルクを飲ませるを始める")]
     private void Test_Feeding() { if (Application.isPlaying) StartGame(MiniGameKind.ミルクを飲ませる); }
+
+    [ContextMenu("テスト：おかたづけを始める")]
+    private void Test_Tidying() { if (Application.isPlaying) StartGame(MiniGameKind.おかたづけ); }
 
     // ------------------------------------------------------------
     // 結果

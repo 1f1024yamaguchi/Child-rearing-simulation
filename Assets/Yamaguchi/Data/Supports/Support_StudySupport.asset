@@ -23,7 +23,7 @@ MonoBehaviour:
   - "\u5229\u7528\u6599\u304C\u304B\u304B\u308B"
   effectTiming: 1
   effects: []
-  forgivableLoanOnExamPass: 0
+  isForgivableLoan: 0
   applyRequirements:
   - {fileID: 11400000, guid: 78bb53ebee4d2d246a530f540b484a36, type: 2}
   monthlyTiers:

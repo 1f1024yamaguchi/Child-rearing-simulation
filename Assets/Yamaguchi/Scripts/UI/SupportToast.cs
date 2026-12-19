@@ -115,7 +115,7 @@ public class SupportToast : MonoBehaviour
         if (state == SupportState.Received)
         {
             string money = FormatMoney(MoneyOfEffects(s));
-            if (s.forgivableLoanOnExamPass)
+            if (s.isForgivableLoan)
             {
                 Show($"{s.title}を貸付として受け取りました" + (money != "" ? $"　お金 {money}" : ""));
                 return;

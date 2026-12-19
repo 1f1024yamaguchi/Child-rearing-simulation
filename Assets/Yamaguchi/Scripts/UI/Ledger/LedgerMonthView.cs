@@ -286,6 +286,7 @@ public class LedgerMonthView : MonoBehaviour
             case ExpenseCategory.塾習い事: return 110;
             case ExpenseCategory.教養娯楽: return 120;
             case ExpenseCategory.諸雑費: return 130;
+            case ExpenseCategory.貸付返済: return 140;
             case ExpenseCategory.その他: return 999;
             default: return 500;
         }
