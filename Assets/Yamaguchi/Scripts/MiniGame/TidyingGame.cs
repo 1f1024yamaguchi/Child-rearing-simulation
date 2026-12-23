@@ -136,11 +136,14 @@ public class TidyingGame : MiniGame
             background.color = DropColor;
             background.raycastTarget = false;
 
-            var label = MiniGameUIKit.MakeLabel($"Label_{i}", targetRect, Items[i].placeName, 19, Dark,
-                new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.90f));
+            var placeSprite = MiniGameArt.FindSprite(art.tidyingPlaces, Items[i].placeName);
+            MiniGameUIKit.MakePixel("Icon", targetRect, placeSprite, 5, new Vector2(0.5f, 0.68f));
+            var label = MiniGameUIKit.MakeLabel($"Label_{i}", targetRect, Items[i].placeName, 18, Dark,
+                placeSprite == null ? new Vector2(0.04f, 0.12f) : new Vector2(0.04f, 0.03f),
+                placeSprite == null ? new Vector2(0.96f, 0.90f) : new Vector2(0.96f, 0.36f));
             label.enableAutoSizing = true;
-            label.fontSizeMin = 14f;
-            label.fontSizeMax = 19f;
+            label.fontSizeMin = 12f;
+            label.fontSizeMax = 18f;
             targets.Add(new DropTarget
             {
                 itemIndex = i,
@@ -179,11 +182,15 @@ public class TidyingGame : MiniGame
             card.color = new Color(0.96f, 0.88f, 0.70f);
             card.raycastTarget = true;
 
+            var itemSprite = MiniGameArt.FindSprite(art.tidyingItems, Items[itemIndex].itemName);
+            MiniGameUIKit.MakePixel("Icon", itemRect, itemSprite, 6, new Vector2(0.5f, 0.68f));
             var itemLabel = MiniGameUIKit.MakeLabel($"Label_{itemIndex}", itemRect, Items[itemIndex].itemName,
-                22, Dark, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f));
+                18, Dark,
+                itemSprite == null ? new Vector2(0.04f, 0.06f) : new Vector2(0.04f, 0.02f),
+                itemSprite == null ? new Vector2(0.96f, 0.94f) : new Vector2(0.96f, 0.34f));
             itemLabel.enableAutoSizing = true;
-            itemLabel.fontSizeMin = 15f;
-            itemLabel.fontSizeMax = 22f;
+            itemLabel.fontSizeMin = 12f;
+            itemLabel.fontSizeMax = 18f;
 
             var drag = itemRect.gameObject.AddComponent<TidyingItemDrag>();
             drag.Initialize(area, (screenPosition, camera) => TryDrop(itemIndex, screenPosition, camera));
@@ -232,7 +239,7 @@ public class TidyingGame : MiniGame
             }
 
             target.background.color = DoneColor;
-            target.label.text = $"✓\n{Items[itemIndex].placeName}";
+            target.label.text = $"✓ {Items[itemIndex].placeName}";
             target.label.color = Color.white;
             completedCount++;
             progressText.text = completedCount == Items.Length ? "ぜんぶできた！" : $"あと {Items.Length - completedCount} こ！";

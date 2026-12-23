@@ -57,3 +57,23 @@ MonoBehaviour:
     weight: 1
     maxPlays: 0
     priority: 0
+  - kind: 4
+    enabled: 1
+    fromYears: 6
+    fromMonths: 0
+    toYears: 12
+    toMonths: 0
+    monthMask: 0
+    weight: 1
+    maxPlays: 0
+    priority: 0
+  - kind: 5
+    enabled: 1
+    fromYears: 6
+    fromMonths: 0
+    toYears: 12
+    toMonths: 0
+    monthMask: 0
+    weight: 1
+    maxPlays: 0
+    priority: 0

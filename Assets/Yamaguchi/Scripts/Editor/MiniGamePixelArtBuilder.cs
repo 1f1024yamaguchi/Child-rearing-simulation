@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// ミニゲーム用の小物のドット絵を PNG に書き出し、MiniGameArt に登録する。
+/// ミニゲーム用の小物・おかたづけ品・探し物のドット絵を PNG に書き出し、MiniGameArt に登録する。
 /// 家族キャラと同じ「1文字＝1ドット」のマス目方式・同じパレット（輪郭 #2B2233）で描いている。
 /// 絵を直したいときは下のマス目を書き換えてメニューを実行し直すか、
 /// 描いた PNG を MiniGameArt.asset の欄に差し替える。
@@ -78,6 +78,270 @@ public static class MiniGamePixelArtBuilder
         ".ooooUUoYYYYYYYYYo",
         "....ooooYYYYYYYYYo",
         ".......ooooooooooo",
+    };
+
+    private static readonly string[] TidyToy =
+    {
+        "..oooo..",
+        ".oRRRRo.",
+        "oRRRRRRo",
+        "oRRRRRRo",
+        "oRRRRRRo",
+        "oRRRRRRo",
+        ".oRRRRo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] TidyBook =
+    {
+        "..oooo..",
+        ".oUUUUo.",
+        "oUWWWWo.",
+        "oUWwWWo.",
+        "oUWwWWo.",
+        "oUWwWWo.",
+        ".oUUUUo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] TidyClothes =
+    {
+        "...oo...",
+        "..oHHHo.",
+        ".oHHHHHo",
+        "oHHHooHH",
+        "oHHHHHHo",
+        "oHHHHHHo",
+        ".oHHHHHo",
+        "..oooo..",
+    };
+
+    private static readonly string[] TidyCrayons =
+    {
+        "..o.o.o.",
+        "..R.U.y.",
+        "..R.U.y.",
+        "..R.U.y.",
+        "..R.U.y.",
+        ".oR.U.yo",
+        "..oooo..",
+        "........",
+    };
+
+    private static readonly string[] TidyShoes =
+    {
+        "........",
+        "..oooo..",
+        ".oHHHHo.",
+        "oHUUUUHo",
+        "oUUUUUUo",
+        "oUUUUUUo",
+        ".ooooooo",
+        "........",
+    };
+
+    private static readonly string[] TidyBlocks =
+    {
+        "........",
+        "..oooo..",
+        ".oRRooUo",
+        "oRRRRUUo",
+        "oRRRRUUo",
+        ".oRRooUo",
+        "..oooo..",
+        "........",
+    };
+
+    private static readonly string[] PlaceToybox =
+    {
+        "..oooo..",
+        ".oBBBBo.",
+        "oBBBBBBo",
+        "oBboBBBo",
+        "oBBBBBBo",
+        "oBBBBBBo",
+        ".oBBBBo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] PlaceBookshelf =
+    {
+        "oooooooo",
+        "oBbbbbBo",
+        "oB....Bo",
+        "oBbbbbBo",
+        "oBbbBbBo",
+        "oB....Bo",
+        "oBbbbbBo",
+        "oooooooo",
+    };
+
+    private static readonly string[] PlaceHamper =
+    {
+        "..oooo..",
+        ".o....o.",
+        "oBbbbbBo",
+        "oBbbbbBo",
+        "oBggggBo",
+        "oBggggBo",
+        ".oBBBBo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] PlacePencilcase =
+    {
+        "..oooo..",
+        ".oBBBBo.",
+        "oBBBBBBo",
+        "oBlylyBo",
+        "oBBBBBBo",
+        "oBBBBBBo",
+        ".oooooo.",
+        "........",
+    };
+
+    private static readonly string[] PlaceShoerack =
+    {
+        "oooooooo",
+        "o......o",
+        "oHH..HHo",
+        "oUU..UUo",
+        "o......o",
+        "oHH..HHo",
+        "oUU..UUo",
+        "oooooooo",
+    };
+
+    private static readonly string[] PlaceBlockbox =
+    {
+        "..oooo..",
+        ".oBBBBo.",
+        "oByyUUBo",
+        "oByyUUBo",
+        "oBBBBBBo",
+        "oBBBBBBo",
+        ".oBBBBo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] SearchBear =
+    {
+        ".o....o.",
+        "oH....Ho",
+        "oHHHHHHo",
+        "oHSooSHo",
+        "oHSSSSHo",
+        "oHSHSHHo",
+        ".oHHHHo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] SearchHat =
+    {
+        "...oooo.",
+        "..oBBBo.",
+        ".oBBBBBo",
+        "oBBBBBBB",
+        "oooooooo",
+        "...oo...",
+        "...oo...",
+        "........",
+    };
+
+    private static readonly string[] SearchBag =
+    {
+        "..oooo..",
+        ".oBBBBo.",
+        "oBbbbbBo",
+        "oBRRRRBo",
+        "oBRRRRBo",
+        "oBbbbbBo",
+        ".oBBBBo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] SearchPencil =
+    {
+        "...o....",
+        "..oy....",
+        ".oUUUo..",
+        "oUUUUUo.",
+        "oUUUUUo.",
+        ".oUUUo..",
+        "..oUo...",
+        "...o....",
+    };
+
+    private static readonly string[] SearchCup =
+    {
+        "........",
+        ".oooooo.",
+        ".oUUUUo.",
+        ".oUUUUo.",
+        ".oUUUUo.",
+        ".oUUUUoo",
+        ".oooooo.",
+        "........",
+    };
+
+    private static readonly string[] SearchCar =
+    {
+        "........",
+        "..oooo..",
+        ".oRRRRo.",
+        "oRRRRRRo",
+        "oRRRRRRo",
+        ".oWWoWo.",
+        "..oooo..",
+        "........",
+    };
+
+    private static readonly string[] SearchClock =
+    {
+        "..oooo..",
+        ".oWWWWo.",
+        "oWWoWWWo",
+        "oWWUWWWo",
+        "oWWUWWWo",
+        "oWWRRWWo",
+        ".oWWWWo.",
+        "..oooo..",
+    };
+
+    private static readonly string[] SearchTowel =
+    {
+        "........",
+        ".oWWWWo.",
+        "oWWWWWWo",
+        "oWlWlWWo",
+        "oWWWWWWo",
+        ".oWWWWo.",
+        "..oooo..",
+        "........",
+    };
+
+    private static readonly string[] SearchScissors =
+    {
+        "oRR..UUo",
+        ".oRRUUo.",
+        "..o..o..",
+        "...oo...",
+        "..o..o..",
+        ".o....o.",
+        "o......o",
+        "........",
+    };
+
+    private static readonly string[] SearchPillow =
+    {
+        "........",
+        ".oooooo.",
+        "oWWWWWWo",
+        "oWlWWWWo",
+        "oWWWWlWo",
+        "oWWWWWWo",
+        ".oooooo.",
+        "........",
     };
 
     private static readonly string[] Steam0 =
@@ -455,6 +719,28 @@ public static class MiniGamePixelArtBuilder
             { "bubble_zzz", Bubble(IconZzz, 5, 2) },
             { "bubble_note", Bubble(IconNote, 6, 2) },
             { "milk_bottle_side", BottleSide },
+            { "tidy_toy", TidyToy },
+            { "tidy_book", TidyBook },
+            { "tidy_clothes", TidyClothes },
+            { "tidy_crayons", TidyCrayons },
+            { "tidy_shoes", TidyShoes },
+            { "tidy_blocks", TidyBlocks },
+            { "place_toybox", PlaceToybox },
+            { "place_bookshelf", PlaceBookshelf },
+            { "place_hamper", PlaceHamper },
+            { "place_pencilcase", PlacePencilcase },
+            { "place_shoerack", PlaceShoerack },
+            { "place_blockbox", PlaceBlockbox },
+            { "search_bear", SearchBear },
+            { "search_hat", SearchHat },
+            { "search_bag", SearchBag },
+            { "search_pencil", SearchPencil },
+            { "search_cup", SearchCup },
+            { "search_car", SearchCar },
+            { "search_clock", SearchClock },
+            { "search_towel", SearchTowel },
+            { "search_scissors", SearchScissors },
+            { "search_pillow", SearchPillow },
             { "baby_face_hungry", Face("hungry") },
             { "baby_face_drinking", Face("drinking") },
             { "baby_face_happy", Face("happy") },
@@ -552,6 +838,43 @@ public static class MiniGamePixelArtBuilder
         art.faceFull = M("baby_face_full");
         art.faceVomit = M("baby_face_vomit");
         art.faceChoke = M("baby_face_choke");
+
+        art.tidyingItems = new List<MiniGameArt.SpriteEntry>
+        {
+            new MiniGameArt.SpriteEntry("おもちゃ", M("tidy_toy")),
+            new MiniGameArt.SpriteEntry("絵本", M("tidy_book")),
+            new MiniGameArt.SpriteEntry("服", M("tidy_clothes")),
+            new MiniGameArt.SpriteEntry("お絵かき道具", M("tidy_crayons")),
+            new MiniGameArt.SpriteEntry("靴", M("tidy_shoes")),
+            new MiniGameArt.SpriteEntry("ブロック", M("tidy_blocks")),
+        };
+        art.tidyingPlaces = new List<MiniGameArt.SpriteEntry>
+        {
+            new MiniGameArt.SpriteEntry("おもちゃ箱", M("place_toybox")),
+            new MiniGameArt.SpriteEntry("本棚", M("place_bookshelf")),
+            new MiniGameArt.SpriteEntry("洋服かご", M("place_hamper")),
+            new MiniGameArt.SpriteEntry("文房具箱", M("place_pencilcase")),
+            new MiniGameArt.SpriteEntry("靴箱", M("place_shoerack")),
+            new MiniGameArt.SpriteEntry("ブロック箱", M("place_blockbox")),
+        };
+        art.searchItems = new List<MiniGameArt.SpriteEntry>
+        {
+            new MiniGameArt.SpriteEntry("くつ", M("tidy_shoes")),
+            new MiniGameArt.SpriteEntry("えほん", M("tidy_book")),
+            new MiniGameArt.SpriteEntry("くま", M("search_bear")),
+            new MiniGameArt.SpriteEntry("ボール", M("tidy_toy")),
+            new MiniGameArt.SpriteEntry("ブロック", M("tidy_blocks")),
+            new MiniGameArt.SpriteEntry("ぼうし", M("search_hat")),
+            new MiniGameArt.SpriteEntry("かばん", M("search_bag")),
+            new MiniGameArt.SpriteEntry("えんぴつ", M("search_pencil")),
+            new MiniGameArt.SpriteEntry("コップ", M("search_cup")),
+            new MiniGameArt.SpriteEntry("ミニカー", M("search_car")),
+            new MiniGameArt.SpriteEntry("クレヨン", M("tidy_crayons")),
+            new MiniGameArt.SpriteEntry("とけい", M("search_clock")),
+            new MiniGameArt.SpriteEntry("タオル", M("search_towel")),
+            new MiniGameArt.SpriteEntry("はさみ", M("search_scissors")),
+            new MiniGameArt.SpriteEntry("まくら", M("search_pillow")),
+        };
 
         // 赤ちゃんの絵の中で実際に描かれている範囲（コマの左下に寄せて描かれているため、中央に置くのに使う）
         art.babyAwakeBounds = ContentBounds(child + "child_baby_idle_0.png", art.babyAwakeBounds);

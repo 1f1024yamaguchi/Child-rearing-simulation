@@ -56,3 +56,60 @@ MonoBehaviour:
   toddlerIdle:
   - {fileID: -2239659490620383816, guid: 9154c62b4b39a6c4ebabaaefd1f4450c, type: 3}
   - {fileID: -1840852516225643675, guid: 97f9f8642e6b333439fb74f553618a70, type: 3}
+  tidyingItems:
+  - key: おもちゃ
+    sprite: {fileID: 21300000, guid: 54a1a7cc5f555b69894ffbdbb7865b7b, type: 3}
+  - key: 絵本
+    sprite: {fileID: 21300000, guid: d911e2644a715bb9965f9de95a39c2eb, type: 3}
+  - key: 服
+    sprite: {fileID: 21300000, guid: 9d1ab0a310d758d889da1ce6cbc56c8e, type: 3}
+  - key: お絵かき道具
+    sprite: {fileID: 21300000, guid: 1d7a158464dc5f939930fc7cacf73783, type: 3}
+  - key: 靴
+    sprite: {fileID: 21300000, guid: ca1aeeb26578508aaddb0be070dd18e4, type: 3}
+  - key: ブロック
+    sprite: {fileID: 21300000, guid: 6be9c427c65f5dd2acffd4fcb767b085, type: 3}
+  tidyingPlaces:
+  - key: おもちゃ箱
+    sprite: {fileID: 21300000, guid: 73da1f4093b55073be41eb9176b66b62, type: 3}
+  - key: 本棚
+    sprite: {fileID: 21300000, guid: 6fde33a1a3b357779ab58e6e99abf514, type: 3}
+  - key: 洋服かご
+    sprite: {fileID: 21300000, guid: 38ed36d654755b839e3882daee2c332b, type: 3}
+  - key: 文房具箱
+    sprite: {fileID: 21300000, guid: c0234c6b9f2f5dbfb456d04e1da80cae, type: 3}
+  - key: 靴箱
+    sprite: {fileID: 21300000, guid: 95bea7d811a35a59b14beffc89633ded, type: 3}
+  - key: ブロック箱
+    sprite: {fileID: 21300000, guid: 275ceffa2eb55f64aa22f185af8b5d36, type: 3}
+  searchItems:
+  - key: くつ
+    sprite: {fileID: 21300000, guid: ca1aeeb26578508aaddb0be070dd18e4, type: 3}
+  - key: えほん
+    sprite: {fileID: 21300000, guid: d911e2644a715bb9965f9de95a39c2eb, type: 3}
+  - key: くま
+    sprite: {fileID: 21300000, guid: 0fc748d126925a618a04019776cd1b06, type: 3}
+  - key: ボール
+    sprite: {fileID: 21300000, guid: 54a1a7cc5f555b69894ffbdbb7865b7b, type: 3}
+  - key: ブロック
+    sprite: {fileID: 21300000, guid: 6be9c427c65f5dd2acffd4fcb767b085, type: 3}
+  - key: ぼうし
+    sprite: {fileID: 21300000, guid: 81d3be91a688561882b70df0fedfd887, type: 3}
+  - key: かばん
+    sprite: {fileID: 21300000, guid: 7ae17be6ab7b5c7ba6c99f77e6e76c89, type: 3}
+  - key: えんぴつ
+    sprite: {fileID: 21300000, guid: 296bcec116e25bd295369a68aef554ab, type: 3}
+  - key: コップ
+    sprite: {fileID: 21300000, guid: 84ede91b799c56f39f0393e262d7bd69, type: 3}
+  - key: ミニカー
+    sprite: {fileID: 21300000, guid: a3e4be6b77975707a7a2960cd66f876d, type: 3}
+  - key: クレヨン
+    sprite: {fileID: 21300000, guid: 1d7a158464dc5f939930fc7cacf73783, type: 3}
+  - key: とけい
+    sprite: {fileID: 21300000, guid: e9e7932c3247566aa57a2719b38f55de, type: 3}
+  - key: タオル
+    sprite: {fileID: 21300000, guid: 2b095a91217754b7b9beb516ba40c2be, type: 3}
+  - key: はさみ
+    sprite: {fileID: 21300000, guid: 5c59b5afeb4551b3932a84d60c559950, type: 3}
+  - key: まくら
+    sprite: {fileID: 21300000, guid: bc799002adb152e08180b42f0195cf32, type: 3}

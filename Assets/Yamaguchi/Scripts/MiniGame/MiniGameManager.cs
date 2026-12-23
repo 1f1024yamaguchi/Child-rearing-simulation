@@ -16,7 +16,7 @@ using UnityEngine.InputSystem.UI;
 /// シーンに置かなくても、再生が始まると自動で1つ作られる（UI はコードで組み立てる）。
 /// Inspector で数値を変えたいときは、このコンポーネントをシーンに置けば、置いたほうが使われる。
 /// 結果は家族のステータスの書き込み窓口（AddStress / AddHealth）を通して反映する。
-/// デバッグ：再生中に F8〜F11 で各ミニゲームを直接始められる。
+/// デバッグ：再生中に F7〜F12 で各ミニゲームを直接始められる。
 /// </summary>
 public class MiniGameManager : MonoBehaviour, ISaveParticipant
 {
@@ -46,6 +46,8 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
     [SerializeField] private SleepRhythmGame.Settings sleep = new SleepRhythmGame.Settings();
     [SerializeField] private MilkFeedingGame.Settings feeding = new MilkFeedingGame.Settings();
     [SerializeField] private TidyingGame.Settings tidying = new TidyingGame.Settings();
+    [SerializeField] private TracingGame.Settings tracing = new TracingGame.Settings();
+    [SerializeField] private FindItemsGame.Settings findItems = new FindItemsGame.Settings();
 
     private static readonly Color Dark = new Color(0.25f, 0.2f, 0.18f);
     private static readonly Color Cream = new Color(0.99f, 0.96f, 0.88f);
@@ -295,6 +297,8 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
             case MiniGameKind.寝かしつけ:         return new SleepRhythmGame(sleep, a);
             case MiniGameKind.ミルクを飲ませる:   return new MilkFeedingGame(feeding, a);
             case MiniGameKind.おかたづけ:         return new TidyingGame(tidying, a);
+            case MiniGameKind.なぞり書き:         return new TracingGame(tracing, a);
+            case MiniGameKind.探し物:             return new FindItemsGame(findItems, a);
             default:                               return null;   // 新しい種類は、ここに case を1行足す
         }
     }
@@ -306,10 +310,11 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
         introPanel.SetActive(false);
         SetPlayUIVisible(true);
         instructionText.text = current.Instruction;
+        phase = Phase.Playing;
         current.Begin(playArea);
         UpdateTimerUI();
-        phase = Phase.Playing;
-        current.DebugFinish(rank);   // HandleFinished → 少し待って結果の画面
+        if (!current.IsFinished)
+            current.DebugFinish(rank);   // HandleFinished → 少し待って結果の画面
         return true;
     }
 
@@ -343,11 +348,12 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
         introPanel.SetActive(false);
         SetPlayUIVisible(true);
         instructionText.text = current.Instruction;
-        current.Begin(playArea);
-        UpdateTimerUI();
-
         phase = Phase.Countdown;
         countdownLeft = countdownStep * 3f;
+        current.Begin(playArea);
+        if (phase != Phase.Countdown) return;
+        UpdateTimerUI();
+
         countdownText.gameObject.SetActive(true);
         countdownText.transform.SetAsLastSibling();
         countdownText.color = Color.white;
@@ -420,12 +426,17 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
         if (!debugKeys || !Application.isPlaying) return;
         var kb = Keyboard.current;
         if (kb == null) return;
+        if (kb.f7Key.wasPressedThisFrame) StartGame(MiniGameKind.探し物);
         if (kb.f8Key.wasPressedThisFrame) StartGame(MiniGameKind.ミルクの温度合わせ);
         if (kb.f9Key.wasPressedThisFrame) StartGame(MiniGameKind.寝かしつけ);
         if (kb.f10Key.wasPressedThisFrame) StartGame(MiniGameKind.ミルクを飲ませる);
         if (kb.f11Key.wasPressedThisFrame) StartGame(MiniGameKind.おかたづけ);
+        if (kb.f12Key.wasPressedThisFrame) StartGame(MiniGameKind.なぞり書き);
 #endif
     }
+
+    [ContextMenu("テスト：探し物を始める")]
+    private void Test_FindItems() { if (Application.isPlaying) StartGame(MiniGameKind.探し物); }
 
     [ContextMenu("テスト：ミルクの温度合わせを始める")]
     private void Test_Milk() { if (Application.isPlaying) StartGame(MiniGameKind.ミルクの温度合わせ); }
@@ -438,6 +449,9 @@ public class MiniGameManager : MonoBehaviour, ISaveParticipant
 
     [ContextMenu("テスト：おかたづけを始める")]
     private void Test_Tidying() { if (Application.isPlaying) StartGame(MiniGameKind.おかたづけ); }
+
+    [ContextMenu("テスト：なぞり書きを始める")]
+    private void Test_Tracing() { if (Application.isPlaying) StartGame(MiniGameKind.なぞり書き); }
 
     // ------------------------------------------------------------
     // 結果

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -10,6 +12,19 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "子育て/ミニゲームの絵", fileName = "MiniGameArt")]
 public class MiniGameArt : ScriptableObject
 {
+    [Serializable]
+    public class SpriteEntry
+    {
+        public string key;
+        public Sprite sprite;
+
+        public SpriteEntry(string key, Sprite sprite)
+        {
+            this.key = key;
+            this.sprite = sprite;
+        }
+    }
+
     [Header("共通")]
     [Tooltip("背景にする部屋の絵（既存の room_bg）")] public Sprite roomBackground;
     [Tooltip("吹き出し：泣いている")] public Sprite bubbleCry;
@@ -49,6 +64,11 @@ public class MiniGameArt : ScriptableObject
 
     [Header("おかたづけ")]
     [Tooltip("幼児キャラクター（既存の child_toddler_idle）")] public Sprite[] toddlerIdle;
+    [Tooltip("品物名に対応するアイコン")] public List<SpriteEntry> tidyingItems = new List<SpriteEntry>();
+    [Tooltip("置き場名に対応するアイコン")] public List<SpriteEntry> tidyingPlaces = new List<SpriteEntry>();
+
+    [Header("探し物")]
+    [Tooltip("お題・妨害品名に対応するアイコン")] public List<SpriteEntry> searchItems = new List<SpriteEntry>();
 
     private static MiniGameArt cached;
 
@@ -72,5 +92,14 @@ public class MiniGameArt : ScriptableObject
         int i = index % frames.Length;
         if (i < 0) i += frames.Length;
         return frames[i];
+    }
+
+    public static Sprite FindSprite(List<SpriteEntry> entries, string key)
+    {
+        if (entries == null || string.IsNullOrEmpty(key)) return null;
+        foreach (var entry in entries)
+            if (entry != null && entry.key == key)
+                return entry.sprite;
+        return null;
     }
 }

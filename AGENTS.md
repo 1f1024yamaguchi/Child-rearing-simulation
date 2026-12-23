@@ -147,6 +147,7 @@ Unity 製の子育てシミュレーションゲーム。**このファイルは
 - [0044-washing-machine-event-expense-revision.md](docs/decisions/0044-washing-machine-event-expense-revision.md) — 洗濯機故障イベントの費用見直しと説明文改定
 - [0054-school-age-supports-and-forgivable-loans.md](docs/decisions/0054-school-age-supports-and-forgivable-loans.md) — 中学・高校期の家計・学習支援と、受験合格時の貸付免除
 - [0057-exam-challenge-loan-repayment.md](docs/decisions/0057-exam-challenge-loan-repayment.md) — 受験貸付の対象校進学による免除と、就職選択後の返済
+- [0065-randomized-multistroke-tracing.md](docs/decisions/0065-randomized-multistroke-tracing.md) — なぞり書きの候補から6問を重複なしで選び、複数画を筆順どおり判定
 
 ---
 
